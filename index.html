@@ -215,7 +215,7 @@
         <span>🏷️</span>
         <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
-      <div class="hud-pill">⬡ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
+      <div class="hud-pill">⬟ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
       <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
@@ -237,7 +237,7 @@
   </div>
 
   <div class="mobile-actions" id="mobileActions">
-    <button type="button" class="action-btn" id="placeBtn">⬡ Place</button>
+    <button type="button" class="action-btn" id="placeBtn">⬠ Place</button>
     <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
@@ -248,7 +248,7 @@
 
   <div class="backpack-drawer" id="backpackDrawer">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#ffd166;font-size:13px;">🎒 Backpack (Pick Wall for Hand)</strong>
+      <strong style="color:#ffd166;font-size:13px;">🎒 Backpack (Pick Pentagon for Hand)</strong>
       <button type="button" class="panel-btn warn" id="closeBackpackBtn">✕</button>
     </div>
     <div class="backpack-grid" id="backpackGrid"></div>
@@ -297,7 +297,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Aim where you face and tap Place to drop the wall right in front of you.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Aim where you face and tap Place to drop the pentagon right in front of you.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -397,18 +397,18 @@
 
     const BUILD_ITEMS = [
       { id: 'fist',        kind: 'fist', name: 'Fist',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
-      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬡', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
-      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬡', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
-      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬡', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
-      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬡', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
-      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬡', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
+      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬠', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
+      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬠', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
+      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬠', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
+      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬠', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
+      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬠', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
       { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
       { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '🚪', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
       { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🚪', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
       { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🚪', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' }
     ];
 
-    const STRUCT_RADIUS = 34;
+    const STRUCT_RADIUS = 36;
     const MAX_WALLS = 50;
     const MAX_DOORS = 6;
     const WORLD_SIZE = 5400;
@@ -420,8 +420,7 @@
     const ACCOUNTS_KEY = 'shardslands_accounts_v8';
     const SESSION_AUTH_KEY = 'shardslands_tab_auth_v3';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
-    const CLEANUP_MS = 120000;
-    const CLEANUP_BIOMES = 2;
+    const PENT_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
     function setCookie(name, value, days = 30) {
       try {
@@ -518,7 +517,6 @@
       selectedBuildIdx: 0,
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
-      pendingExitCleanup: null,
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -618,6 +616,13 @@
       renderBackpack();
     }
 
+    function hasOverlap(x, y, r) {
+      for (const st of state.structures) {
+        if (Math.hypot(st.x - x, st.y - y) < (st.r || STRUCT_RADIUS) + r - 2) return true;
+      }
+      return false;
+    }
+
     function placeStructureAt(targetX, targetY) {
       if (!state.running || state.dead) return;
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
@@ -632,13 +637,21 @@
       }
       const counts = getMyCounts();
       if (!ownerBypass && item.kind === 'wall' && counts.walls >= MAX_WALLS) {
-        addFloat(state.player.x, state.player.y - 45, 'Max 50 Walls!', '#ffd166');
+        addFloat(state.player.x, state.player.y - 45, 'Max 50 Pentagons!', '#ffd166');
         return;
       }
       if (!ownerBypass && item.kind === 'door' && counts.doors >= MAX_DOORS) {
         addFloat(state.player.x, state.player.y - 45, 'Max 6 Doors!', '#ffd166');
         return;
       }
+
+      const px = clampWorld(targetX, STRUCT_RADIUS);
+      const py = clampWorld(targetY, STRUCT_RADIUS);
+      if (hasOverlap(px, py, STRUCT_RADIUS)) {
+        addFloat(px, py - 24, 'Cannot overlap!', '#ff758f');
+        return;
+      }
+
       if (fromBag) {
         state.backpack[item.id]--;
       } else if (!ownerBypass) {
@@ -650,8 +663,6 @@
         state.shards -= item.shards;
       }
 
-      const px = clampWorld(targetX, STRUCT_RADIUS);
-      const py = clampWorld(targetY, STRUCT_RADIUS);
       const st = {
         id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         ownerSession: SESSION_ID,
@@ -660,7 +671,6 @@
         rot: Number(state.player.aim.toFixed(3)),
         hp: item.hp, maxHp: item.hp,
         open: false,
-        disappearing: false,
         color: item.color, stroke: item.stroke,
         biome: state.biome
       };
@@ -680,25 +690,9 @@
         renderBuildBar();
         syncPlayer();
       }
-      const frontX = state.player.x + Math.cos(state.player.aim) * 82;
-      const frontY = state.player.y + Math.sin(state.player.aim) * 82;
+      const frontX = state.player.x + Math.cos(state.player.aim) * 76;
+      const frontY = state.player.y + Math.sin(state.player.aim) * 76;
       placeStructureAt(frontX, frontY);
-    }
-
-    function scheduleExitCleanup(reason) {
-      const now = Date.now();
-      state.pendingExitCleanup = {
-        reason,
-        expiresAt: now + CLEANUP_MS,
-        biomesPassed: 0,
-        lastBiome: state.biome
-      };
-      for (const s of state.structures) {
-        if (s.ownerSession === SESSION_ID) {
-          s.cleanupAt = now + CLEANUP_MS;
-          s.biomesLeft = CLEANUP_BIOMES;
-        }
-      }
     }
 
     function executeExitCleanup() {
@@ -710,29 +704,13 @@
         }
         return true;
       });
-      state.shards = 0;
-      state.peakShards = 0;
-      state.wood = 0;
-      state.apples = 2;
-      state.kills = 0;
-      state.backpack = { wood_wall: 0, cosmic_wall: 0, solar_wall: 0, void_wall: 0, aether_wall: 0 };
-      state.pendingExitCleanup = null;
       if (window.__buildSync && removedIds.length) {
         for (const id of removedIds) window.__buildSync.remove(id);
       }
       if (localChannel && removedIds.length) {
         localChannel.postMessage({ type: 'cleanupStructures', ids: removedIds });
       }
-      persistAccountStats();
       updateHUD();
-    }
-
-    function tickExitCleanup(biomeChanged) {
-      if (!state.pendingExitCleanup) return;
-      if (biomeChanged) state.pendingExitCleanup.biomesPassed++;
-      if (Date.now() >= state.pendingExitCleanup.expiresAt || state.pendingExitCleanup.biomesPassed >= CLEANUP_BIOMES) {
-        executeExitCleanup();
-      }
     }
 
     placeBtn.addEventListener('pointerdown', e => {
@@ -786,6 +764,7 @@
     }
 
     function forceKickBanned(reason = 'Account banned by Owner.') {
+      executeExitCleanup();
       state.loggedIn = false;
       state.running = false;
       try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
@@ -873,6 +852,7 @@
     });
 
     document.getElementById('menuSwitchAccountBtn').addEventListener('click', () => {
+      executeExitCleanup();
       try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
       state.loggedIn = false;
       state.running = false;
@@ -946,10 +926,6 @@
     }
 
     function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
-      const biomeChanged = prevBiome !== nextBiome;
-      for (const s of state.structures) {
-        s.disappearing = false;
-      }
       state.cycleIndex = cycleIdx;
       state.biome = nextBiome;
       state.removedIds.clear();
@@ -957,7 +933,6 @@
       state.enemies = [];
       state.entities = generateDeterministicWorld(cycleIdx, nextBiome);
       document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name;
-      tickExitCleanup(biomeChanged);
     }
 
     function updateSyncedCycle() {
@@ -969,8 +944,6 @@
 
       if (cycleIdx !== state.cycleIndex) {
         handleBiomeChange(state.biome, biomeIdx, cycleIdx);
-      } else {
-        tickExitCleanup(false);
       }
     }
 
@@ -1304,7 +1277,7 @@
     });
 
     document.getElementById('leaveGameBtn').addEventListener('click', () => {
-      scheduleExitCleanup('leave');
+      executeExitCleanup();
       persistAccountStats();
       socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
       delete state.localPeers[SESSION_ID];
@@ -1315,6 +1288,10 @@
         set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
       }
       openPlayMenu();
+    });
+
+    window.addEventListener('pagehide', () => {
+      executeExitCleanup();
     });
 
     function addFloat(x, y, text, color) {
@@ -1493,15 +1470,17 @@
       return false;
     }
 
-    function drawHexagon(x, y, r, fill, stroke, rot = 0, dashed = false) {
+    function drawPentagon(x, y, r, fill, stroke, rot = 0, dashed = false, showLabels = false) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
+      const pts = [];
       ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI / 3) * i - Math.PI / 2;
+      for (let i = 0; i < 5; i++) {
+        const ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
         const px = Math.cos(ang) * r;
         const py = Math.sin(ang) * r;
+        pts.push({ px, py });
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -1512,6 +1491,16 @@
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 3;
       ctx.stroke();
+
+      if (showLabels) {
+        ctx.setLineDash([]);
+        ctx.font = '900 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 5; i++) {
+          ctx.fillText(PENT_LABELS[i], pts[i].px * 0.72, pts[i].py * 0.72 + 3);
+        }
+      }
       ctx.restore();
     }
 
@@ -1519,7 +1508,7 @@
       if (!color || color === 'transparent') return;
       ctx.save();
       ctx.globalAlpha = 1;
-      drawHexagon(x, y, r, color, stroke, rot, false);
+      drawPentagon(x, y, r, color, stroke, rot, false, true);
       ctx.restore();
     }
 
@@ -1553,18 +1542,19 @@
       const lReach = side === -1 ? pNorm * 28 : 0;
       const rReach = side === 1 ? pNorm * 28 : 0;
 
+      // Larger fists tucked closer to the body
       if (imgs.fistL) {
-        ctx.drawImage(imgs.fistL, -72, -52 - lReach, 46, 46);
+        ctx.drawImage(imgs.fistL, -68, -48 - lReach, 62, 62);
       } else {
         ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(-50, -30 - lReach, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-44, -24 - lReach, 18, 0, Math.PI * 2); ctx.fill();
       }
 
       if (imgs.fistR) {
-        ctx.drawImage(imgs.fistR, 26, -52 - rReach, 46, 46);
+        ctx.drawImage(imgs.fistR, 6, -48 - rReach, 62, 62);
       } else {
         ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(50, -30 - rReach, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(44, -24 - rReach, 18, 0, Math.PI * 2); ctx.fill();
       }
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
@@ -1573,7 +1563,7 @@
 
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
+        drawHandWall(x + cos * 76, y + sin * 76, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
       }
 
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
@@ -1703,7 +1693,6 @@
       const arr = Object.values(structs);
       for (const st of arr) {
         if (!st || !st.id) continue;
-        if (st.ownerSession === SESSION_ID && state.pendingExitCleanup) continue;
         const idx = state.structures.findIndex(x => x.id === st.id);
         if (idx >= 0) state.structures[idx] = st;
         else state.structures.push(st);
@@ -1753,7 +1742,7 @@
         }
         if (p.hp <= 0 && !(state.isOwner && state.adminEnabled && state.infHp)) {
           state.dead = true;
-          scheduleExitCleanup('death');
+          executeExitCleanup();
           syncGameUI();
         }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
@@ -1789,15 +1778,14 @@
 
       for (const st of state.structures) {
         const isOpenDoor = st.kind === 'door' && st.open;
-        drawHexagon(
+        drawPentagon(
           st.x, st.y, st.r,
           isOpenDoor ? 'rgba(6, 214, 160, 0.16)' : st.color,
           st.stroke,
-          st.rot || 0,
-          isOpenDoor
+          (st.rot || 0) + Math.PI / 2,
+          isOpenDoor,
+          true
         );
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : 'HEX', st.x, st.y + 3);
       }
 
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
