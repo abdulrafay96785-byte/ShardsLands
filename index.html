@@ -18,17 +18,13 @@
     }
     .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .hud-pill {
-      background: rgba(14, 10, 30, 0.85); border: 2px solid rgba(185, 131, 255, 0.45);
+      background: rgba(14, 10, 30, 0.86); border: 2px solid rgba(185, 131, 255, 0.45);
       border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
     }
     .hp-bar-wrap { width: 62px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
-    .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d8f, #ff99ac); }
-    .btn { pointer-events: auto; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); color: #fff; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
-    .biome-btn { background: linear-gradient(135deg, #4cc9f0, #7b2cbf); }
-    .craft-btn { background: linear-gradient(135deg, #ff9f1c, #ff4d6d); }
-    .reset-btn { background: linear-gradient(135deg, #ff4d6d, #7b2cbf); }
+    .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #4cc9f0); }
     .apple-btn { pointer-events: auto; cursor: pointer; background: rgba(255,77,109,0.25); border: 1.5px solid rgba(255,117,143,0.65); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
-    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(185,131,255,0.55); border-radius: 10px; color: #fff; padding: 4px 8px; font-size: 12px; width: 110px; outline: none; }
+    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 10px; color: #fff; padding: 4px 8px; font-size: 12px; width: 112px; outline: none; }
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     #minimap { width: 112px; height: 112px; border-radius: 16px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
     #startOverlay, #gameOverOverlay {
@@ -37,9 +33,9 @@
     }
     #gameOverOverlay { display: none; }
     .is-hidden { display: none !important; }
-    .title-badge { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 900; background: linear-gradient(135deg, #e0aaff, #4cc9f0, #72efdd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
-    .name-input-start { width: 260px; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(185,131,255,0.6); background: rgba(18,13,38,0.9); color: #fff; font-size: 15px; font-weight: 700; text-align: center; outline: none; }
-    .primary-btn { padding: 13px 40px; border: 2px solid rgba(255,255,255,0.35); border-radius: 18px; font-size: 18px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #9d4edd, #4cc9f0); cursor: pointer; }
+    .title-badge { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 900; background: linear-gradient(135deg, #00f5d4, #e0aaff, #c77dff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+    .name-input-start { width: 260px; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(0,245,212,0.65); background: rgba(18,13,38,0.9); color: #fff; font-size: 15px; font-weight: 700; text-align: center; outline: none; }
+    .primary-btn { padding: 13px 40px; border: 2px solid rgba(255,255,255,0.35); border-radius: 18px; font-size: 18px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -49,7 +45,6 @@
     <div class="hud-group">
       <div class="hud-pill">
         <span>❤️ <span id="hp">100</span> <span class="hp-bar-wrap"><span class="hp-bar-fill" id="hpFill"></span></span></span>
-        <span>🪵 <span id="wood">0</span></span>
         <span>💎 <span id="shards">0</span></span>
         <span>👾 <span id="kills">0</span></span>
         <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
@@ -58,9 +53,8 @@
         <span>👤</span>
         <input type="text" id="hudNameInput" class="name-input-hud" maxlength="16" placeholder="Your name" />
       </div>
-      <button type="button" class="btn craft-btn" id="craftAppleBtn">Craft 🍎</button>
-      <button type="button" class="btn biome-btn" id="nextBiomeBtn">Next Biome ↻</button>
-      <button type="button" class="btn reset-btn" id="resetWorldBtn">Reset All ↻</button>
+      <div class="hud-pill">👥 <span id="onlineCount">1</span></div>
+      <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
     </div>
     <div class="right-stack">
       <div class="hud-pill" id="biomeLabel">Starter Nebula</div>
@@ -96,10 +90,11 @@
       { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', star: '#c77dff', shardMain: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
-    const WORLD_SIZE = 5400; // 3x بڑا بارڈر
+    const WORLD_SIZE = 5400;
+    const CYCLE_SECONDS = 60; // سب پلیئرز کے لیے برابر کلاؤڈ سائیکل ٹائمر
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const SAVE_KEY = 'shardslands_save_v2';
+    const SAVE_KEY = 'shardslands_save_v3';
 
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
@@ -121,29 +116,37 @@
       return s || 'Player';
     }
 
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
     function loadSave() {
       try {
         const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-        return {
-          name: typeof d.name === 'string' ? d.name : '',
-          wood: d.wood || 0, shards: d.shards || 0, apples: d.apples ?? 2, kills: d.kills || 0
-        };
-      } catch (_) { return { name: '', wood: 0, shards: 0, apples: 2, kills: 0 }; }
+        return { name: typeof d.name === 'string' ? d.name : '', shards: d.shards || 0, apples: d.apples ?? 2, kills: d.kills || 0 };
+      } catch (_) { return { name: '', shards: 0, apples: 2, kills: 0 }; }
     }
 
     const saved = loadSave();
-    // ہر ٹیب کے لیے الگ ID تاکہ ایک ہی براؤزر میں دو ٹیبز آپس میں ٹکرائیں نہیں
-    const TAB_ID = 'tab_' + Math.random().toString(36).slice(2, 8);
+    const TAB_ID = 'p_' + Math.random().toString(36).slice(2, 8);
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v1') : null;
 
     const state = {
-      running: false, dead: false, biome: 0,
-      name: sanitizeName(saved.name || ('Player_' + TAB_ID.slice(-3))),
-      wood: saved.wood, shards: saved.shards, apples: saved.apples, kills: saved.kills,
-      cd: 0, shake: 0, time: 0, syncTimer: 0, lastResetId: -1, worldInitialized: false,
+      running: false, dead: false,
+      biome: 0, cycleIndex: -1,
+      name: sanitizeName(saved.name || ('Cyan_' + TAB_ID.slice(-3))),
+      shards: saved.shards, apples: saved.apples, kills: saved.kills,
+      cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
-      entities: [], enemies: [], particles: [], floatTexts: [], stars: [],
-      remotePlayers: {}
+      entities: [], removedIds: new Set(), floatTexts: [],
+      remotePlayers: {}, localPeers: {}
     };
 
     const startNameInput = document.getElementById('startNameInput');
@@ -164,7 +167,7 @@
     function saveProgress() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          name: state.name, wood: state.wood, shards: state.shards, apples: state.apples, kills: state.kills
+          name: state.name, shards: state.shards, apples: state.apples, kills: state.kills
         }));
       } catch (_) {}
     }
@@ -180,81 +183,109 @@
     window.addEventListener('resize', resize);
     resize();
 
-    for (let i = 0; i < 240; i++) {
-      state.stars.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, r: 1 + Math.random() * 2, phase: Math.random() * 6.28 });
-    }
-
     function clampWorld(v, r = 0) { return Math.max(r, Math.min(WORLD_SIZE - r, v)); }
 
-    function buildWorldObjects() {
-      const entitiesObj = {};
-      const enemiesObj = {};
+    function generateDeterministicWorld(cycleIdx, biomeIdx) {
+      const rng = mulberry32((cycleIdx + 1) * 9973 + (biomeIdx + 1) * 131);
       const list = [];
-      function addEnt(type, hp, radius, count) {
+      function spawnType(type, hp, radius, count) {
         for (let i = 0; i < count; i++) {
-          const x = Math.round(180 + Math.random() * (WORLD_SIZE - 360));
-          const y = Math.round(180 + Math.random() * (WORLD_SIZE - 360));
-          if (list.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 50)) continue;
-          const id = type[0] + '_' + i + '_' + Math.random().toString(36).slice(2, 6);
-          const obj = { id, type, x, y, hp, maxHp: hp, radius, rot: Number((Math.random() * Math.PI * 2).toFixed(2)) };
-          list.push(obj);
-          entitiesObj[id] = obj;
+          const x = Math.round(220 + rng() * (WORLD_SIZE - 440));
+          const y = Math.round(220 + rng() * (WORLD_SIZE - 440));
+          if (list.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 55)) continue;
+          list.push({
+            id: `${cycleIdx}_${biomeIdx}_${type[0]}_${i}`,
+            type, x, y, hp, maxHp: hp, radius,
+            rot: Number((rng() * Math.PI * 2).toFixed(2))
+          });
         }
       }
-      addEnt('tree', 45, 76, 36);
-      addEnt('shard', 60, 36, 30);
-      addEnt('bush', 25, 28, 24);
-      for (let i = 0; i < 14; i++) {
-        const id = 'm_' + i + '_' + Math.random().toString(36).slice(2, 6);
-        enemiesObj[id] = {
-          id,
-          x: Math.round(250 + Math.random() * (WORLD_SIZE - 500)),
-          y: Math.round(250 + Math.random() * (WORLD_SIZE - 500)),
-          r: 24, hp: 45, maxHp: 45, phase: Number((Math.random() * 6.28).toFixed(2))
-        };
+      spawnType('tree', 45, 76, 36);
+      spawnType('shard', 60, 36, 30);
+      spawnType('bush', 25, 28, 24);
+      return list;
+    }
+
+    function updateSyncedCycle() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const cycleIdx = Math.floor(nowSec / CYCLE_SECONDS);
+      const remaining = CYCLE_SECONDS - (nowSec % CYCLE_SECONDS);
+      const biomeIdx = cycleIdx % BIOMES.length;
+
+      document.getElementById('syncTimerLabel').textContent = `${remaining}s`;
+
+      if (cycleIdx !== state.cycleIndex) {
+        state.cycleIndex = cycleIdx;
+        state.biome = biomeIdx;
+        state.removedIds.clear();
+        state.entities = generateDeterministicWorld(cycleIdx, biomeIdx);
+        document.getElementById('biomeLabel').textContent = BIOMES[biomeIdx].name;
+        addFloat(state.player.x, state.player.y - 65, `Synced Reset: ${BIOMES[biomeIdx].name}`, '#00f5d4');
       }
-      return { entitiesObj, enemiesObj };
     }
 
-    function applyWorldSnapshot(entitiesObj, enemiesObj) {
-      state.entities = entitiesObj ? Object.values(entitiesObj).map(e => ({ ...e, hitPop: 0 })) : [];
-      state.enemies = enemiesObj ? Object.values(enemiesObj).map(m => ({ ...m, vx: 0, vy: 0, hitPop: 0 })) : [];
-    }
-
-    function resetSharedWorld() {
-      const fresh = buildWorldObjects();
-      applyWorldSnapshot(fresh.entitiesObj, fresh.enemiesObj);
-      if (window.__worldSync) window.__worldSync.resetBiome(state.biome, fresh.entitiesObj, fresh.enemiesObj);
-      addFloat(state.player.x, state.player.y - 60, 'Shared World Reset!', '#72efdd');
-    }
-
-    function addFloat(x, y, text, color) {
-      state.floatTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+    function getMergedPlayers() {
+      const map = {};
+      const cutoff = Date.now() - 8000;
+      for (const [id, rp] of Object.entries(state.localPeers)) {
+        if (rp && rp.updatedAt > cutoff) map[id] = rp;
+      }
+      for (const [id, rp] of Object.entries(state.remotePlayers)) {
+        if (rp && rp.updatedAt > cutoff) map[id] = rp;
+      }
+      return map;
     }
 
     function syncPlayer() {
-      if (!window.sharlandsDB || !state.running || state.dead) return;
-      const { db, ref, set, onDisconnect } = window.sharlandsDB;
-      const pRef = ref(db, `players/${TAB_ID}`);
-      onDisconnect(pRef).remove();
-      set(pRef, {
+      if (!state.running || state.dead) return;
+      const payload = {
+        id: TAB_ID,
         name: sanitizeName(state.name),
         x: Math.round(state.player.x),
         y: Math.round(state.player.y),
         aim: Number(state.player.aim.toFixed(2)),
         biome: state.biome,
+        cycle: state.cycleIndex,
         updatedAt: Date.now()
-      });
+      };
+      state.localPeers[TAB_ID] = payload;
+      if (localChannel) localChannel.postMessage({ type: 'player', payload });
+
+      if (window.sharlandsDB) {
+        const { db, ref, set, onDisconnect } = window.sharlandsDB;
+        const pRef = ref(db, `players/${TAB_ID}`);
+        onDisconnect(pRef).remove();
+        set(pRef, payload).catch(() => {});
+      }
+    }
+
+    if (localChannel) {
+      localChannel.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg) return;
+        if (msg.type === 'player' && msg.payload && msg.payload.id !== TAB_ID) {
+          state.localPeers[msg.payload.id] = msg.payload;
+        } else if (msg.type === 'hit' && msg.cycle === state.cycleIndex) {
+          if (msg.removed) state.removedIds.add(msg.id);
+          const target = state.entities.find(e => e.id === msg.id);
+          if (target) target.hp = msg.hp;
+        }
+      };
+    }
+
+    function addFloat(x, y, text, color) {
+      state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
     }
 
     function updateHUD() {
       document.getElementById('hp').textContent = Math.max(0, Math.round(state.player.hp));
       document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, state.player.hp))}%`;
-      document.getElementById('wood').textContent = state.wood;
       document.getElementById('shards').textContent = state.shards;
       document.getElementById('apples').textContent = state.apples;
       document.getElementById('kills').textContent = state.kills;
-      document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
+      const peers = getMergedPlayers();
+      const count = Object.keys(peers).length || 1;
+      document.getElementById('onlineCount').textContent = count;
     }
 
     const keys = {};
@@ -279,23 +310,23 @@
       const hx = p.x + Math.cos(p.aim) * 58;
       const hy = p.y + Math.sin(p.aim) * 58;
 
-      for (let i = state.entities.length - 1; i >= 0; i--) {
-        const ent = state.entities[i];
+      for (const ent of state.entities) {
+        if (state.removedIds.has(ent.id)) continue;
         if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 54) {
           ent.hp -= 15; ent.hitPop = 1;
-          addFloat(ent.x, ent.y - 26, '-15', '#fff');
-          if (ent.hp <= 0) {
-            if (ent.type === 'tree') state.wood += 3;
-            else if (ent.type === 'shard') state.shards += 2;
-            else state.apples += 1;
-            state.entities.splice(i, 1);
-            if (window.__worldSync) window.__worldSync.removeEntity(state.biome, ent.id);
-            saveProgress(); updateHUD();
-          } else if (window.__worldSync) {
-            window.__worldSync.setEntity(state.biome, ent.id, {
-              id: ent.id, type: ent.type, x: ent.x, y: ent.y, hp: ent.hp, maxHp: ent.maxHp, radius: ent.radius, rot: ent.rot
-            });
+          const removed = ent.hp <= 0;
+          if (removed) {
+            state.removedIds.add(ent.id);
+            state.shards += ent.type === 'shard' ? 2 : 1;
+            saveProgress();
           }
+          addFloat(ent.x, ent.y - 26, removed ? '+💎' : '-15', '#fff');
+          if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, hp: ent.hp, removed });
+          if (window.__worldSync) {
+            if (removed) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
+            else window.__worldSync.setEntity(state.cycleIndex, state.biome, ent.id, { hp: ent.hp });
+          }
+          updateHUD();
         }
       }
     }
@@ -304,42 +335,32 @@
       ctx.save();
       ctx.font = '800 13px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      const w = Math.max(40, ctx.measureText(text).width + 16);
-      ctx.fillStyle = 'rgba(10, 8, 22, 0.8)';
+      const w = Math.max(44, ctx.measureText(text).width + 18);
+      ctx.fillStyle = 'rgba(10, 8, 22, 0.85)';
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 22, 999); ctx.fill(); ctx.stroke();
       ctx.fillStyle = color; ctx.fillText(text, x, y + 3);
       ctx.restore();
     }
 
-    function drawPlayer() {
-      const p = state.player;
+    function drawPlayerAvatar(x, y, aim, name, ringColor, punch, side) {
       ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.aim + Math.PI / 2);
-      const lunge = p.punch > 0 ? Math.sin((p.punch / 0.16) * Math.PI) * 26 : 0;
-      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, -50 - (p.side === -1 ? lunge : 0), 72, 72);
-      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, -50 - (p.side === 1 ? lunge : 0), 72, 72);
-      if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
-      else { ctx.fillStyle = '#72efdd'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore();
-      drawTag(p.x, p.y - PLAYER_RADIUS - 22, state.name, '#72efdd');
-    }
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
 
-    function drawRemotePlayers() {
-      for (const [id, rp] of Object.entries(state.remotePlayers)) {
-        if (id === TAB_ID || !rp || rp.biome !== state.biome) continue;
-        const rx = clampWorld(Number(rp.x) || 0, PLAYER_RADIUS);
-        const ry = clampWorld(Number(rp.y) || 0, PLAYER_RADIUS);
-        ctx.save();
-        ctx.translate(rx, ry);
-        ctx.rotate((Number(rp.aim) || 0) + Math.PI / 2);
-        if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
-        else { ctx.fillStyle = '#e0aaff'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
-        ctx.restore();
-        drawTag(rx, ry - PLAYER_RADIUS - 22, sanitizeName(rp.name), '#e0aaff');
-      }
+      ctx.rotate((aim || 0) + Math.PI / 2);
+      const lunge = punch > 0 ? Math.sin((punch / 0.16) * Math.PI) * 26 : 0;
+      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, -50 - (side === -1 ? lunge : 0), 72, 72);
+      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, -50 - (side === 1 ? lunge : 0), 72, 72);
+      if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      drawTag(x, y - PLAYER_RADIUS - 24, name, ringColor);
     }
 
     function drawEntity(ent, b) {
@@ -362,72 +383,48 @@
       miniCtx.clearRect(0, 0, w, h);
       miniCtx.fillStyle = 'rgba(20,14,42,0.9)'; miniCtx.fillRect(0, 0, w, h);
       for (const e of state.entities) {
+        if (state.removedIds.has(e.id)) continue;
         miniCtx.fillStyle = e.type === 'tree' ? '#6ef2b8' : '#b983ff';
         miniCtx.fillRect(e.x * s - 1, e.y * s - 1, 2.5, 2.5);
       }
-      for (const [id, rp] of Object.entries(state.remotePlayers)) {
-        if (id === TAB_ID || !rp || rp.biome !== state.biome) continue;
-        miniCtx.fillStyle = '#e0aaff'; miniCtx.beginPath(); miniCtx.arc(rp.x * s, rp.y * s, 3.5, 0, Math.PI * 2); miniCtx.fill();
+      const peers = getMergedPlayers();
+      for (const [id, rp] of Object.entries(peers)) {
+        if (id === TAB_ID || rp.biome !== state.biome) continue;
+        miniCtx.fillStyle = '#c77dff';
+        miniCtx.beginPath(); miniCtx.arc(rp.x * s, rp.y * s, 4, 0, Math.PI * 2); miniCtx.fill();
       }
-      miniCtx.fillStyle = '#72efdd'; miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = '#00f5d4';
+      miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
     document.getElementById('playBtn').addEventListener('click', () => {
       applyName(startNameInput.value);
       state.running = true;
       document.getElementById('startOverlay').classList.add('is-hidden');
-      if (window.__subscribeWorldBiome) window.__subscribeWorldBiome(state.biome);
+      updateSyncedCycle();
       syncPlayer();
       updateHUD();
     });
 
-    document.getElementById('nextBiomeBtn').addEventListener('click', () => {
-      state.biome = (state.biome + 1) % BIOMES.length;
-      state.player.x = WORLD_SIZE / 2; state.player.y = WORLD_SIZE / 2;
-      state.lastResetId = -1; state.worldInitialized = false;
-      if (window.__subscribeWorldBiome) window.__subscribeWorldBiome(state.biome);
-      syncPlayer(); updateHUD();
-    });
-
-    document.getElementById('resetWorldBtn').addEventListener('click', resetSharedWorld);
     document.getElementById('eatAppleBtn').addEventListener('click', () => {
       if (state.apples > 0 && state.player.hp < 100) {
         state.apples--; state.player.hp = Math.min(100, state.player.hp + 25); saveProgress(); updateHUD();
       }
     });
-    document.getElementById('craftAppleBtn').addEventListener('click', () => {
-      if (state.wood >= 3 && state.shards >= 1) {
-        state.wood -= 3; state.shards -= 1; state.apples++; saveProgress(); updateHUD();
-      }
-    });
 
-    window.__onRemotePlayers = p => { state.remotePlayers = p || {}; };
-    window.__onWorldSnapshot = (biome, data) => {
-      if (biome !== state.biome) return;
-      if (!data || !data.meta) {
-        if (!state.worldInitialized) {
-          state.worldInitialized = true;
-          const fresh = buildWorldObjects();
-          applyWorldSnapshot(fresh.entitiesObj, fresh.enemiesObj);
-          if (window.__worldSync) window.__worldSync.resetBiome(biome, fresh.entitiesObj, fresh.enemiesObj);
-        }
-        return;
-      }
-      state.worldInitialized = true;
-      const rid = data.meta.resetId || 0;
-      if (state.lastResetId !== -1 && rid > state.lastResetId) {
-        addFloat(state.player.x, state.player.y - 60, 'World Reset by Player!', '#72efdd');
-      }
-      state.lastResetId = rid;
-      applyWorldSnapshot(data.entities, data.enemies);
+    window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); };
+    window.__onRemovedEntities = ids => {
+      if (!ids) return;
+      for (const id of Object.keys(ids)) state.removedIds.add(id);
     };
 
     let last = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       state.time += dt;
-      const p = state.player, b = BIOMES[state.biome];
+      updateSyncedCycle();
 
+      const p = state.player, b = BIOMES[state.biome];
       if (state.running && !state.dead) {
         let mx = 0, my = 0;
         if (keys['w'] || keys['arrowup']) my -= 1;
@@ -443,7 +440,7 @@
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
 
         state.syncTimer += dt;
-        if (state.syncTimer >= 0.12) { state.syncTimer = 0; syncPlayer(); }
+        if (state.syncTimer >= 0.12) { state.syncTimer = 0; syncPlayer(); updateHUD(); }
       }
 
       for (const e of state.entities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
@@ -461,12 +458,24 @@
         ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(224,170,255,0.65)'; ctx.lineWidth = 8;
+      ctx.strokeStyle = 'rgba(0,245,212,0.55)'; ctx.lineWidth = 8;
       ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-      for (const e of state.entities) drawEntity(e, b);
-      drawRemotePlayers();
-      drawPlayer();
+      for (const e of state.entities) {
+        if (!state.removedIds.has(e.id)) drawEntity(e, b);
+      }
+
+      // دوسرے پلیئرز (Purple)
+      const peers = getMergedPlayers();
+      for (const [id, rp] of Object.entries(peers)) {
+        if (id === TAB_ID || !rp || rp.biome !== state.biome) continue;
+        const rx = clampWorld(Number(rp.x) || 0, PLAYER_RADIUS);
+        const ry = clampWorld(Number(rp.y) || 0, PLAYER_RADIUS);
+        drawPlayerAvatar(rx, ry, rp.aim, sanitizeName(rp.name), '#c77dff', 0, 1);
+      }
+
+      // اپنا پلیئر (Cyan)
+      drawPlayerAvatar(p.x, p.y, p.aim, state.name, '#00f5d4', p.punch, p.side);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, system-ui, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
@@ -475,12 +484,13 @@
       drawMinimap();
       requestAnimationFrame(loop);
     }
+    updateSyncedCycle();
     requestAnimationFrame(loop);
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, update, remove, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -494,30 +504,22 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    window.sharlandsDB = { db, ref, set, update, remove, onValue, onDisconnect, runTransaction };
+    window.sharlandsDB = { db, ref, set, update, onValue, onDisconnect };
 
     onValue(ref(db, "players"), snap => {
       if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {});
     });
 
-    let unsubBiome = null;
-    window.__subscribeWorldBiome = biome => {
-      if (unsubBiome) unsubBiome();
-      unsubBiome = onValue(ref(db, `worlds/${biome}`), snap => {
-        if (window.__onWorldSnapshot) window.__onWorldSnapshot(biome, snap.val() || null);
-      });
-    };
+    onValue(ref(db, "removedEntities"), snap => {
+      if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {});
+    });
 
     window.__worldSync = {
-      setEntity(biome, id, data) { return set(ref(db, `worlds/${biome}/entities/${id}`), data); },
-      removeEntity(biome, id) { return remove(ref(db, `worlds/${biome}/entities/${id}`)); },
-      resetBiome(biome, entitiesObj, enemiesObj) {
-        const metaRef = ref(db, `worlds/${biome}/meta/resetId`);
-        return runTransaction(metaRef, c => (c || 0) + 1).then(res => update(ref(db, `worlds/${biome}`), {
-          meta: { resetId: res.snapshot.val(), updatedAt: Date.now() },
-          entities: entitiesObj,
-          enemies: enemiesObj
-        }));
+      setEntity(cycle, biome, id, data) {
+        return update(ref(db, `worldHits/${cycle}_${biome}/${id}`), data).catch(() => {});
+      },
+      removeEntity(cycle, biome, id) {
+        return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {});
       }
     };
   </script>
