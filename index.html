@@ -197,15 +197,19 @@
       <button type="button" class="panel-btn ok" id="spawnShardBtn">+ Gem</button>
       <button type="button" class="panel-btn ok" id="spawnSlimeBtn">+ Slime</button>
     </div>
+    <div class="panel-row">
+      <input type="text" id="banUsernameInput" class="panel-input" maxlength="16" placeholder="username to ban" />
+      <button type="button" class="panel-btn warn" id="banAccountBtn">Ban</button>
+    </div>
     <button type="button" class="panel-btn warn" id="adminResetBtn">Cloud Reset</button>
   </div>
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Live chat ready — type below to talk in-game.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Live chat ready — Owner: click player tag to copy ID, type /ban &lt;user&gt; to ban.</div>
     </div>
     <form class="chat-form" id="chatForm">
-      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something in chat..." />
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
       <button type="submit" class="chat-send">Send</button>
     </form>
   </div>
@@ -388,7 +392,8 @@
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
       entities: [], enemies: [], removedIds: new Set(), customEntities: [], floatTexts: [], chat: [],
-      remotePlayers: {}, localPeers: {}, cloudAccounts: {},
+      remotePlayers: {}, interpPlayers: {}, localPeers: {}, cloudAccounts: {}, bannedUsers: {},
+      tagHitboxes: [],
       left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
@@ -416,6 +421,38 @@
       [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
       target.classList.remove('is-hidden');
       syncChatVisibility();
+    }
+
+    function forceKickBanned(reason = 'Account banned by Owner.') {
+      state.loggedIn = false;
+      state.running = false;
+      try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
+      if (window.sharlandsDB) {
+        const { db, ref, set } = window.sharlandsDB;
+        set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
+      }
+      document.getElementById('loginError').textContent = reason;
+      showOverlay(loginOverlay);
+    }
+
+    function banUserAccount(rawTarget) {
+      const target = cleanUsername(rawTarget);
+      if (!state.isOwner || !state.adminEnabled) return;
+      if (!target || target === 'owner') return;
+      state.bannedUsers[target] = true;
+      const localAccs = loadLocalAccounts();
+      if (localAccs[target]) {
+        localAccs[target].banned = true;
+        saveLocalAccounts(localAccs);
+      }
+      if (window.__banSync) window.__banSync.ban(target);
+      if (localChannel) localChannel.postMessage({ type: 'ban', username: target });
+      addFloat(state.player.x, state.player.y - 60, `Banned @${target}`, '#ff2a55');
+      pushChat({
+        id: 'sys_ban_' + Date.now() + '_' + target,
+        nick: '👑 Owner', team: '', isOwner: true,
+        text: `Banned account @${target}`, at: Date.now()
+      });
     }
 
     document.querySelectorAll('.menu-tab').forEach(tab => {
@@ -483,6 +520,7 @@
         passHash: state.passHash || (localAccs[state.username]?.passHash || ''),
         nickname: state.nickname,
         shards: state.shards, wood: state.wood, apples: state.apples, kills: state.kills,
+        banned: Boolean(state.bannedUsers[state.username] || localAccs[state.username]?.banned),
         updatedAt: Date.now()
       };
       localAccs[state.username] = record;
@@ -649,6 +687,10 @@
 
     function startWorldInBiome(chosenBiome) {
       if (!state.loggedIn) { showOverlay(loginOverlay); return; }
+      if (!state.isOwner && state.bannedUsers[state.username]) {
+        forceKickBanned('This account is banned by Owner.');
+        return;
+      }
       if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
         alert('Server Full (100/100).');
         return;
@@ -696,6 +738,17 @@
       const text = inp.value.trim();
       if (!text || !state.running) return;
       inp.value = '';
+
+      const banMatch = text.match(/^\/ban(?:=|\s+)([a-z0-9_]+)$/i);
+      if (banMatch) {
+        if (!state.isOwner || !state.adminEnabled) {
+          pushChat({ id: 'sys_' + Date.now(), nick: 'System', team: '', isOwner: false, text: 'Only Owner can use /ban.', at: Date.now() });
+          return;
+        }
+        banUserAccount(banMatch[1]);
+        return;
+      }
+
       const msg = {
         id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         nick: state.nickname, team: state.team, isOwner: state.isOwner && state.adminEnabled,
@@ -711,11 +764,18 @@
         const m = ev.data;
         if (!m) return;
         if (m.type === 'player' && m.payload && m.payload.id !== SESSION_ID) {
-          if (m.payload.updatedAt === 0) delete state.localPeers[m.payload.id];
-          else state.localPeers[m.payload.id] = m.payload;
+          if (m.payload.updatedAt === 0) {
+            delete state.localPeers[m.payload.id];
+            delete state.interpPlayers[m.payload.id];
+          } else {
+            state.localPeers[m.payload.id] = m.payload;
+          }
           updateHUD();
         } else if (m.type === 'chat') {
           pushChat(m.msg);
+        } else if (m.type === 'ban' && m.username) {
+          state.bannedUsers[m.username] = true;
+          if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.');
         } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
           state.removedIds.add(m.id);
         } else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) {
@@ -732,6 +792,12 @@
     document.getElementById('closeSocialBtn').addEventListener('click', () => socialPanel.classList.remove('open'));
     document.getElementById('adminBtn').addEventListener('click', () => { socialPanel.classList.remove('open'); adminPanel.classList.toggle('open'); });
     document.getElementById('closeAdminBtn').addEventListener('click', () => adminPanel.classList.remove('open'));
+
+    document.getElementById('banAccountBtn').addEventListener('click', () => {
+      const inp = document.getElementById('banUsernameInput');
+      banUserAccount(inp.value);
+      inp.value = '';
+    });
 
     document.getElementById('joinTeamBtn').addEventListener('click', () => {
       const t = sanitizeNick(document.getElementById('teamInput').value, '', state.isOwner);
@@ -835,6 +901,7 @@
       persistAccountStats();
       socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
       delete state.localPeers[SESSION_ID];
+      delete state.interpPlayers[SESSION_ID];
       if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } });
       if (window.sharlandsDB) {
         const { db, ref, set } = window.sharlandsDB;
@@ -870,6 +937,20 @@
 
     canvas.addEventListener('pointerdown', e => {
       if (!state.running || state.dead) return;
+      if (state.isOwner && state.adminEnabled && e.pointerType === 'mouse' && e.button === 0) {
+        const hit = state.tagHitboxes.find(h =>
+          e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h
+        );
+        if (hit && hit.username) {
+          const uname = cleanUsername(hit.username);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uname).catch(() => {});
+          const chatInp = document.getElementById('chatInput');
+          chatInp.value = `/ban ${uname}`;
+          chatInp.focus();
+          addFloat(state.player.x, state.player.y - 50, `Copied @${uname}`, '#ffd166');
+          return;
+        }
+      }
       if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
       if (e.clientX < state.viewW / 2 && !state.left.on) {
         state.left.on = true; state.left.id = e.pointerId;
@@ -965,19 +1046,26 @@
       return false;
     }
 
-    function drawTag(x, y, text, borderColor, textColor) {
+    function drawTag(x, y, text, borderColor, textColor, username = '') {
       ctx.save();
       ctx.font = '900 13px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       const w = Math.max(48, ctx.measureText(text).width + 20);
+      const bx = x - w / 2, by = y - 13, bh = 24;
       ctx.fillStyle = 'rgba(12, 8, 26, 0.92)';
       ctx.strokeStyle = borderColor; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.roundRect(x - w / 2, y - 13, w, 24, 999); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(bx, by, w, bh, 999); ctx.fill(); ctx.stroke();
       ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5);
       ctx.restore();
+
+      if (username && state.isOwner && state.adminEnabled) {
+        const sx = state.viewW / 2 - state.player.x + bx;
+        const sy = state.viewH / 2 - state.player.y + by;
+        state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username });
+      }
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side) {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, username = '') {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
@@ -989,7 +1077,7 @@
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
-      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor);
+      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
     }
 
     function drawEntity(ent, b) {
@@ -1047,7 +1135,7 @@
       if (u === 'owner') { err.textContent = 'Owner ID is reserved. Use Login.'; return; }
       const localAccs = loadLocalAccounts();
       if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
-      const record = { passHash: hashPass(p), nickname: nick, shards: 0, wood: 0, apples: 2, kills: 0, updatedAt: Date.now() };
+      const record = { passHash: hashPass(p), nickname: nick, shards: 0, wood: 0, apples: 2, kills: 0, banned: false, updatedAt: Date.now() };
       localAccs[u] = record;
       saveLocalAccounts(localAccs);
       if (window.__accountSync) window.__accountSync.save(u, record);
@@ -1089,6 +1177,7 @@
       const h = hashPass(p);
       const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
       if (!acc) { err.textContent = 'Account not found. Create an account first.'; return; }
+      if (acc.banned || state.bannedUsers[u]) { err.textContent = 'This account is banned by Owner.'; return; }
       if (acc.passHash && acc.passHash !== h) { err.textContent = 'Incorrect username or password!'; return; }
       completeLogin(u, { ...acc, passHash: acc.passHash || h }, false);
     });
@@ -1097,6 +1186,12 @@
 
     window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); if (!state.running && state.loggedIn) renderMenuFriends(); };
     window.__onCloudAccounts = accs => { state.cloudAccounts = accs || {}; };
+    window.__onBannedUsers = bans => {
+      state.bannedUsers = bans || {};
+      if (!state.isOwner && state.username && state.bannedUsers[state.username]) {
+        forceKickBanned('This account is banned by Owner.');
+      }
+    };
     window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
     window.__onChatMessage = msg => pushChat(msg);
     window.__onFriendData = (friends, reqs) => {
@@ -1115,6 +1210,7 @@
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       state.time += dt;
+      state.tagHitboxes = [];
       updateSyncedCycle();
 
       const p = state.player, b = BIOMES[state.biome];
@@ -1141,7 +1237,7 @@
         }
 
         state.syncTimer += dt;
-        if (state.syncTimer >= 0.12) { state.syncTimer = 0; syncPlayer(); updateHUD(); }
+        if (state.syncTimer >= 0.08) { state.syncTimer = 0; syncPlayer(); updateHUD(); }
       }
 
       for (const e of state.entities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
@@ -1172,17 +1268,35 @@
         ctx.restore();
       }
 
-      for (const [id, rp] of Object.entries(getMergedPlayers())) {
+      const merged = getMergedPlayers();
+      const lerpAlpha = Math.min(1, dt * 16);
+      for (const [id, rp] of Object.entries(merged)) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
+        const tx = clampWorld(rp.x, PLAYER_RADIUS);
+        const ty = clampWorld(rp.y, PLAYER_RADIUS);
+        if (!state.interpPlayers[id]) {
+          state.interpPlayers[id] = { x: tx, y: ty, aim: rp.aim || 0 };
+        } else {
+          const ip = state.interpPlayers[id];
+          ip.x += (tx - ip.x) * lerpAlpha;
+          ip.y += (ty - ip.y) * lerpAlpha;
+          ip.aim += ((rp.aim || 0) - ip.aim) * lerpAlpha;
+        }
+        const ip = state.interpPlayers[id];
         const rival = isRivalPlayer(rp);
         const sameTeam = state.team && rp.team === state.team;
         const ownerActive = Boolean(rp.isOwner && rp.adminActive);
         const ring = rival ? '#ff2a55' : (ownerActive ? '#ffd166' : (sameTeam ? '#06d6a0' : '#c77dff'));
         const textColor = ownerActive ? '#ffd166' : '#ffffff';
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
-        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}`;
-        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, tag, ring, textColor, 0, 1);
+        const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
+        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.username || '');
       }
+      for (const id of Object.keys(state.interpPlayers)) {
+        if (!merged[id]) delete state.interpPlayers[id];
+      }
+
       const myOwnerActive = state.isOwner && state.adminEnabled;
       const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
       drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side);
@@ -1205,7 +1319,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, onDisconnect, update } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -1223,6 +1337,7 @@
 
     onValue(ref(db, "players"), snap => { if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {}); });
     onValue(ref(db, "accounts"), snap => { if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {}); });
+    onValue(ref(db, "bannedUsers"), snap => { if (window.__onBannedUsers) window.__onBannedUsers(snap.val() || {}); });
     onValue(ref(db, "removedEntities"), snap => { if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {}); });
 
     const chatRef = ref(db, "chat");
@@ -1237,6 +1352,12 @@
     };
     window.__accountSync = {
       save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); }
+    };
+    window.__banSync = {
+      ban(username) {
+        set(ref(db, `bannedUsers/${username}`), true).catch(() => {});
+        update(ref(db, `accounts/${username}`), { banned: true }).catch(() => {});
+      }
     };
     window.__worldSync = {
       removeEntity(cycle, biome, id) { return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {}); }
