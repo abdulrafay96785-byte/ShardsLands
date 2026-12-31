@@ -58,7 +58,6 @@
       font-size: 13px; font-weight: 900; color: #0c081f; cursor: pointer;
       background: linear-gradient(135deg, #00f5d4, #ffd166); box-shadow: 0 8px 22px rgba(0,0,0,0.5);
     }
-    .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
     .action-btn:active { transform: scale(0.95); }
 
     .bottom-dock {
@@ -238,7 +237,6 @@
 
   <div class="mobile-actions" id="mobileActions">
     <button type="button" class="action-btn" id="placeBtn">⬠ Place</button>
-    <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
   <div class="bottom-dock" id="bottomDock">
@@ -517,6 +515,7 @@
       selectedBuildIdx: 0,
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
+      deletedStructureIds: new Set(),
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -545,6 +544,13 @@
     function isHoldingItem() {
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       return item.kind !== 'fist';
+    }
+
+    function canPassDoor(st) {
+      if (state.isOwner && state.adminEnabled) return true;
+      if (st.ownerSession === SESSION_ID) return true;
+      if (state.team && st.ownerTeam && state.team === st.ownerTeam) return true;
+      return false;
     }
 
     function getLevelInfo() {
@@ -618,9 +624,17 @@
 
     function hasOverlap(x, y, r) {
       for (const st of state.structures) {
-        if (Math.hypot(st.x - x, st.y - y) < (st.r || STRUCT_RADIUS) + r - 2) return true;
+        if (Math.hypot(st.x - x, st.y - y) < (st.r || STRUCT_RADIUS) + r + 4) return true;
       }
       return false;
+    }
+
+    function removeStructureById(id) {
+      state.deletedStructureIds.add(id);
+      state.structures = state.structures.filter(s => s.id !== id);
+      if (window.__buildSync) window.__buildSync.remove(id);
+      if (localChannel) localChannel.postMessage({ type: 'cleanupStructures', ids: [id] });
+      updateHUD();
     }
 
     function placeStructureAt(targetX, targetY) {
@@ -666,11 +680,11 @@
       const st = {
         id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         ownerSession: SESSION_ID,
+        ownerTeam: state.team || '',
         itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
         x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
         rot: Number(state.player.aim.toFixed(3)),
         hp: item.hp, maxHp: item.hp,
-        open: false,
         color: item.color, stroke: item.stroke,
         biome: state.biome
       };
@@ -690,8 +704,8 @@
         renderBuildBar();
         syncPlayer();
       }
-      const frontX = state.player.x + Math.cos(state.player.aim) * 76;
-      const frontY = state.player.y + Math.sin(state.player.aim) * 76;
+      const frontX = state.player.x + Math.cos(state.player.aim) * 82;
+      const frontY = state.player.y + Math.sin(state.player.aim) * 82;
       placeStructureAt(frontX, frontY);
     }
 
@@ -700,6 +714,7 @@
       state.structures = state.structures.filter(s => {
         if (s.ownerSession === SESSION_ID) {
           removedIds.push(s.id);
+          state.deletedStructureIds.add(s.id);
           return false;
         }
         return true;
@@ -724,22 +739,6 @@
       renderBackpack();
     });
     document.getElementById('closeBackpackBtn').addEventListener('click', () => backpackDrawer.classList.remove('open'));
-
-    function toggleNearbyDoor() {
-      if (!state.running || state.dead) return;
-      for (const s of state.structures) {
-        if (s.kind !== 'door') continue;
-        if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 130) {
-          s.open = !s.open;
-          addFloat(s.x, s.y - 26, s.open ? 'Door Open' : 'Door Closed', '#06d6a0');
-          if (localChannel) localChannel.postMessage({ type: 'doorToggle', id: s.id, open: s.open });
-          if (window.__buildSync) window.__buildSync.toggleDoor(s.id, s.open);
-          return;
-        }
-      }
-    }
-
-    document.getElementById('doorBtn').addEventListener('click', toggleNearbyDoor);
 
     function applyOwnerStyling() {
       const ownerGold = state.isOwner && state.adminEnabled;
@@ -1147,13 +1146,12 @@
           state.bannedUsers[m.username] = true;
           if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.');
         } else if (m.type === 'build' && m.st) {
+          if (state.deletedStructureIds.has(m.st.id)) return;
           if (!state.structures.some(x => x.id === m.st.id)) state.structures.push(m.st);
         } else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) {
           const setIds = new Set(m.ids);
+          for (const id of m.ids) state.deletedStructureIds.add(id);
           state.structures = state.structures.filter(x => !setIds.has(x.id));
-        } else if (m.type === 'doorToggle') {
-          const st = state.structures.find(x => x.id === m.id);
-          if (st) st.open = Boolean(m.open);
         } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
           state.removedIds.add(m.id);
         } else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) {
@@ -1333,7 +1331,6 @@
         renderBuildBar(); syncPlayer();
       }
       if (k === 'b') placeStructureInFront();
-      if (k === 'f') toggleNearbyDoor();
       if (e.key === ' ' && state.running && !state.dead && !isHoldingItem() && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (k === 'e') eatApple();
     });
@@ -1445,7 +1442,11 @@
         if (Math.hypot(st.x - hx, st.y - hy) < st.r + 58) {
           st.hp -= dmg;
           addFloat(st.x, st.y - 24, `-${dmg}`, '#ffd166');
-          if (st.hp <= 0) state.structures.splice(i, 1);
+          if (st.hp <= 0) {
+            const deadId = st.id;
+            state.structures.splice(i, 1);
+            removeStructureById(deadId);
+          }
         }
       }
 
@@ -1542,7 +1543,6 @@
       const lReach = side === -1 ? pNorm * 28 : 0;
       const rReach = side === 1 ? pNorm * 28 : 0;
 
-      // Larger fists tucked closer to the body
       if (imgs.fistL) {
         ctx.drawImage(imgs.fistL, -68, -48 - lReach, 62, 62);
       } else {
@@ -1563,7 +1563,7 @@
 
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        drawHandWall(x + cos * 76, y + sin * 76, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
+        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
       }
 
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
@@ -1690,9 +1690,10 @@
     };
     window.__onStructures = structs => {
       if (!structs) return;
-      const arr = Object.values(structs);
+      const arr = Object.values(structs).filter(st => st && st.id && !state.deletedStructureIds.has(st.id));
+      const ids = new Set(arr.map(st => st.id));
+      state.structures = state.structures.filter(x => ids.has(x.id) || (x.ownerSession === SESSION_ID && !state.deletedStructureIds.has(x.id)));
       for (const st of arr) {
-        if (!st || !st.id) continue;
         const idx = state.structures.findIndex(x => x.id === st.id);
         if (idx >= 0) state.structures[idx] = st;
         else state.structures.push(st);
@@ -1735,7 +1736,7 @@
           p.x = clampWorld(p.x + nx * 300 * dt, PLAYER_RADIUS);
           p.y = clampWorld(p.y + ny * 300 * dt, PLAYER_RADIUS);
           for (const st of state.structures) {
-            if (st.kind === 'door' && st.open) continue;
+            if (st.kind === 'door' && canPassDoor(st)) continue;
             const dist = Math.hypot(p.x - st.x, p.y - st.y);
             if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
           }
@@ -1777,13 +1778,13 @@
       ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
       for (const st of state.structures) {
-        const isOpenDoor = st.kind === 'door' && st.open;
+        const teamDoorOpen = st.kind === 'door' && canPassDoor(st);
         drawPentagon(
           st.x, st.y, st.r,
-          isOpenDoor ? 'rgba(6, 214, 160, 0.16)' : st.color,
+          teamDoorOpen ? 'rgba(6, 214, 160, 0.22)' : st.color,
           st.stroke,
           (st.rot || 0) + Math.PI / 2,
-          isOpenDoor,
+          teamDoorOpen,
           true
         );
       }
@@ -1886,7 +1887,6 @@
     };
     window.__buildSync = {
       place(st) { return set(ref(db, `structures/${st.id}`), st).catch(() => {}); },
-      toggleDoor(id, open) { return update(ref(db, `structures/${id}`), { open }).catch(() => {}); },
       remove(id) { return remove(ref(db, `structures/${id}`)).catch(() => {}); }
     };
     window.__banSync = {
