@@ -59,7 +59,7 @@
       background: linear-gradient(135deg, #00f5d4, #ffd166); box-shadow: 0 8px 22px rgba(0,0,0,0.5);
     }
     .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
-    .action-btn.active-drag { outline: 3px solid #fff; transform: scale(1.04); }
+    .action-btn:active { transform: scale(0.95); }
 
     .bottom-dock {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -237,7 +237,7 @@
   </div>
 
   <div class="mobile-actions" id="mobileActions">
-    <button type="button" class="action-btn" id="placeBtn">⬡ Drag Place</button>
+    <button type="button" class="action-btn" id="placeBtn">⬡ Place</button>
     <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
@@ -297,7 +297,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall from Bag/Box, then Click/Tap exact spot to place. Items & money wipe 2m or 2 biomes after Leave/Death.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall, aim where you want, and tap Place to drop it right in front of your hand.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -380,7 +380,12 @@
       fistL:  'Left arm.png',
       fistR:  'Right arm.png',
       shards: ['Meteorite.png', 'Cosmin rock.png', 'Cosmic Shards.png', 'Portal shards.png'],
-      trees:  ['Cosmic tree.png', 'Worp Tree.png', 'Star tree.png', 'Dimension tree.png']
+      trees:  ['Cosmic tree.png', 'Worp Tree.png', 'Star tree.png', 'Dimension tree.png'],
+      music:  'music.mp3',
+      sfx: {
+        place: 'place.mp3',
+        punch: 'punch.mp3'
+      }
     };
 
     const BIOMES = [
@@ -450,6 +455,22 @@
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
     ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
 
+    const bgMusic = new Audio(encodeURI(ASSET_URLS.music));
+    bgMusic.loop = true;
+    bgMusic.volume = 0.25;
+    let musicStarted = false;
+    function startMusic() {
+      if (musicStarted) return;
+      bgMusic.play().then(() => { musicStarted = true; }).catch(() => {});
+    }
+    function playSfx(name) {
+      const src = ASSET_URLS.sfx?.[name];
+      if (!src) return;
+      const a = new Audio(encodeURI(src));
+      a.volume = 0.45;
+      a.play().catch(() => {});
+    }
+
     function sanitizeNick(v, fallback = 'Player', isOwner = false) {
       let s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
       if (!isOwner) s = s.replace(ROYAL_EMOJI_RE, '').trim();
@@ -498,7 +519,6 @@
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
       pendingExitCleanup: null,
-      dragPlace: { active: false, pointerId: null, worldX: 0, worldY: 0 },
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -644,6 +664,7 @@
         biome: state.biome
       };
       state.structures.push(st);
+      playSfx('place');
       if (localChannel) localChannel.postMessage({ type: 'build', st });
       if (window.__buildSync) window.__buildSync.place(st);
       persistAccountStats();
@@ -651,11 +672,16 @@
       addFloat(px, py - 24, `Placed ${item.name}`, '#00f5d4');
     }
 
-    function screenToWorld(clientX, clientY) {
-      return {
-        x: state.player.x + (clientX - state.viewW / 2),
-        y: state.player.y + (clientY - state.viewH / 2)
-      };
+    function placeStructureInFront() {
+      if (!state.running || state.dead) return;
+      if (!isHoldingItem()) {
+        state.selectedBuildIdx = 1;
+        renderBuildBar();
+        syncPlayer();
+      }
+      const frontX = state.player.x + Math.cos(state.player.aim) * 82;
+      const frontY = state.player.y + Math.sin(state.player.aim) * 82;
+      placeStructureAt(frontX, frontY);
     }
 
     function scheduleExitCleanup(reason) {
@@ -710,15 +736,8 @@
 
     placeBtn.addEventListener('pointerdown', e => {
       e.stopPropagation();
-      if (!state.running || state.dead) return;
-      if (!isHoldingItem()) {
-        state.selectedBuildIdx = 1;
-        renderBuildBar();
-        syncPlayer();
-      }
-      const w = screenToWorld(e.clientX, e.clientY);
-      state.dragPlace = { active: true, pointerId: e.pointerId, worldX: w.x, worldY: w.y };
-      placeBtn.classList.add('active-drag');
+      startMusic();
+      placeStructureInFront();
     });
 
     document.getElementById('backpackBtn').addEventListener('click', () => {
@@ -1062,6 +1081,7 @@
     });
 
     document.getElementById('menuPlayBtn').addEventListener('click', () => {
+      startMusic();
       state.nickname = sanitizeNick(menuNickname.value, state.nickname, state.isOwner);
       const chosenBiome = Number(menuBiomeSelect.value) || 0;
       startWorldInBiome(chosenBiome);
@@ -1329,6 +1349,7 @@
     const mouse = { down: false };
     window.addEventListener('keydown', e => {
       if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+      startMusic();
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (k >= '1' && k <= '9') {
@@ -1338,7 +1359,7 @@
         state.selectedBuildIdx = 9;
         renderBuildBar(); syncPlayer();
       }
-      if (k === 'b') placeStructureAt(state.player.x + Math.cos(state.player.aim) * 78, state.player.y + Math.sin(state.player.aim) * 78);
+      if (k === 'b') placeStructureInFront();
       if (k === 'f') toggleNearbyDoor();
       if (e.key === ' ' && state.running && !state.dead && !isHoldingItem() && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (k === 'e') eatApple();
@@ -1347,6 +1368,7 @@
 
     canvas.addEventListener('pointerdown', e => {
       if (!state.running || state.dead) return;
+      startMusic();
       if (state.isOwner && state.adminEnabled && e.pointerType === 'mouse' && e.button === 0) {
         const hit = state.tagHitboxes.find(h =>
           e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h
@@ -1362,13 +1384,11 @@
         }
       }
       if (e.pointerType === 'mouse' && e.button === 2) {
-        const w = screenToWorld(e.clientX, e.clientY);
-        placeStructureAt(w.x, w.y);
+        placeStructureInFront();
         return;
       }
       if (isHoldingItem() && e.pointerType === 'mouse' && e.button === 0) {
-        const w = screenToWorld(e.clientX, e.clientY);
-        placeStructureAt(w.x, w.y);
+        placeStructureInFront();
         return;
       }
       if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
@@ -1386,12 +1406,6 @@
 
     window.addEventListener('pointermove', e => {
       if (!state.running || state.dead) return;
-      if (state.dragPlace.active && e.pointerId === state.dragPlace.pointerId) {
-        const w = screenToWorld(e.clientX, e.clientY);
-        state.dragPlace.worldX = w.x;
-        state.dragPlace.worldY = w.y;
-        return;
-      }
       if (state.left.on && e.pointerId === state.left.id) {
         const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
         const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
@@ -1407,15 +1421,6 @@
     });
 
     function releasePointer(e) {
-      if (state.dragPlace.active && e.pointerId === state.dragPlace.pointerId) {
-        const wx = state.dragPlace.worldX;
-        const wy = state.dragPlace.worldY;
-        state.dragPlace.active = false;
-        state.dragPlace.pointerId = null;
-        placeBtn.classList.remove('active-drag');
-        placeStructureAt(wx, wy);
-        return;
-      }
       if (e.pointerType === 'mouse') mouse.down = false;
       if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
       if (state.right.on && e.pointerId === state.right.id) {
@@ -1437,6 +1442,7 @@
       if (isHoldingItem()) return;
       const p = state.player;
       p.punch = 0.18; p.side *= -1;
+      playSfx('punch');
       const hx = p.x + Math.cos(p.aim) * 62;
       const hy = p.y + Math.sin(p.aim) * 62;
       const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 15;
@@ -1545,7 +1551,6 @@
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
 
-      // Hands clearly outside head with punch animation
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
       const lReach = side === -1 ? pNorm * 28 : 0;
       const rReach = side === 1 ? pNorm * 28 : 0;
@@ -1664,6 +1669,7 @@
     }
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+      startMusic();
       const u = cleanUsername(document.getElementById('loginUsername').value);
       const p = document.getElementById('loginPassword').value;
       const err = document.getElementById('loginError');
@@ -1796,10 +1802,6 @@
         );
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : 'HEX', st.x, st.y + 3);
-      }
-
-      if (state.dragPlace.active && isHoldingItem()) {
-        drawHexagon(state.dragPlace.worldX, state.dragPlace.worldY, STRUCT_RADIUS, 'rgba(0, 245, 212, 0.25)', '#00f5d4', true);
       }
 
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
