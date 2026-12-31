@@ -49,7 +49,7 @@
     .shard-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f5d4, #c77dff, #ffd166); transition: width 0.2s ease; }
 
     .mobile-actions {
-      position: fixed; right: 14px; bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+      position: fixed; right: 14px; bottom: max(98px, calc(env(safe-area-inset-bottom) + 90px));
       display: none; flex-direction: column; gap: 8px; z-index: 28; pointer-events: auto;
     }
     .mobile-actions.active { display: flex; }
@@ -61,13 +61,38 @@
     .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
     .action-btn.active-drag { outline: 3px solid #fff; transform: scale(1.04); }
 
-    .build-bar {
+    /* Bottom Inventory Box + Backpack beside it */
+    .bottom-dock {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-      display: none; gap: 5px; padding: 7px 9px; border-radius: 16px; z-index: 27; pointer-events: auto;
-      background: rgba(15, 10, 36, 0.95); border: 2px solid rgba(0, 245, 212, 0.65); box-shadow: 0 10px 28px rgba(0,0,0,0.65);
-      max-width: calc(100vw - 16px); overflow-x: auto;
+      display: none; align-items: center; gap: 8px; z-index: 27; pointer-events: auto;
+      max-width: calc(100vw - 16px);
     }
-    .build-bar.active { display: flex; }
+    .bottom-dock.active { display: flex; }
+    .build-bar {
+      display: flex; gap: 5px; padding: 7px 9px; border-radius: 16px;
+      background: rgba(15, 10, 36, 0.95); border: 2px solid rgba(0, 245, 212, 0.65); box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+      overflow-x: auto; max-width: calc(100vw - 115px);
+    }
+    .backpack-btn {
+      padding: 10px 14px; border-radius: 16px; border: 2px solid #ffd166;
+      background: linear-gradient(135deg, #3c096c, #7b2cbf); color: #fff; font-size: 12px; font-weight: 900;
+      cursor: pointer; flex-shrink: 0; box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+    }
+    .backpack-drawer {
+      position: fixed; left: 50%; bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); transform: translateX(-50%);
+      width: min(440px, calc(100vw - 24px)); max-height: 45dvh; overflow-y: auto;
+      background: rgba(18, 12, 42, 0.98); border: 2px solid #ffd166; border-radius: 18px;
+      padding: 12px; z-index: 29; display: none; flex-direction: column; gap: 8px; box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+    }
+    .backpack-drawer.open { display: flex; }
+    .backpack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 7px; }
+    .bp-item {
+      padding: 8px; border-radius: 12px; border: 1.5px solid rgba(0,245,212,0.45);
+      background: rgba(255,255,255,0.07); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px; text-align: left;
+    }
+    .bp-item.active { border-color: #ffd166; background: rgba(255,209,102,0.2); }
+
     .build-slot {
       min-width: 74px; padding: 6px 7px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -81,7 +106,7 @@
     #minimap { width: 112px; height: 112px; border-radius: 14px; background: rgba(14,10,32,0.92); border: 2px solid rgba(0,245,212,0.55); box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
 
     .chat-wrap {
-      position: fixed; left: 12px; bottom: max(88px, calc(env(safe-area-inset-bottom) + 78px));
+      position: fixed; left: 12px; bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
       width: min(350px, calc(100vw - 24px)); z-index: 26; pointer-events: none;
       display: none; flex-direction: column; gap: 6px;
     }
@@ -217,7 +242,18 @@
     <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
-  <div class="build-bar" id="buildBar"></div>
+  <div class="bottom-dock" id="bottomDock">
+    <div class="build-bar" id="buildBar"></div>
+    <button type="button" class="backpack-btn" id="backpackBtn">🎒 Bag (<span id="bagCount">0</span>)</button>
+  </div>
+
+  <div class="backpack-drawer" id="backpackDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="color:#ffd166;font-size:13px;">🎒 Backpack (Pick Wall for Hand)</strong>
+      <button type="button" class="panel-btn warn" id="closeBackpackBtn">✕</button>
+    </div>
+    <div class="backpack-grid" id="backpackGrid"></div>
+  </div>
 
   <div class="panel" id="socialPanel">
     <h3><span>🛡️ Team & Rivals</span><button type="button" class="panel-btn warn" id="closeSocialBtn">✕</button></h3>
@@ -262,7 +298,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Drag Place (or [B] / Right-Click) to drop items. Tap Door (or [F]) to toggle.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall from Bag/Box (hold ⬠ wall in hand), then Click/Tap ground to place. Pick ✋ Fist to punch.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -356,16 +392,16 @@
     ];
 
     const BUILD_ITEMS = [
-      { id: 'hand',        kind: 'hand', name: 'Hand',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
-      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '🪵', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
-      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '🔷', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
-      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '🟡', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
-      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '🟣', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
-      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '✨', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
+      { id: 'fist',        kind: 'fist', name: 'Fist',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
+      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬠', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
+      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬠', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
+      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬠', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
+      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬠', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
+      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬠', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
       { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
-      { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '💠', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
-      { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🔓', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
-      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🌀', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' }
+      { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '🚪', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
+      { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🚪', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
+      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🚪', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' }
     ];
 
     const STRUCT_RADIUS = 34;
@@ -456,8 +492,9 @@
       infHp: false, instKill: false,
       settings: { minimap: true, chat: true, joysticks: true },
       biome: 0, cycleIndex: -1,
-      shards: 0, wood: 0, apples: 2, kills: 0,
+      shards: 0, peakShards: 0, wood: 0, apples: 2, kills: 0,
       selectedBuildIdx: 0,
+      backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
       dragPlace: { active: false, pointerId: null, worldX: 0, worldY: 0 },
       cd: 0, time: 0, syncTimer: 0,
@@ -479,21 +516,23 @@
     const menuBiomeSelect = document.getElementById('menuBiomeSelect');
     const chatWrap = document.getElementById('chatWrap');
     const shardMeterWrap = document.getElementById('shardMeterWrap');
+    const bottomDock = document.getElementById('bottomDock');
     const buildBar = document.getElementById('buildBar');
+    const backpackDrawer = document.getElementById('backpackDrawer');
     const mobileActions = document.getElementById('mobileActions');
     const placeBtn = document.getElementById('placeBtn');
 
     function isHoldingItem() {
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
-      return item.kind !== 'hand';
+      return item.kind !== 'fist';
     }
 
-    // Shard meter scales strictly from shards alone (no wood, apples, or kills)
+    // Level NEVER drops when wood or shards are spent
     function getLevelInfo() {
-      const shards = Math.max(0, Number(state.shards) || 0);
+      state.peakShards = Math.max(state.peakShards || 0, Number(state.shards) || 0);
       const step = 10;
-      const level = Math.floor(shards / step) + 1;
-      const intoLevel = shards % step;
+      const level = Math.floor(state.peakShards / step) + 1;
+      const intoLevel = state.peakShards % step;
       return { level, intoLevel, need: step, pct: Math.min(100, Math.round((intoLevel / step) * 100)) };
     }
 
@@ -507,6 +546,33 @@
       return { walls, doors };
     }
 
+    function totalBackpackWalls() {
+      return Object.values(state.backpack).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+
+    function renderBackpack() {
+      document.getElementById('bagCount').textContent = totalBackpackWalls();
+      const grid = document.getElementById('backpackGrid');
+      const wallItems = BUILD_ITEMS.filter(it => it.kind === 'wall');
+      grid.innerHTML = wallItems.map(it => {
+        const idx = BUILD_ITEMS.findIndex(x => x.id === it.id);
+        const cnt = state.backpack[it.id] || 0;
+        const active = state.selectedBuildIdx === idx;
+        return `<button type="button" class="bp-item ${active ? 'active' : ''}" data-bp-idx="${idx}">
+          <span>${it.icon} ${it.name}</span>
+          <span style="color:#ffd166;">In Bag: ${cnt}</span>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-bp-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBuildIdx = Number(btn.dataset.bpIdx) || 1;
+          backpackDrawer.classList.remove('open');
+          renderBuildBar();
+          syncPlayer();
+        });
+      });
+    }
+
     function renderBuildBar() {
       const { level } = getLevelInfo();
       const ownerBypass = state.isOwner && state.adminEnabled;
@@ -514,7 +580,8 @@
         const unlocked = ownerBypass || level >= item.reqLv;
         const selected = idx === state.selectedBuildIdx;
         const keyNum = idx === 9 ? '0' : String(idx + 1);
-        const costText = item.kind === 'hand' ? 'Punch' : (unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`);
+        const bagCnt = state.backpack[item.id] || 0;
+        const costText = item.kind === 'fist' ? 'Punch' : (bagCnt > 0 ? `🎒${bagCnt}` : (unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`));
         return `<button type="button" class="build-slot ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-bidx="${idx}">
           <span>${keyNum}. ${item.icon} ${item.name}</span>
           <span class="build-cost">${costText}</span>
@@ -527,15 +594,18 @@
           syncPlayer();
         });
       });
+      renderBackpack();
     }
 
     function placeStructureAt(targetX, targetY) {
       if (!state.running || state.dead) return;
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
-      if (item.kind === 'hand') return;
+      if (item.kind === 'fist') return;
       const { level } = getLevelInfo();
       const ownerBypass = state.isOwner && state.adminEnabled;
-      if (!ownerBypass && level < item.reqLv) {
+      const fromBag = item.kind === 'wall' && (state.backpack[item.id] || 0) > 0;
+
+      if (!fromBag && !ownerBypass && level < item.reqLv) {
         addFloat(state.player.x, state.player.y - 45, `Unlock at Lv.${item.reqLv}`, '#ff758f');
         return;
       }
@@ -548,14 +618,17 @@
         addFloat(state.player.x, state.player.y - 45, 'Max 6 Doors!', '#ffd166');
         return;
       }
-      if (!ownerBypass && (state.wood < item.wood || state.shards < item.shards)) {
-        addFloat(state.player.x, state.player.y - 45, `Need ${item.wood}🪵 ${item.shards}💎`, '#ff758f');
-        return;
-      }
-      if (!ownerBypass) {
+      if (fromBag) {
+        state.backpack[item.id]--;
+      } else if (!ownerBypass) {
+        if (state.wood < item.wood || state.shards < item.shards) {
+          addFloat(state.player.x, state.player.y - 45, `Need ${item.wood}🪵 ${item.shards}💎`, '#ff758f');
+          return;
+        }
         state.wood -= item.wood;
         state.shards -= item.shards;
       }
+
       const px = clampWorld(targetX, STRUCT_RADIUS);
       const py = clampWorld(targetY, STRUCT_RADIUS);
       const st = {
@@ -565,6 +638,7 @@
         x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
         hp: item.hp, maxHp: item.hp,
         open: false,
+        disappearing: false,
         color: item.color, stroke: item.stroke,
         biome: state.biome
       };
@@ -596,6 +670,12 @@
       placeBtn.classList.add('active-drag');
     });
 
+    document.getElementById('backpackBtn').addEventListener('click', () => {
+      backpackDrawer.classList.toggle('open');
+      renderBackpack();
+    });
+    document.getElementById('closeBackpackBtn').addEventListener('click', () => backpackDrawer.classList.remove('open'));
+
     function toggleNearbyDoor() {
       if (!state.running || state.dead) return;
       for (const s of state.structures) {
@@ -622,8 +702,9 @@
       const show = Boolean(state.running && !state.dead);
       chatWrap.classList.toggle('active', Boolean(show && state.settings.chat));
       shardMeterWrap.classList.toggle('active', show);
-      buildBar.classList.toggle('active', show);
+      bottomDock.classList.toggle('active', show);
       mobileActions.classList.toggle('active', show);
+      if (!show) backpackDrawer.classList.remove('open');
       if (show) renderBuildBar();
     }
 
@@ -743,7 +824,7 @@
       const record = {
         passHash: state.passHash || (localAccs[state.username]?.passHash || ''),
         nickname: state.nickname,
-        shards: state.shards, wood: state.wood, apples: state.apples, kills: state.kills,
+        shards: state.shards, peakShards: state.peakShards, wood: state.wood, apples: state.apples, kills: state.kills,
         banned: Boolean(state.bannedUsers[state.username] || localAccs[state.username]?.banned),
         updatedAt: Date.now()
       };
@@ -793,6 +874,25 @@
       return list;
     }
 
+    // When biome changes: if walls exist, set disappearing = false and keep walls; otherwise clear everything
+    function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
+      const hasWall = state.structures.some(s => s.kind === 'wall');
+      if (hasWall) {
+        for (const s of state.structures) {
+          if (s.kind === 'wall') s.disappearing = false;
+        }
+      } else {
+        state.structures = [];
+      }
+      state.cycleIndex = cycleIdx;
+      state.biome = nextBiome;
+      state.removedIds.clear();
+      state.customEntities = [];
+      state.enemies = [];
+      state.entities = generateDeterministicWorld(cycleIdx, nextBiome);
+      document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name;
+    }
+
     function updateSyncedCycle() {
       const nowSec = Math.floor(Date.now() / 1000);
       const cycleIdx = Math.floor(nowSec / CYCLE_SECONDS);
@@ -801,14 +901,7 @@
       document.getElementById('syncTimerLabel').textContent = `${remaining}s`;
 
       if (cycleIdx !== state.cycleIndex) {
-        state.cycleIndex = cycleIdx;
-        state.biome = biomeIdx;
-        state.removedIds.clear();
-        state.customEntities = [];
-        state.enemies = [];
-        // Keep state.structures intact across biome/cycle changes
-        state.entities = generateDeterministicWorld(cycleIdx, biomeIdx);
-        document.getElementById('biomeLabel').textContent = BIOMES[biomeIdx].name;
+        handleBiomeChange(state.biome, biomeIdx, cycleIdx);
       }
     }
 
@@ -930,9 +1023,8 @@
         alert('Server Full (100/100).');
         return;
       }
-      state.biome = chosenBiome % BIOMES.length;
-      state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
-      document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
+      const nextBiome = chosenBiome % BIOMES.length;
+      handleBiomeChange(state.biome, nextBiome, state.cycleIndex);
       hudNickInput.value = state.nickname;
       applyOwnerStyling();
       persistAccountStats();
@@ -1216,6 +1308,12 @@
         placeStructureAt(w.x, w.y);
         return;
       }
+      // If holding a wall/door, clicking/tapping on the canvas places it directly on the ground
+      if (isHoldingItem() && e.pointerType === 'mouse' && e.button === 0) {
+        const w = screenToWorld(e.clientX, e.clientY);
+        placeStructureAt(w.x, w.y);
+        return;
+      }
       if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
       if (e.clientX < state.viewW / 2 && !state.left.on) {
         state.left.on = true; state.left.id = e.pointerId;
@@ -1295,7 +1393,7 @@
           if (removed) {
             state.removedIds.add(ent.id);
             if (ent.type === 'tree') state.wood += 5;
-            else if (ent.type === 'shard') state.shards += 2;
+            else if (ent.type === 'shard') { state.shards += 2; state.peakShards = Math.max(state.peakShards, state.shards); }
             persistAccountStats();
             if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, removed: true });
             if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
@@ -1320,7 +1418,7 @@
         if (Math.hypot(en.x - hx, en.y - hy) < en.r + 58) {
           en.hp -= dmg; en.hitPop = 1;
           if (en.hp <= 0) {
-            state.kills++; state.shards += 3;
+            state.kills++; state.shards += 3; state.peakShards = Math.max(state.peakShards, state.shards);
             state.enemies.splice(i, 1);
             persistAccountStats();
             addFloat(en.x, en.y - 30, 'KO +3💎', '#00f5d4');
@@ -1356,23 +1454,11 @@
       ctx.restore();
     }
 
-    function drawHandItem(x, y, r, color, stroke, icon, alpha = 1) {
+    function drawHandWall(x, y, r, color, stroke, alpha = 0.94) {
       if (!color || color === 'transparent') return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 3.5;
-      ctx.strokeStyle = stroke || '#00f5d4';
-      ctx.stroke();
-      if (icon) {
-        ctx.font = '20px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(icon, x, y + 1);
-      }
+      drawPentagon(x, y, r, color, stroke, false);
       ctx.restore();
     }
 
@@ -1395,13 +1481,13 @@
       }
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, heldIcon, username = '') {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '') {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
-      const lunge = (heldKind !== 'hand' && punch > 0) ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
+      const lunge = (heldKind === 'fist' && punch > 0) ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
       const ly = -50 - (side === -1 ? lunge : 0);
       const ry = -50 - (side === 1 ? lunge : 0);
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, ly, 72, 72);
@@ -1410,12 +1496,10 @@
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
-      // Fixed, wobble-free full-size item held in hands (matches placed structure radius)
-      if (heldKind && heldKind !== 'hand') {
+      // Hold the actual pentagon wall in front of the player (no wood sprite, full size)
+      if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        const perpX = -sin, perpY = cos;
-        drawHandItem(x + cos * 62 + perpX * 36, y + sin * 62 + perpY * 36, STRUCT_RADIUS, heldColor, heldStroke, heldIcon, 0.92);
-        drawHandItem(x + cos * 62 - perpX * 36, y + sin * 62 - perpY * 36, STRUCT_RADIUS, heldColor, heldStroke, heldIcon, 0.92);
+        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, 0.94);
       }
 
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
@@ -1481,7 +1565,7 @@
       if (u === 'owner') { err.textContent = 'Owner ID is reserved. Use Login.'; return; }
       const localAccs = loadLocalAccounts();
       if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
-      const record = { passHash: hashPass(p), nickname: nick, shards: 0, wood: 0, apples: 2, kills: 0, banned: false, updatedAt: Date.now() };
+      const record = { passHash: hashPass(p), nickname: nick, shards: 0, peakShards: 0, wood: 0, apples: 2, kills: 0, banned: false, updatedAt: Date.now() };
       localAccs[u] = record;
       saveLocalAccounts(localAccs);
       if (window.__accountSync) window.__accountSync.save(u, record);
@@ -1498,6 +1582,7 @@
       state.isOwner = isOwner;
       state.nickname = isOwner ? '👑 Owner' : sanitizeNick(acc.nickname, u, false);
       state.shards = acc.shards || 0;
+      state.peakShards = Math.max(acc.peakShards || 0, state.shards);
       state.wood = acc.wood || 0;
       state.apples = acc.apples ?? 2;
       state.kills = acc.kills || 0;
@@ -1516,7 +1601,7 @@
       if (!u || !p) { err.textContent = 'Username and password both required.'; return; }
 
       if (u === 'owner' && p === '98675423') {
-        completeLogin('owner', { passHash: hashPass(p), nickname: '👑 Owner', shards: 999, wood: 999, apples: 99, kills: 0 }, true);
+        completeLogin('owner', { passHash: hashPass(p), nickname: '👑 Owner', shards: 999, peakShards: 999, wood: 999, apples: 99, kills: 0 }, true);
         return;
       }
 
@@ -1591,7 +1676,6 @@
             const dist = Math.hypot(p.x - st.x, p.y - st.y);
             if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
           }
-          // Movement never changes p.aim
         }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
@@ -1638,7 +1722,6 @@
       }
 
       if (state.dragPlace.active && isHoldingItem()) {
-        const item = BUILD_ITEMS[state.selectedBuildIdx];
         drawPentagon(state.dragPlace.worldX, state.dragPlace.worldY, STRUCT_RADIUS, 'rgba(0, 245, 212, 0.25)', '#00f5d4', true);
       }
 
@@ -1674,7 +1757,7 @@
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
         const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.heldIcon, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.username || '');
       }
       for (const id of Object.keys(state.interpPlayers)) {
         if (!merged[id]) delete state.interpPlayers[id];
@@ -1683,7 +1766,7 @@
       const myHeld = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       const myOwnerActive = state.isOwner && state.adminEnabled;
       const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke, myHeld.icon);
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
