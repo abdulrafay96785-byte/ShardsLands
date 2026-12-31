@@ -12,6 +12,11 @@
       -webkit-user-select: none;
     }
 
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -105,6 +110,56 @@
 
     .biome-btn { background: linear-gradient(135deg, #4cc9f0, #7b2cbf); }
     .craft-btn { background: linear-gradient(135deg, #ff9f1c, #ff4d6d); }
+    .reset-btn { background: linear-gradient(135deg, #ff4d6d, #7b2cbf); }
+
+    .name-input-hud {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(185, 131, 255, 0.55);
+      border-radius: 10px;
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      width: 112px;
+      outline: none;
+    }
+
+    .name-input-hud:focus {
+      border-color: #72efdd;
+    }
+
+    .name-box-start {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .name-box-start label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(224, 170, 255, 0.9);
+      letter-spacing: 0.4px;
+    }
+
+    .name-input-start {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(185, 131, 255, 0.6);
+      background: rgba(18, 13, 38, 0.9);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .name-input-start:focus {
+      border-color: #72efdd;
+    }
 
     .apple-btn {
       pointer-events: auto;
@@ -198,6 +253,7 @@
     @media (max-width: 640px) {
       .hud-pill { padding: 6px 9px; font-size: 11px; gap: 6px; }
       .btn { padding: 6px 9px; font-size: 11px; }
+      .name-input-hud { width: 88px; font-size: 11px; }
       #minimap { width: 84px; height: 84px; }
       .hint { display: none; }
     }
@@ -217,8 +273,13 @@
         <span class="stat">👾 <span id="kills">0</span></span>
         <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
       </div>
+      <div class="hud-pill">
+        <span>👤</span>
+        <input type="text" id="hudNameInput" class="name-input-hud" maxlength="16" placeholder="Your name" />
+      </div>
       <button type="button" class="btn craft-btn" id="craftAppleBtn">Craft 🍎 (3🪵 1💎)</button>
       <button type="button" class="btn biome-btn" id="nextBiomeBtn">Next Biome ↻</button>
+      <button type="button" class="btn reset-btn" id="resetWorldBtn">Reset World ↻</button>
     </div>
 
     <div class="right-stack">
@@ -232,9 +293,13 @@
   <div id="startOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <p class="subtitle">
-      Harvest cosmic trees, shard nodes, and berry bushes across 4 nebula biomes.
+      Harvest cosmic trees, shard nodes, and berry bushes across 4 shared nebula biomes.
       Punch Void Slimes for bonus shards!
     </p>
+    <div class="name-box-start">
+      <label for="startNameInput">Enter your player name</label>
+      <input type="text" id="startNameInput" class="name-input-start" maxlength="16" placeholder="CosmicPlayer" />
+    </div>
     <button type="button" class="primary-btn" id="playBtn" onclick="window.__startShardslands && window.__startShardslands()">Play</button>
   </div>
 
@@ -306,44 +371,94 @@
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
     ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
 
-    const WORLD_SIZE = 1800;
+    const WORLD_SCALE = 6;
+    const BASE_WORLD_SIZE = 1800;
+    const WORLD_SIZE = BASE_WORLD_SIZE * WORLD_SCALE;
     const JOY_RADIUS = 58;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
     const SAVE_KEY = 'shardslands_save_v1';
 
+    const SPAWN_COUNTS = {
+      trees: 16 * WORLD_SCALE,
+      shards: 14 * WORLD_SCALE,
+      bushes: 10 * WORLD_SCALE,
+      enemies: 6 * WORLD_SCALE,
+      minTrees: 14 * WORLD_SCALE,
+      minShards: 12 * WORLD_SCALE,
+      minBushes: 8 * WORLD_SCALE,
+      minEnemies: 6 * WORLD_SCALE
+    };
+
+    function clampWorld(val, radius = 0) {
+      return Math.max(radius, Math.min(WORLD_SIZE - radius, val));
+    }
+
+    function sanitizeName(raw) {
+      const cleaned = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      return cleaned || 'Player';
+    }
+
     function loadSave() {
       try {
         const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
         return {
+          name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 16) : '',
           wood: Number.isFinite(raw.wood) ? raw.wood : 0,
           shards: Number.isFinite(raw.shards) ? raw.shards : 0,
           apples: Number.isFinite(raw.apples) ? raw.apples : 2,
           kills: Number.isFinite(raw.kills) ? raw.kills : 0
         };
       } catch (_) {
-        return { wood: 0, shards: 0, apples: 2, kills: 0 };
+        return { name: '', wood: 0, shards: 0, apples: 2, kills: 0 };
       }
     }
 
     const saved = loadSave();
     const PLAYER_ID = 'p_' + Math.random().toString(36).slice(2, 9);
+    const defaultName = saved.name || ('Star' + PLAYER_ID.slice(-3));
+
     const state = {
       running: false, dead: false, biome: 0,
+      name: defaultName,
       wood: saved.wood, shards: saved.shards, apples: saved.apples, kills: saved.kills,
-      cd: 0, shake: 0, time: 0, regenTimer: 0, stepTimer: 0, syncTimer: 0,
+      cd: 0, shake: 0, time: 0, regenTimer: 0, syncTimer: 0, enemySyncTimer: 0, stepTimer: 0,
+      lastResetId: -1, worldLoaded: false,
       viewW: window.innerWidth, viewH: window.innerHeight,
-      player: { x: WORLD_SIZE / 8, y: WORLD_SIZE / 8, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
+      player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
       entities: [], enemies: [], particles: [], floatTexts: [], stars: [],
       remotePlayers: {},
       left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
 
+    const startNameInput = document.getElementById('startNameInput');
+    const hudNameInput = document.getElementById('hudNameInput');
+    startNameInput.value = state.name;
+    hudNameInput.value = state.name;
+
+    function setPlayerName(val) {
+      state.name = sanitizeName(val);
+      startNameInput.value = state.name;
+      hudNameInput.value = state.name;
+      saveProgress();
+      syncToFirebase();
+    }
+
+    startNameInput.addEventListener('input', () => {
+      state.name = startNameInput.value.slice(0, 16);
+      hudNameInput.value = state.name;
+    });
+    startNameInput.addEventListener('change', () => setPlayerName(startNameInput.value));
+
+    hudNameInput.addEventListener('change', () => setPlayerName(hudNameInput.value));
+    hudNameInput.addEventListener('keydown', (e) => e.stopPropagation());
+    startNameInput.addEventListener('keydown', (e) => e.stopPropagation());
+
     function saveProgress() {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify({
-          wood: state.wood, shards: state.shards, apples: state.apples, kills: state.kills
+          name: state.name, wood: state.wood, shards: state.shards, apples: state.apples, kills: state.kills
         }));
       } catch (_) {}
     }
@@ -378,46 +493,106 @@
     if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
     resize();
 
-    for (let i = 0; i < 150; i++) {
+    const starCount = 150 * WORLD_SCALE;
+    for (let i = 0; i < starCount; i++) {
       state.stars.push({
         x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE,
         r: 1 + Math.random() * 2.2, phase: Math.random() * Math.PI * 2
       });
     }
 
-    function placeEntity(type, hp, radius, hitboxRadius = 0) {
+    function isHost() {
+      const activeIds = Object.entries(state.remotePlayers)
+        .filter(([, rp]) => rp && rp.biome === state.biome)
+        .map(([id]) => id);
+      if (!activeIds.includes(PLAYER_ID)) activeIds.push(PLAYER_ID);
+      activeIds.sort();
+      return activeIds[0] === PLAYER_ID;
+    }
+
+    function makeId(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function makeEntityObj(type, hp, radius, hitboxRadius = 0, existingList = []) {
       const pad = 160;
       for (let attempt = 0; attempt < 30; attempt++) {
-        const x = pad + Math.random() * (WORLD_SIZE - pad * 2);
-        const y = pad + Math.random() * (WORLD_SIZE - pad * 2);
+        const x = Math.round(pad + Math.random() * (WORLD_SIZE - pad * 2));
+        const y = Math.round(pad + Math.random() * (WORLD_SIZE - pad * 2));
         if (Math.hypot(x - state.player.x, y - state.player.y) < 180) continue;
-        const overlaps = state.entities.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 28);
+        const overlaps = existingList.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 28);
         if (!overlaps) {
-          state.entities.push({
+          return {
+            id: makeId('e'),
             type, x, y, hp, maxHp: hp, radius,
             hitboxRadius: hitboxRadius || radius * 0.45,
-            hitPop: 0, rot: Math.random() * Math.PI * 2, seed: Math.random() * 10
-          });
-          return true;
+            hitPop: 0, rot: Number((Math.random() * Math.PI * 2).toFixed(2)),
+            seed: Number((Math.random() * 10).toFixed(2))
+          };
         }
       }
-      return false;
+      return null;
     }
 
-    function spawnEnemy() {
+    function makeEnemyObj() {
       const pad = 220;
-      let x = pad + Math.random() * (WORLD_SIZE - pad * 2);
-      let y = pad + Math.random() * (WORLD_SIZE - pad * 2);
-      if (Math.hypot(x - state.player.x, y - state.player.y) < 360) x = (x + 500) % (WORLD_SIZE - pad);
-      state.enemies.push({ x, y, vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, hitPop: 0, phase: Math.random() * Math.PI * 2 });
+      let x = Math.round(pad + Math.random() * (WORLD_SIZE - pad * 2));
+      let y = Math.round(pad + Math.random() * (WORLD_SIZE - pad * 2));
+      if (Math.hypot(x - state.player.x, y - state.player.y) < 360) {
+        x = Math.round(clampWorld((x + 500) % (WORLD_SIZE - pad), 30));
+      }
+      return {
+        id: makeId('m'),
+        x, y, vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, hitPop: 0,
+        phase: Number((Math.random() * Math.PI * 2).toFixed(2))
+      };
     }
 
-    function spawnBiome() {
-      state.entities = []; state.enemies = []; state.particles = []; state.floatTexts = [];
-      for (let i = 0; i < 16; i++) placeEntity('tree', 45, 76, 28);
-      for (let i = 0; i < 14; i++) placeEntity('shard', 60, 36, 28);
-      for (let i = 0; i < 10; i++) placeEntity('bush', 25, 28, 22);
-      for (let i = 0; i < 6; i++) spawnEnemy();
+    function buildFreshWorldData() {
+      const entitiesArr = [];
+      const entitiesObj = {};
+      const enemiesObj = {};
+
+      for (let i = 0; i < SPAWN_COUNTS.trees; i++) {
+        const e = makeEntityObj('tree', 45, 76, 28, entitiesArr);
+        if (e) { entitiesArr.push(e); entitiesObj[e.id] = e; }
+      }
+      for (let i = 0; i < SPAWN_COUNTS.shards; i++) {
+        const e = makeEntityObj('shard', 60, 36, 28, entitiesArr);
+        if (e) { entitiesArr.push(e); entitiesObj[e.id] = e; }
+      }
+      for (let i = 0; i < SPAWN_COUNTS.bushes; i++) {
+        const e = makeEntityObj('bush', 25, 28, 22, entitiesArr);
+        if (e) { entitiesArr.push(e); entitiesObj[e.id] = e; }
+      }
+      for (let i = 0; i < SPAWN_COUNTS.enemies; i++) {
+        const m = makeEnemyObj();
+        enemiesObj[m.id] = m;
+      }
+      return { entitiesObj, enemiesObj };
+    }
+
+    function applyLocalWorld(entitiesObj, enemiesObj) {
+      state.entities = entitiesObj ? Object.values(entitiesObj).map(e => ({ ...e, hitPop: e.hitPop || 0 })) : [];
+      state.enemies = enemiesObj ? Object.values(enemiesObj).map(m => ({ ...m, vx: 0, vy: 0, hitPop: m.hitPop || 0 })) : [];
+    }
+
+    function spawnBiomeLocalOnly() {
+      const { entitiesObj, enemiesObj } = buildFreshWorldData();
+      state.particles = [];
+      state.floatTexts = [];
+      applyLocalWorld(entitiesObj, enemiesObj);
+      updateHUD();
+    }
+
+    function triggerCloudWorldReset() {
+      const { entitiesObj, enemiesObj } = buildFreshWorldData();
+      applyLocalWorld(entitiesObj, enemiesObj);
+      playTone(480, 'sine', 0.16, 0.08);
+      addFloatText(state.player.x, state.player.y - 64, 'Cloud World Reset!', '#72efdd');
+      if (window.__worldSync) {
+        window.__worldSync.triggerCloudReset(state.biome, Date.now(), entitiesObj, enemiesObj);
+      }
       updateHUD();
     }
 
@@ -431,7 +606,7 @@
       document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
     }
 
-    spawnBiome();
+    spawnBiomeLocalOnly();
 
     function addParticles(x, y, color, count = 8) {
       for (let i = 0; i < count; i++) {
@@ -467,9 +642,14 @@
 
     function nextBiome() {
       state.biome = (state.biome + 1) % BIOMES.length;
-      state.player.x = WORLD_SIZE / 2; state.player.y = WORLD_SIZE / 2;
+      state.player.x = WORLD_SIZE / 2;
+      state.player.y = WORLD_SIZE / 2;
+      state.lastResetId = -1;
+      state.worldLoaded = false;
       playTone(420, 'sine', 0.18, 0.07);
-      spawnBiome();
+      if (window.__subscribeWorldBiome) window.__subscribeWorldBiome(state.biome);
+      syncToFirebase();
+      updateHUD();
       addFloatText(state.player.x, state.player.y - 62, BIOMES[state.biome].name, '#72efdd');
     }
 
@@ -480,8 +660,9 @@
         const pRef = ref(db, `players/${PLAYER_ID}`);
         onDisconnect(pRef).remove();
         set(pRef, {
-          x: Math.round(state.player.x),
-          y: Math.round(state.player.y),
+          name: sanitizeName(state.name),
+          x: Math.round(clampWorld(state.player.x, 0)),
+          y: Math.round(clampWorld(state.player.y, 0)),
           aim: Number(state.player.aim.toFixed(2)),
           hp: Math.round(state.player.hp),
           biome: state.biome,
@@ -491,6 +672,7 @@
     }
 
     function startGame() {
+      setPlayerName(startNameInput.value);
       state.running = true;
       state.dead = false;
       const overlay = document.getElementById('startOverlay');
@@ -504,6 +686,7 @@
         }, 80);
       }
       resize();
+      if (window.__subscribeWorldBiome) window.__subscribeWorldBiome(state.biome);
       syncToFirebase();
       try { playTone(520, 'triangle', 0.12, 0.07); } catch (_) {}
     }
@@ -521,14 +704,31 @@
       state.player.hp = 100; state.player.invuln = 1.2;
       state.player.x = WORLD_SIZE / 2; state.player.y = WORLD_SIZE / 2;
       if (state.apples < 1) state.apples = 1;
-      spawnBiome();
       syncToFirebase();
+      updateHUD();
     }
 
     window.__startShardslands = startGame;
     window.__respawnShardslands = respawnGame;
     window.__onRemotePlayers = (players) => {
       state.remotePlayers = players || {};
+    };
+    window.__onWorldSnapshot = (biomeIndex, data) => {
+      if (biomeIndex !== state.biome) return;
+      if (!data || !data.meta) {
+        if (isHost() && !state.worldLoaded) {
+          state.worldLoaded = true;
+          triggerCloudWorldReset();
+        }
+        return;
+      }
+      state.worldLoaded = true;
+      const resetId = data.meta.resetId || 0;
+      if (state.lastResetId !== -1 && resetId > state.lastResetId) {
+        addFloatText(state.player.x, state.player.y - 64, 'World Reset!', '#72efdd');
+      }
+      state.lastResetId = resetId;
+      applyLocalWorld(data.entities, data.enemies);
     };
     window.__PLAYER_ID = PLAYER_ID;
 
@@ -544,10 +744,12 @@
     }
 
     document.getElementById('nextBiomeBtn').addEventListener('click', (e) => { e.stopPropagation(); nextBiome(); });
+    document.getElementById('resetWorldBtn').addEventListener('click', (e) => { e.stopPropagation(); triggerCloudWorldReset(); });
     document.getElementById('eatAppleBtn').addEventListener('click', (e) => { e.stopPropagation(); eatApple(); });
     document.getElementById('craftAppleBtn').addEventListener('click', (e) => { e.stopPropagation(); craftApple(); });
 
     window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (!state.running || state.dead) return;
@@ -560,6 +762,7 @@
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!state.running || state.dead) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       if (e.clientX < state.viewW / 2 && !state.left.on) {
@@ -618,8 +821,8 @@
         const dist = Math.hypot(dx, dy);
         if (dist < minDist) {
           const push = minDist - (dist || 0.01);
-          p.x += ((dx || 0) / (dist || 1)) * push;
-          p.y += ((dy || 1) / (dist || 1)) * push;
+          p.x = clampWorld(p.x + ((dx || 0) / (dist || 1)) * push, PLAYER_RADIUS);
+          p.y = clampWorld(p.y + ((dy || 1) / (dist || 1)) * push, PLAYER_RADIUS);
         }
       }
     }
@@ -647,7 +850,15 @@
             if (ent.type === 'tree') { state.wood += 3; addFloatText(ent.x, ent.y - 40, '+3 Wood', '#a3f7bf'); }
             else if (ent.type === 'shard') { state.shards += 2; addFloatText(ent.x, ent.y - 40, '+2 Shards', '#e0aaff'); }
             else { state.apples += 1; addFloatText(ent.x, ent.y - 40, '+1 Apple', '#ff8fa3'); }
-            state.entities.splice(i, 1); saveProgress(); updateHUD();
+            state.entities.splice(i, 1);
+            if (window.__worldSync && ent.id) window.__worldSync.removeEntity(state.biome, ent.id);
+            saveProgress(); updateHUD();
+          } else if (window.__worldSync && ent.id) {
+            window.__worldSync.setEntity(state.biome, ent.id, {
+              id: ent.id, type: ent.type, x: Math.round(ent.x), y: Math.round(ent.y),
+              hp: ent.hp, maxHp: ent.maxHp, radius: ent.radius,
+              hitboxRadius: ent.hitboxRadius, rot: ent.rot, seed: ent.seed
+            });
           }
         }
       }
@@ -666,11 +877,39 @@
             playTone(640, 'triangle', 0.16, 0.08);
             addParticles(en.x, en.y, '#72efdd', 16);
             addFloatText(en.x, en.y - 42, '+3 Shards', '#72efdd');
-            state.enemies.splice(i, 1); saveProgress(); updateHUD();
+            state.enemies.splice(i, 1);
+            if (window.__worldSync && en.id) window.__worldSync.removeEnemy(state.biome, en.id);
+            saveProgress(); updateHUD();
+          } else if (window.__worldSync && en.id) {
+            window.__worldSync.setEnemy(state.biome, en.id, {
+              id: en.id, x: Math.round(en.x), y: Math.round(en.y),
+              r: en.r, hp: en.hp, maxHp: en.maxHp, phase: en.phase
+            });
           }
         }
       }
       if (hit) playTone(310, 'triangle', 0.07, 0.05);
+    }
+
+    function drawNameTag(x, y, text, color = '#ffffff') {
+      ctx.save();
+      ctx.font = '800 13px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const padX = 8;
+      const metrics = ctx.measureText(text);
+      const boxW = Math.max(36, metrics.width + padX * 2);
+      const boxH = 22;
+      ctx.fillStyle = 'rgba(11, 9, 24, 0.76)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
     }
 
     function drawPlayer() {
@@ -693,18 +932,24 @@
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = '#6a2c91'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
+
+      drawNameTag(p.x, p.y - PLAYER_RADIUS - 22, sanitizeName(state.name), '#72efdd');
     }
 
     function drawRemotePlayers() {
       for (const [id, rp] of Object.entries(state.remotePlayers)) {
         if (id === PLAYER_ID || rp.biome !== state.biome) continue;
+        const rx = clampWorld(Number(rp.x) || 0, PLAYER_RADIUS);
+        const ry = clampWorld(Number(rp.y) || 0, PLAYER_RADIUS);
         ctx.save();
-        ctx.translate(rp.x, rp.y);
-        ctx.rotate((rp.aim || 0) + Math.PI / 2);
+        ctx.translate(rx, ry);
+        ctx.rotate((Number(rp.aim) || 0) + Math.PI / 2);
         ctx.globalAlpha = 0.85;
         if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
         else { ctx.fillStyle = '#4cc9f0'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
+
+        drawNameTag(rx, ry - PLAYER_RADIUS - 22, sanitizeName(rp.name || 'Player'), '#e0aaff');
       }
     }
 
@@ -754,8 +999,17 @@
         miniCtx.fillStyle = e.type === 'tree' ? '#6ef2b8' : e.type === 'shard' ? '#b983ff' : '#ff758f';
         miniCtx.fillRect(e.x * sx - 1.5, e.y * sy - 1.5, 3, 3);
       }
-      for (const en of state.enemies) { miniCtx.fillStyle = '#ff4d6d'; miniCtx.beginPath(); miniCtx.arc(en.x * sx, en.y * sy, 2.5, 0, Math.PI * 2); miniCtx.fill(); }
-      miniCtx.fillStyle = '#72efdd'; miniCtx.beginPath(); miniCtx.arc(state.player.x * sx, state.player.y * sy, 3.8, 0, Math.PI * 2); miniCtx.fill();
+      for (const en of state.enemies) {
+        miniCtx.fillStyle = '#ff4d6d';
+        miniCtx.beginPath(); miniCtx.arc(en.x * sx, en.y * sy, 2.5, 0, Math.PI * 2); miniCtx.fill();
+      }
+      for (const [id, rp] of Object.entries(state.remotePlayers)) {
+        if (id === PLAYER_ID || rp.biome !== state.biome) continue;
+        miniCtx.fillStyle = '#e0aaff';
+        miniCtx.beginPath(); miniCtx.arc(rp.x * sx, rp.y * sy, 3.2, 0, Math.PI * 2); miniCtx.fill();
+      }
+      miniCtx.fillStyle = '#72efdd';
+      miniCtx.beginPath(); miniCtx.arc(state.player.x * sx, state.player.y * sy, 3.8, 0, Math.PI * 2); miniCtx.fill();
     }
 
     let lastTime = performance.now();
@@ -774,8 +1028,8 @@
         const mag = Math.hypot(mx, my);
         if (mag > 1) { mx /= mag; my /= mag; }
 
-        p.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_SIZE - PLAYER_RADIUS, p.x + mx * 265 * dt));
-        p.y = Math.max(PLAYER_RADIUS, Math.min(WORLD_SIZE - PLAYER_RADIUS, p.y + my * 265 * dt));
+        p.x = clampWorld(p.x + mx * 265 * dt, PLAYER_RADIUS);
+        p.y = clampWorld(p.y + my * 265 * dt, PLAYER_RADIUS);
         resolveTreeCollisions();
 
         state.syncTimer += dt;
@@ -805,8 +1059,8 @@
             const ang = Math.atan2(p.y - en.y, p.x - en.x);
             en.vx += Math.cos(ang) * 210 * dt; en.vy += Math.sin(ang) * 210 * dt;
           }
-          en.x = Math.max(30, Math.min(WORLD_SIZE - 30, en.x + en.vx * dt));
-          en.y = Math.max(30, Math.min(WORLD_SIZE - 30, en.y + en.vy * dt));
+          en.x = clampWorld(en.x + en.vx * dt, 30);
+          en.y = clampWorld(en.y + en.vy * dt, 30);
           en.vx *= 0.9; en.vy *= 0.9;
           if (en.hitPop > 0) en.hitPop = Math.max(0, en.hitPop - dt * 6);
           if (dist < en.r + PLAYER_RADIUS * 0.72 && p.invuln <= 0) {
@@ -826,13 +1080,39 @@
           }
         }
 
+        state.enemySyncTimer += dt;
+        if (state.enemySyncTimer >= 0.3 && isHost() && window.__worldSync && state.worldLoaded) {
+          state.enemySyncTimer = 0;
+          const enemiesPatch = {};
+          for (const en of state.enemies) {
+            if (!en.id) continue;
+            enemiesPatch[en.id] = {
+              id: en.id, x: Math.round(en.x), y: Math.round(en.y),
+              r: en.r, hp: en.hp, maxHp: en.maxHp, phase: en.phase
+            };
+          }
+          window.__worldSync.replaceEnemies(state.biome, enemiesPatch);
+        }
+
         state.regenTimer += dt;
-        if (state.regenTimer >= 5) {
+        if (state.regenTimer >= 5 && isHost() && window.__worldSync && state.worldLoaded) {
           state.regenTimer = 0;
-          if (state.entities.filter(e => e.type === 'tree').length < 14) placeEntity('tree', 45, 76, 28);
-          if (state.entities.filter(e => e.type === 'shard').length < 12) placeEntity('shard', 60, 36, 28);
-          if (state.entities.filter(e => e.type === 'bush').length < 8) placeEntity('bush', 25, 28, 22);
-          if (state.enemies.length < 6) spawnEnemy();
+          if (state.entities.filter(e => e.type === 'tree').length < SPAWN_COUNTS.minTrees) {
+            const e = makeEntityObj('tree', 45, 76, 28, state.entities);
+            if (e) window.__worldSync.setEntity(state.biome, e.id, e);
+          }
+          if (state.entities.filter(e => e.type === 'shard').length < SPAWN_COUNTS.minShards) {
+            const e = makeEntityObj('shard', 60, 36, 28, state.entities);
+            if (e) window.__worldSync.setEntity(state.biome, e.id, e);
+          }
+          if (state.entities.filter(e => e.type === 'bush').length < SPAWN_COUNTS.minBushes) {
+            const e = makeEntityObj('bush', 25, 28, 22, state.entities);
+            if (e) window.__worldSync.setEntity(state.biome, e.id, e);
+          }
+          if (state.enemies.length < SPAWN_COUNTS.minEnemies) {
+            const m = makeEnemyObj();
+            window.__worldSync.setEnemy(state.biome, m.id, m);
+          }
         }
       }
 
@@ -852,15 +1132,26 @@
 
       const shakeX = (Math.random() - 0.5) * state.shake * 2;
       const shakeY = (Math.random() - 0.5) * state.shake * 2;
+      const camX = state.viewW / 2 - p.x + shakeX;
+      const camY = state.viewH / 2 - p.y + shakeY;
+
       ctx.save();
-      ctx.translate(state.viewW / 2 - p.x + shakeX, state.viewH / 2 - p.y + shakeY);
+      ctx.translate(camX, camY);
 
       ctx.strokeStyle = b.grid; ctx.lineWidth = 1;
-      for (let g = 0; g <= WORLD_SIZE; g += 80) {
-        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke();
+      const startX = Math.max(0, Math.floor((p.x - state.viewW / 2) / 80) * 80);
+      const endX = Math.min(WORLD_SIZE, Math.ceil((p.x + state.viewW / 2) / 80) * 80);
+      const startY = Math.max(0, Math.floor((p.y - state.viewH / 2) / 80) * 80);
+      const endY = Math.min(WORLD_SIZE, Math.ceil((p.y + state.viewH / 2) / 80) * 80);
+      for (let g = startX; g <= endX; g += 80) {
+        ctx.beginPath(); ctx.moveTo(g, startY); ctx.lineTo(g, endY); ctx.stroke();
       }
+      for (let g = startY; g <= endY; g += 80) {
+        ctx.beginPath(); ctx.moveTo(startX, g); ctx.lineTo(endX, g); ctx.stroke();
+      }
+
       for (const s of state.stars) {
+        if (s.x < startX - 20 || s.x > endX + 20 || s.y < startY - 20 || s.y > endY + 20) continue;
         ctx.fillStyle = b.star; ctx.globalAlpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(state.time * 2.2 + s.phase));
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
@@ -871,9 +1162,6 @@
       for (const en of state.enemies) drawEnemy(en);
       drawRemotePlayers();
       drawPlayer();
-      ctx.save
-      ctx.rotate (Math.PI)
-      ctx.restore ()
       for (const ent of state.entities) if (ent.type === 'tree') drawEntity(ent, b);
 
       for (const pt of state.particles) { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); }
@@ -901,7 +1189,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import {
+      getDatabase, ref, set, update, remove, onValue, onDisconnect, runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -916,7 +1206,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    window.sharlandsDB = { db, ref, set, onValue, onDisconnect };
+    window.sharlandsDB = { db, ref, set, update, remove, onValue, onDisconnect, runTransaction };
 
     const playersRef = ref(db, "players");
     onValue(playersRef, (snapshot) => {
@@ -924,6 +1214,46 @@
         window.__onRemotePlayers(snapshot.val() || {});
       }
     });
+
+    let activeBiomeUnsub = null;
+    window.__subscribeWorldBiome = (biomeIndex) => {
+      if (activeBiomeUnsub) activeBiomeUnsub();
+      const worldRef = ref(db, `worlds/${biomeIndex}`);
+      activeBiomeUnsub = onValue(worldRef, (snapshot) => {
+        if (window.__onWorldSnapshot) {
+          window.__onWorldSnapshot(biomeIndex, snapshot.val() || null);
+        }
+      });
+    };
+
+    window.__worldSync = {
+      setEntity(biome, id, data) {
+        return set(ref(db, `worlds/${biome}/entities/${id}`), data);
+      },
+      removeEntity(biome, id) {
+        return remove(ref(db, `worlds/${biome}/entities/${id}`));
+      },
+      setEnemy(biome, id, data) {
+        return set(ref(db, `worlds/${biome}/enemies/${id}`), data);
+      },
+      removeEnemy(biome, id) {
+        return remove(ref(db, `worlds/${biome}/enemies/${id}`));
+      },
+      replaceEnemies(biome, enemiesObj) {
+        return set(ref(db, `worlds/${biome}/enemies`), enemiesObj);
+      },
+      triggerCloudReset(biome, seed, entitiesObj, enemiesObj) {
+        const metaRef = ref(db, `worlds/${biome}/meta/resetId`);
+        return runTransaction(metaRef, (curr) => (curr || 0) + 1).then((res) => {
+          const nextResetId = res.snapshot.val();
+          return update(ref(db, `worlds/${biome}`), {
+            meta: { resetId: nextResetId, seed, updatedAt: Date.now() },
+            entities: entitiesObj,
+            enemies: enemiesObj
+          });
+        });
+      }
+    };
   </script>
 </body>
 </html>
