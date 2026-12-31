@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -5,7 +6,7 @@
   <title>shardslands.io</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    input { user-select: text; -webkit-user-select: text; }
+    input, select { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
       overscroll-behavior: none; background: #0b0918; font-family: 'Inter', system-ui, sans-serif; color: #f5f2ff;
@@ -80,18 +81,25 @@
       background: rgba(255,255,255,0.05); border-radius: 9px; padding: 6px 8px; font-size: 11.5px;
     }
 
-    #startOverlay, #loginOverlay, #gameOverOverlay {
+    .overlay {
       position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.96), rgba(9,7,20,0.99));
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 30; padding: 24px; text-align: center;
     }
-    #loginOverlay, #gameOverOverlay { display: none; }
     .is-hidden { display: none !important; }
     .title-badge { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 900; background: linear-gradient(135deg, #00f5d4, #e0aaff, #c77dff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
     .auth-card {
-      position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px;
+      position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 390px; max-height: 86dvh; overflow-y: auto;
       background: rgba(16, 11, 34, 0.94); border: 2px solid rgba(185, 131, 255, 0.5);
-      border-radius: 20px; padding: 22px 18px 18px;
+      border-radius: 20px; padding: 20px 18px 18px;
     }
+    .menu-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .menu-tab {
+      padding: 9px 8px; border-radius: 11px; border: 1.5px solid rgba(185,131,255,0.4);
+      background: rgba(255,255,255,0.06); color: #e0aaff; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .menu-tab.active { background: linear-gradient(135deg, #00bbf9, #9d4edd); color: #fff; border-color: transparent; }
+    .menu-section { display: none; flex-direction: column; gap: 9px; text-align: left; }
+    .menu-section.active { display: flex; }
     .close-btn {
       position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 999px;
       border: 1.5px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); color: #fff;
@@ -103,8 +111,10 @@
       background: rgba(9, 7, 20, 0.92); color: #fff; font-size: 14px; font-weight: 700; outline: none;
     }
     .auth-error { color: #ff758f; font-size: 12.5px; font-weight: 800; min-height: 18px; }
+    .auth-ok { color: #06d6a0; font-size: 12.5px; font-weight: 800; min-height: 18px; }
     .primary-btn { padding: 12px 28px; border: 2px solid rgba(255,255,255,0.35); border-radius: 14px; font-size: 16px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
     .secondary-btn { padding: 10px 20px; border: 1.5px solid rgba(224,170,255,0.5); border-radius: 12px; font-size: 14px; font-weight: 800; color: #e0aaff; background: rgba(255,255,255,0.06); cursor: pointer; }
+    .menu-friends { display: flex; flex-direction: column; gap: 6px; }
   </style>
 </head>
 <body>
@@ -180,29 +190,75 @@
     </form>
   </div>
 
-  <div id="startOverlay">
+  <!-- 1. Create Account Screen -->
+  <div class="overlay is-hidden" id="registerOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
-      <button type="button" class="close-btn" id="closeCreateBtn" title="Play as Guest">✕</button>
+      <button type="button" class="close-btn" id="closeRegisterBtn" title="Guest Startup Menu">✕</button>
       <h2 class="card-title">Create Account</h2>
       <input type="text" id="regUsername" class="auth-input" maxlength="16" placeholder="Make Username (ID)" />
       <input type="password" id="regPassword" class="auth-input" maxlength="32" placeholder="Make Password" />
-      <input type="text" id="regNickname" class="auth-input" maxlength="16" placeholder="Nickname" />
+      <input type="text" id="regNickname" class="auth-input" maxlength="16" placeholder="Nickname (emojis OK, no crown)" />
       <div class="auth-error" id="regError"></div>
+      <div class="auth-ok" id="regOk"></div>
       <button type="button" class="primary-btn" id="createAccountBtn">Create Account</button>
-      <button type="button" class="secondary-btn" id="openLoginBtn">Login</button>
+      <button type="button" class="secondary-btn" id="goLoginBtn">Login</button>
     </div>
   </div>
 
-  <div id="loginOverlay">
+  <!-- 2. Login Screen (Required per tab session) -->
+  <div class="overlay" id="loginOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
-      <button type="button" class="close-btn" id="closeLoginBtn" title="Back">✕</button>
+      <button type="button" class="close-btn" id="backToRegisterBtn" title="Create Account">✕</button>
       <h2 class="card-title">Login</h2>
       <input type="text" id="loginUsername" class="auth-input" maxlength="16" placeholder="Username" />
       <input type="password" id="loginPassword" class="auth-input" maxlength="32" placeholder="Password" />
       <div class="auth-error" id="loginError"></div>
       <button type="button" class="primary-btn" id="loginSubmitBtn">Login</button>
+      <button type="button" class="secondary-btn" id="openRegisterFromLoginBtn">Create Account</button>
+    </div>
+  </div>
+
+  <!-- 3. Startup Play Menu (Top Nav: Play / Friends / Settings) -->
+  <div class="overlay is-hidden" id="playMenuOverlay">
+    <h1 class="title-badge">shardslands.io</h1>
+    <div class="auth-card">
+      <div class="menu-nav">
+        <button type="button" class="menu-tab active" data-tab="play">Play</button>
+        <button type="button" class="menu-tab" data-tab="friends">Friends</button>
+        <button type="button" class="menu-tab" data-tab="settings">Settings</button>
+      </div>
+
+      <div class="menu-section active" id="tab-play">
+        <div id="menuAccountSummary" style="font-size:13px;font-weight:800;color:#e0aaff;"></div>
+        <input type="text" id="menuNickname" class="auth-input" maxlength="16" placeholder="Nickname" />
+        <select id="menuBiomeSelect" class="auth-input">
+          <option value="0">Starter Nebula</option>
+          <option value="1">Crystal Rift</option>
+          <option value="2">Solar Grove</option>
+          <option value="3">Void Marsh</option>
+        </select>
+        <button type="button" class="primary-btn" id="menuPlayBtn">Play</button>
+      </div>
+
+      <div class="menu-section" id="tab-friends">
+        <div class="panel-row">
+          <input type="text" id="menuFriendInput" class="panel-input" maxlength="16" placeholder="Add friend username" />
+          <button type="button" class="panel-btn ok" id="menuAddFriendBtn">Add</button>
+        </div>
+        <div style="font-size:11.5px;color:#e0aaff;font-weight:800;">Requests</div>
+        <div class="menu-friends" id="menuRequestsList"></div>
+        <div style="font-size:11.5px;color:#00f5d4;font-weight:800;">Friends (Joinable)</div>
+        <div class="menu-friends" id="menuFriendsList"></div>
+      </div>
+
+      <div class="menu-section" id="tab-settings">
+        <div class="list-item"><span>Show Minimap</span><input type="checkbox" id="optMinimap" checked /></div>
+        <div class="list-item"><span>Show In-Game Chat</span><input type="checkbox" id="optChat" checked /></div>
+        <div class="list-item"><span>Show Touch Joysticks</span><input type="checkbox" id="optJoysticks" checked /></div>
+        <button type="button" class="secondary-btn" id="menuSwitchAccountBtn">Logout / Switch Account</button>
+      </div>
     </div>
   </div>
 
@@ -228,7 +284,9 @@
     const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const ACCOUNTS_KEY = 'shardslands_accounts_v4';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v6';
+    const SESSION_AUTH_KEY = 'shardslands_tab_auth_v1';
+    const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
 
     function setCookie(name, value, days = 30) {
       try {
@@ -262,12 +320,13 @@
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
     ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
 
-    function sanitize(v, fallback = 'Player') {
-      const s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    function sanitizeNick(v, fallback = 'Player', isOwner = false) {
+      let s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      if (!isOwner) s = s.replace(ROYAL_EMOJI_RE, '').trim();
       return s || fallback;
     }
     function cleanUsername(v) {
-      return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').replace(ROYAL_EMOJI_RE, '');
     }
     function hashPass(pass) {
       let h = 2166136261 >>> 0;
@@ -291,16 +350,18 @@
     }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v5') : null;
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v7') : null;
 
     const state = {
+      loggedIn: false,
       running: false, dead: false,
-      username: '', passHash: '', nickname: 'CyanPlayer',
+      username: '', passHash: '', nickname: 'Player',
       team: getCookie('sl_team') || '',
       rivals: JSON.parse(getCookie('sl_rivals') || '[]'),
       friends: [], friendRequests: [],
       isOwner: false, adminEnabled: getCookie('sl_admin') !== 'off',
       infHp: false, instKill: false,
+      settings: { minimap: true, chat: true, joysticks: true },
       biome: 0, cycleIndex: -1,
       shards: 0, wood: 0, apples: 2, kills: 0,
       cd: 0, time: 0, syncTimer: 0,
@@ -312,36 +373,76 @@
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
 
-    const lastUserCookie = getCookie('sl_last_user');
-    if (lastUserCookie) document.getElementById('loginUsername').value = lastUserCookie;
-
-    const startOverlay = document.getElementById('startOverlay');
+    const registerOverlay = document.getElementById('registerOverlay');
     const loginOverlay = document.getElementById('loginOverlay');
+    const playMenuOverlay = document.getElementById('playMenuOverlay');
     const hudNickInput = document.getElementById('hudNickInput');
+    const menuNickname = document.getElementById('menuNickname');
+    const menuBiomeSelect = document.getElementById('menuBiomeSelect');
 
-    document.getElementById('openLoginBtn').addEventListener('click', () => {
+    function showOverlay(target) {
+      [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
+      target.classList.remove('is-hidden');
+    }
+
+    document.querySelectorAll('.menu-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'friends') renderMenuFriends();
+      });
+    });
+
+    document.getElementById('optMinimap').addEventListener('change', e => {
+      state.settings.minimap = e.target.checked;
+      miniCanvas.style.display = e.target.checked ? 'block' : 'none';
+    });
+    document.getElementById('optChat').addEventListener('change', e => {
+      state.settings.chat = e.target.checked;
+      document.getElementById('chatWrap').style.display = e.target.checked ? 'flex' : 'none';
+    });
+    document.getElementById('optJoysticks').addEventListener('change', e => {
+      state.settings.joysticks = e.target.checked;
+    });
+
+    document.getElementById('goLoginBtn').addEventListener('click', () => {
       document.getElementById('loginError').textContent = '';
-      startOverlay.classList.add('is-hidden');
-      loginOverlay.style.display = 'flex';
-      loginOverlay.classList.remove('is-hidden');
+      showOverlay(loginOverlay);
     });
-    document.getElementById('closeLoginBtn').addEventListener('click', () => {
-      loginOverlay.classList.add('is-hidden'); loginOverlay.style.display = 'none';
-      startOverlay.classList.remove('is-hidden');
+    document.getElementById('openRegisterFromLoginBtn').addEventListener('click', () => {
+      document.getElementById('regError').textContent = '';
+      document.getElementById('regOk').textContent = '';
+      showOverlay(registerOverlay);
     });
-    document.getElementById('closeCreateBtn').addEventListener('click', () => {
-      enterGame('guest_' + SESSION_ID.slice(-4), '', sanitize(document.getElementById('regNickname').value, 'Guest'), null, false);
+    document.getElementById('backToRegisterBtn').addEventListener('click', () => showOverlay(registerOverlay));
+    document.getElementById('closeRegisterBtn').addEventListener('click', () => {
+      state.loggedIn = true;
+      state.username = 'guest_' + SESSION_ID.slice(-4);
+      state.isOwner = false;
+      state.nickname = sanitizeNick(document.getElementById('regNickname').value, 'Guest', false);
+      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: state.username, isOwner: false }));
+      openPlayMenu();
+    });
+
+    document.getElementById('menuSwitchAccountBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      state.loggedIn = false;
+      state.running = false;
+      showOverlay(loginOverlay);
     });
 
     hudNickInput.addEventListener('change', () => {
-      state.nickname = sanitize(hudNickInput.value, state.nickname);
+      state.nickname = sanitizeNick(hudNickInput.value, state.nickname, state.isOwner);
       hudNickInput.value = state.nickname;
+      menuNickname.value = state.nickname;
       persistAccountStats();
       syncPlayer();
     });
 
     function persistAccountStats() {
-      if (!state.username || state.username.startsWith('guest_')) return;
+      if (!state.username || state.username.startsWith('guest_') || state.isOwner) return;
       const localAccs = loadLocalAccounts();
       const record = {
         passHash: state.passHash || (localAccs[state.username]?.passHash || ''),
@@ -429,6 +530,7 @@
         nickname: state.nickname,
         team: state.team,
         rivals: state.rivals,
+        isOwner: state.isOwner,
         adminActive: state.isOwner && state.adminEnabled,
         x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)),
         y: Math.round(clampWorld(state.player.y, PLAYER_RADIUS)),
@@ -447,6 +549,90 @@
       }
     }
 
+    function openPlayMenu() {
+      state.running = false;
+      document.getElementById('menuAccountSummary').textContent =
+        `Account: ${state.username}${state.isOwner ? ' (👑 Owner)' : ''}`;
+      menuNickname.value = state.nickname;
+      menuBiomeSelect.value = String(state.biome);
+      if (window.__friendSync && !state.username.startsWith('guest_')) window.__friendSync.subscribe(state.username);
+      renderMenuFriends();
+      showOverlay(playMenuOverlay);
+    }
+
+    function renderMenuFriends() {
+      const reqBox = document.getElementById('menuRequestsList');
+      reqBox.innerHTML = state.friendRequests.map(from =>
+        `<div class="list-item"><span>${escapeHtml(from)}</span><button type="button" class="panel-btn ok" data-macc="${escapeHtml(from)}">Accept</button></div>`
+      ).join('') || '<div style="font-size:11px;opacity:.65;">No pending requests</div>';
+      reqBox.querySelectorAll('[data-macc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const from = btn.dataset.macc;
+          if (!state.friends.includes(from)) state.friends.push(from);
+          state.friendRequests = state.friendRequests.filter(x => x !== from);
+          if (window.__friendSync) window.__friendSync.accept(state.username, from, state.friends, state.friendRequests);
+          renderSocial(); renderMenuFriends();
+        });
+      });
+
+      const box = document.getElementById('menuFriendsList');
+      const peers = Object.values(getMergedPlayers());
+      if (!state.friends.length) {
+        box.innerHTML = '<div style="font-size:11.5px;opacity:.7;">No friends added yet.</div>';
+        return;
+      }
+      box.innerHTML = state.friends.map(fn => {
+        const online = peers.find(p => p.username === fn);
+        const biomeName = online ? BIOMES[online.biome]?.name || 'Nebula' : 'Offline';
+        return `<div class="list-item">
+          <span>💚 ${escapeHtml(fn)} (${escapeHtml(biomeName)})</span>
+          <button type="button" class="panel-btn ok" data-join-biome="${online ? online.biome : 0}" ${online ? '' : 'disabled'}>Join</button>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('[data-join-biome]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetBiome = Number(btn.dataset.joinBiome) || 0;
+          menuBiomeSelect.value = String(targetBiome);
+          startWorldInBiome(targetBiome);
+        });
+      });
+    }
+
+    document.getElementById('menuAddFriendBtn').addEventListener('click', () => {
+      const target = cleanUsername(document.getElementById('menuFriendInput').value);
+      if (!target || target === state.username || state.username.startsWith('guest_')) return;
+      document.getElementById('menuFriendInput').value = '';
+      if (window.__friendSync) window.__friendSync.sendRequest(target, state.username);
+    });
+
+    document.getElementById('menuPlayBtn').addEventListener('click', () => {
+      state.nickname = sanitizeNick(menuNickname.value, state.nickname, state.isOwner);
+      const chosenBiome = Number(menuBiomeSelect.value) || 0;
+      startWorldInBiome(chosenBiome);
+    });
+
+    function startWorldInBiome(chosenBiome) {
+      if (!state.loggedIn) { showOverlay(loginOverlay); return; }
+      if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
+        alert('Server Full (100/100).');
+        return;
+      }
+      state.biome = chosenBiome % BIOMES.length;
+      state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
+      document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
+      hudNickInput.value = state.nickname;
+      persistAccountStats();
+
+      const adminBtn = document.getElementById('adminBtn');
+      adminBtn.style.display = state.isOwner ? 'inline-flex' : 'none';
+      refreshAdminButtons();
+
+      state.running = true; state.dead = false; state.player.hp = 100;
+      [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
+      if (window.__friendSync && !state.username.startsWith('guest_')) window.__friendSync.subscribe(state.username);
+      syncPlayer(); updateHUD();
+    }
+
     function pushChat(msg) {
       if (!msg || !msg.text) return;
       if (state.chat.some(m => m.id === msg.id)) return;
@@ -457,12 +643,13 @@
       const div = document.createElement('div');
       div.className = 'chat-line';
       const teamTag = msg.team ? `[${msg.team}] ` : '';
-      div.innerHTML = `<span style="color:#00f5d4;font-weight:800;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
+      const nickColor = msg.isOwner ? '#ffd166' : '#00f5d4';
+      div.innerHTML = `<span style="color:${nickColor};font-weight:800;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": ''' }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     document.getElementById('chatForm').addEventListener('submit', (e) => {
@@ -471,7 +658,11 @@
       const text = inp.value.trim();
       if (!text || !state.running) return;
       inp.value = '';
-      const msg = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), nick: state.nickname, team: state.team, text, at: Date.now() };
+      const msg = {
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        nick: state.nickname, team: state.team, isOwner: state.isOwner && state.adminEnabled,
+        text, at: Date.now()
+      };
       pushChat(msg);
       if (localChannel) localChannel.postMessage({ type: 'chat', msg });
       if (window.__chatSync) window.__chatSync.send(msg);
@@ -482,7 +673,9 @@
         const m = ev.data;
         if (!m) return;
         if (m.type === 'player' && m.payload && m.payload.id !== SESSION_ID) {
-          state.localPeers[m.payload.id] = m.payload; updateHUD();
+          if (m.payload.updatedAt === 0) delete state.localPeers[m.payload.id];
+          else state.localPeers[m.payload.id] = m.payload;
+          updateHUD();
         } else if (m.type === 'chat') {
           pushChat(m.msg);
         } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
@@ -503,7 +696,7 @@
     document.getElementById('closeAdminBtn').addEventListener('click', () => adminPanel.classList.remove('open'));
 
     document.getElementById('joinTeamBtn').addEventListener('click', () => {
-      const t = sanitize(document.getElementById('teamInput').value, '');
+      const t = sanitizeNick(document.getElementById('teamInput').value, '', state.isOwner);
       if (!t) return;
       state.team = t; setCookie('sl_team', t); syncPlayer(); renderSocial();
     });
@@ -511,7 +704,7 @@
       state.team = ''; setCookie('sl_team', ''); syncPlayer(); renderSocial();
     });
     document.getElementById('addRivalBtn').addEventListener('click', () => {
-      const r = cleanUsername(document.getElementById('rivalInput').value) || sanitize(document.getElementById('rivalInput').value, '');
+      const r = cleanUsername(document.getElementById('rivalInput').value) || sanitizeNick(document.getElementById('rivalInput').value, '', state.isOwner);
       if (!r) return;
       if (!state.rivals.includes(r)) state.rivals.push(r);
       setCookie('sl_rivals', JSON.stringify(state.rivals));
@@ -540,7 +733,7 @@
         if (!state.friends.includes(from)) state.friends.push(from);
         state.friendRequests = state.friendRequests.filter(x => x !== from);
         if (window.__friendSync) window.__friendSync.accept(state.username, from, state.friends, state.friendRequests);
-        renderSocial();
+        renderSocial(); renderMenuFriends();
       }));
 
       const fBox = document.getElementById('friendsList');
@@ -596,12 +789,11 @@
       if (!state.isOwner || !state.adminEnabled) return;
       state.removedIds.clear(); state.customEntities = [];
       state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
-      addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffbe0b');
+      addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffd166');
     });
 
     document.getElementById('leaveGameBtn').addEventListener('click', () => {
       persistAccountStats();
-      state.running = false;
       socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
       delete state.localPeers[SESSION_ID];
       if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } });
@@ -609,7 +801,7 @@
         const { db, ref, set } = window.sharlandsDB;
         set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
       }
-      startOverlay.classList.remove('is-hidden');
+      openPlayMenu();
     });
 
     function addFloat(x, y, text, color) {
@@ -630,7 +822,7 @@
     const keys = {};
     const mouse = { down: false };
     window.addEventListener('keydown', e => {
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && state.running && !state.dead && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (e.key.toLowerCase() === 'e') eatApple();
@@ -734,19 +926,19 @@
       return false;
     }
 
-    function drawTag(x, y, text, color) {
+    function drawTag(x, y, text, borderColor, textColor) {
       ctx.save();
       ctx.font = '800 12.5px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       const w = Math.max(44, ctx.measureText(text).width + 18);
       ctx.fillStyle = 'rgba(10, 8, 22, 0.88)';
-      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.strokeStyle = borderColor; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 22, 999); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = color; ctx.fillText(text, x, y + 3);
+      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3);
       ctx.restore();
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, punch, side) {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side) {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
@@ -758,7 +950,7 @@
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
-      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor);
+      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor);
     }
 
     function drawEntity(ent, b) {
@@ -791,6 +983,7 @@
     }
 
     function drawMinimap() {
+      if (!state.settings.minimap) return;
       const w = miniCanvas.width, h = miniCanvas.height, s = w / WORLD_SIZE;
       miniCtx.clearRect(0, 0, w, h);
       miniCtx.fillStyle = 'rgba(20,14,42,0.92)'; miniCtx.fillRect(0, 0, w, h);
@@ -802,43 +995,25 @@
       miniCtx.fillStyle = '#00f5d4'; miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
-    function enterGame(username, passHash, nickname, stats = null, isOwner = false) {
-      if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
-        document.getElementById('regError').textContent = 'Server Full (100/100).';
-        return;
-      }
-      state.username = username; state.passHash = passHash;
-      state.nickname = sanitize(nickname, username);
-      state.isOwner = isOwner;
-      state.shards = stats?.shards || 0; state.wood = stats?.wood || 0; state.apples = stats?.apples ?? 2; state.kills = stats?.kills || 0;
-      hudNickInput.value = state.nickname;
-      if (!username.startsWith('guest_')) setCookie('sl_last_user', username);
-
-      const adminBtn = document.getElementById('adminBtn');
-      adminBtn.style.display = isOwner ? 'inline-flex' : 'none';
-      refreshAdminButtons();
-
-      state.running = true; state.dead = false; state.player.hp = 100;
-      startOverlay.classList.add('is-hidden');
-      loginOverlay.classList.add('is-hidden'); loginOverlay.style.display = 'none';
-      if (window.__friendSync && !username.startsWith('guest_')) window.__friendSync.subscribe(username);
-      updateSyncedCycle(); syncPlayer(); updateHUD();
-    }
-
     document.getElementById('createAccountBtn').addEventListener('click', () => {
       const u = cleanUsername(document.getElementById('regUsername').value);
       const p = document.getElementById('regPassword').value;
-      const nick = sanitize(document.getElementById('regNickname').value, u);
+      const nick = sanitizeNick(document.getElementById('regNickname').value, u, false);
       const err = document.getElementById('regError');
+      const ok = document.getElementById('regOk');
+      err.textContent = ''; ok.textContent = '';
       if (u.length < 3) { err.textContent = 'Username must be at least 3 chars.'; return; }
       if (p.length < 4) { err.textContent = 'Password must be at least 4 chars.'; return; }
-      if (u === 'owner') { err.textContent = 'Use Login to enter Owner ID.'; return; }
+      if (u === 'owner') { err.textContent = 'Owner ID is reserved. Use Login.'; return; }
       const localAccs = loadLocalAccounts();
       if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
-      const h = hashPass(p);
-      state.username = u; state.passHash = h; state.nickname = nick;
-      persistAccountStats();
-      enterGame(u, h, nick, { shards: 0, wood: 0, apples: 2, kills: 0 }, false);
+      const record = { passHash: hashPass(p), nickname: nick, shards: 0, wood: 0, apples: 2, kills: 0, updatedAt: Date.now() };
+      localAccs[u] = record;
+      saveLocalAccounts(localAccs);
+      if (window.__accountSync) window.__accountSync.save(u, record);
+      setCookie('sl_last_user', u);
+      document.getElementById('loginUsername').value = u;
+      ok.textContent = 'Account created! Please Login to open Play Menu.';
     });
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
@@ -846,17 +1021,26 @@
       const p = document.getElementById('loginPassword').value;
       const err = document.getElementById('loginError');
       if (u === 'owner' && p === '98675423') {
-        enterGame('owner', hashPass(p), '👑 Owner', { shards: 999, wood: 999, apples: 99, kills: 0 }, true);
+        state.loggedIn = true; state.username = 'owner'; state.passHash = hashPass(p);
+        state.isOwner = true; state.nickname = '👑 Owner';
+        state.shards = 999; state.wood = 999; state.apples = 99; state.kills = 0;
+        sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: 'owner', isOwner: true }));
+        openPlayMenu();
         return;
       }
       const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
       if (!acc || acc.passHash !== hashPass(p)) { err.textContent = 'Incorrect username or password!'; return; }
-      enterGame(u, acc.passHash, acc.nickname || u, acc, false);
+      state.loggedIn = true; state.username = u; state.passHash = acc.passHash;
+      state.isOwner = false; state.nickname = sanitizeNick(acc.nickname, u, false);
+      state.shards = acc.shards || 0; state.wood = acc.wood || 0; state.apples = acc.apples ?? 2; state.kills = acc.kills || 0;
+      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: u, isOwner: false }));
+      setCookie('sl_last_user', u);
+      openPlayMenu();
     });
 
     document.getElementById('eatAppleBtn').addEventListener('click', eatApple);
 
-    window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); };
+    window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); if (!state.running && state.loggedIn) renderMenuFriends(); };
     window.__onCloudAccounts = accs => { state.cloudAccounts = accs || {}; };
     window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
     window.__onChatMessage = msg => pushChat(msg);
@@ -864,6 +1048,7 @@
       state.friends = Array.isArray(friends) ? friends : Object.keys(friends || {});
       state.friendRequests = Array.isArray(reqs) ? reqs : Object.keys(reqs || {});
       renderSocial();
+      if (!state.running && state.loggedIn) renderMenuFriends();
     };
 
     let last = performance.now();
@@ -931,18 +1116,22 @@
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
         const rival = isRivalPlayer(rp);
         const sameTeam = state.team && rp.team === state.team;
-        const ring = rival ? '#ff2a55' : (sameTeam ? '#06d6a0' : '#c77dff');
-        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${sanitize(rp.nickname, rp.username)}`;
-        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, tag, ring, 0, 1);
+        const ownerActive = Boolean(rp.isOwner && rp.adminActive);
+        const ring = rival ? '#ff2a55' : (ownerActive ? '#ffd166' : (sameTeam ? '#06d6a0' : '#c77dff'));
+        const textColor = ownerActive ? '#ffd166' : '#ffffff';
+        const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
+        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}`;
+        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, tag, ring, textColor, 0, 1);
       }
-      const myTag = `${state.isOwner && state.adminEnabled ? '👑 ' : ''}${state.team ? '[' + state.team + '] ' : ''}${state.nickname}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, '#00f5d4', p.punch, p.side);
+      const myOwnerActive = state.isOwner && state.adminEnabled;
+      const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
       ctx.restore();
 
-      if (state.running && !state.dead) {
+      if (state.running && !state.dead && state.settings.joysticks) {
         if (state.left.on) drawJoystick(state.left.ox, state.left.oy, state.left.x, state.left.y, '#00f5d4', 'MOVE');
         drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#c77dff', 'PUNCH');
       }
