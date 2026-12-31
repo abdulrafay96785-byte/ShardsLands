@@ -48,6 +48,18 @@
     .shard-meter-bar { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
     .shard-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f5d4, #c77dff, #ffd166); transition: width 0.2s ease; }
 
+    .mobile-actions {
+      position: fixed; right: 14px; bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
+      display: none; flex-direction: column; gap: 8px; z-index: 28; pointer-events: auto;
+    }
+    .mobile-actions.active { display: flex; }
+    .action-btn {
+      padding: 12px 16px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.45);
+      font-size: 13px; font-weight: 900; color: #0c081f; cursor: pointer;
+      background: linear-gradient(135deg, #00f5d4, #ffd166); box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+    }
+    .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
+
     .build-bar {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
       display: none; gap: 5px; padding: 7px 9px; border-radius: 16px; z-index: 27; pointer-events: auto;
@@ -199,6 +211,11 @@
     <div class="shard-meter-bar"><div class="shard-meter-fill" id="shardMeterFill"></div></div>
   </div>
 
+  <div class="mobile-actions" id="mobileActions">
+    <button type="button" class="action-btn" id="placeBtn">⬠ Place</button>
+    <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
+  </div>
+
   <div class="build-bar" id="buildBar"></div>
 
   <div class="panel" id="socialPanel">
@@ -244,7 +261,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 [1-10] select pentagon wall/door, [B] or Right-Click place, [F] open/close door.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Tap Place button (or [B] / Right-Click) to build. Tap Door (or [F]) to toggle.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -252,7 +269,6 @@
     </form>
   </div>
 
-  <!-- 1. Create Account Screen -->
   <div class="overlay is-hidden" id="registerOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -268,7 +284,6 @@
     </div>
   </div>
 
-  <!-- 2. Login Screen -->
   <div class="overlay" id="loginOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -282,7 +297,6 @@
     </div>
   </div>
 
-  <!-- 3. Startup Play Menu -->
   <div class="overlay is-hidden" id="playMenuOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -340,7 +354,6 @@
       { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.12)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
-    // 5 Pentagon Walls + 5 Pentagon Doors (all usable, unlocked progressively by Shard Meter level)
     const BUILD_ITEMS = [
       { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '🪵', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
       { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '🔷', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
@@ -464,6 +477,7 @@
     const chatWrap = document.getElementById('chatWrap');
     const shardMeterWrap = document.getElementById('shardMeterWrap');
     const buildBar = document.getElementById('buildBar');
+    const mobileActions = document.getElementById('mobileActions');
 
     function getLevelInfo() {
       const xp = state.shards * 2 + state.wood + state.kills * 15;
@@ -553,7 +567,7 @@
       if (!state.running || state.dead) return;
       for (const s of state.structures) {
         if (s.kind !== 'door' || s.biome !== state.biome) continue;
-        if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 120) {
+        if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 130) {
           s.open = !s.open;
           addFloat(s.x, s.y - 26, s.open ? 'Door Open' : 'Door Closed', '#06d6a0');
           if (localChannel) localChannel.postMessage({ type: 'doorToggle', id: s.id, open: s.open });
@@ -562,6 +576,9 @@
         }
       }
     }
+
+    document.getElementById('placeBtn').addEventListener('click', placeSelectedStructure);
+    document.getElementById('doorBtn').addEventListener('click', toggleNearbyDoor);
 
     function applyOwnerStyling() {
       const ownerGold = state.isOwner && state.adminEnabled;
@@ -574,6 +591,7 @@
       chatWrap.classList.toggle('active', Boolean(show && state.settings.chat));
       shardMeterWrap.classList.toggle('active', show);
       buildBar.classList.toggle('active', show);
+      mobileActions.classList.toggle('active', show);
       if (show) renderBuildBar();
     }
 
@@ -775,6 +793,7 @@
 
     function syncPlayer() {
       if (!state.running || state.dead) return;
+      const held = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       const payload = {
         id: SESSION_ID,
         username: state.username,
@@ -783,6 +802,9 @@
         rivals: state.rivals,
         isOwner: state.isOwner,
         adminActive: state.isOwner && state.adminEnabled,
+        heldIdx: state.selectedBuildIdx,
+        heldColor: held.color,
+        heldStroke: held.stroke,
         x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)),
         y: Math.round(clampWorld(state.player.y, PLAYER_RADIUS)),
         aim: Number(state.player.aim.toFixed(2)),
@@ -1264,7 +1286,6 @@
       return false;
     }
 
-    // 5-edge pentagonal (football-like) shape
     function drawPentagon(x, y, r, fill, stroke, dashed = false) {
       ctx.save();
       ctx.beginPath();
@@ -1304,7 +1325,7 @@
       }
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, username = '') {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldColor, heldStroke, username = '') {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
@@ -1315,6 +1336,9 @@
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, -50 - (side === 1 ? lunge : 0), 72, 72);
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
+
+      // Held item pentagon in front of player's hands
+      drawPentagon(0, -68 - lunge * 0.4, 15, heldColor || '#b57b4c', heldStroke || '#00f5d4', false);
       ctx.restore();
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
     }
@@ -1567,15 +1591,16 @@
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
         const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldColor, rp.heldStroke, rp.username || '');
       }
       for (const id of Object.keys(state.interpPlayers)) {
         if (!merged[id]) delete state.interpPlayers[id];
       }
 
+      const myHeld = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       const myOwnerActive = state.isOwner && state.adminEnabled;
       const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side);
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.color, myHeld.stroke);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
