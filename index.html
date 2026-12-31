@@ -284,8 +284,8 @@
     const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const ACCOUNTS_KEY = 'shardslands_accounts_v6';
-    const SESSION_AUTH_KEY = 'shardslands_tab_auth_v1';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v7';
+    const SESSION_AUTH_KEY = 'shardslands_tab_auth_v2';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
 
     function setCookie(name, value, days = 30) {
@@ -350,7 +350,7 @@
     }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v7') : null;
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v8') : null;
 
     const state = {
       loggedIn: false,
@@ -422,14 +422,15 @@
       state.username = 'guest_' + SESSION_ID.slice(-4);
       state.isOwner = false;
       state.nickname = sanitizeNick(document.getElementById('regNickname').value, 'Guest', false);
-      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: state.username, isOwner: false }));
+      try { sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: state.username, isOwner: false })); } catch (_) {}
       openPlayMenu();
     });
 
     document.getElementById('menuSwitchAccountBtn').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_AUTH_KEY);
+      try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
       state.loggedIn = false;
       state.running = false;
+      document.getElementById('loginError').textContent = '';
       showOverlay(loginOverlay);
     });
 
@@ -1013,29 +1014,52 @@
       if (window.__accountSync) window.__accountSync.save(u, record);
       setCookie('sl_last_user', u);
       document.getElementById('loginUsername').value = u;
+      document.getElementById('loginPassword').value = '';
       ok.textContent = 'Account created! Please Login to open Play Menu.';
     });
+
+    function completeLogin(u, acc, isOwner) {
+      state.loggedIn = true;
+      state.username = u;
+      state.passHash = acc.passHash;
+      state.isOwner = isOwner;
+      state.nickname = isOwner ? '👑 Owner' : sanitizeNick(acc.nickname, u, false);
+      state.shards = acc.shards || 0;
+      state.wood = acc.wood || 0;
+      state.apples = acc.apples ?? 2;
+      state.kills = acc.kills || 0;
+      try { sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: u, isOwner })); } catch (_) {}
+      setCookie('sl_last_user', u);
+      openPlayMenu();
+    }
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
       const u = cleanUsername(document.getElementById('loginUsername').value);
       const p = document.getElementById('loginPassword').value;
       const err = document.getElementById('loginError');
+      err.textContent = '';
+
+      if (!u || !p) { err.textContent = 'Username and password both required.'; return; }
+
       if (u === 'owner' && p === '98675423') {
-        state.loggedIn = true; state.username = 'owner'; state.passHash = hashPass(p);
-        state.isOwner = true; state.nickname = '👑 Owner';
-        state.shards = 999; state.wood = 999; state.apples = 99; state.kills = 0;
-        sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: 'owner', isOwner: true }));
-        openPlayMenu();
+        completeLogin('owner', { passHash: hashPass(p), nickname: '👑 Owner', shards: 999, wood: 999, apples: 99, kills: 0 }, true);
         return;
       }
-      const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
-      if (!acc || acc.passHash !== hashPass(p)) { err.textContent = 'Incorrect username or password!'; return; }
-      state.loggedIn = true; state.username = u; state.passHash = acc.passHash;
-      state.isOwner = false; state.nickname = sanitizeNick(acc.nickname, u, false);
-      state.shards = acc.shards || 0; state.wood = acc.wood || 0; state.apples = acc.apples ?? 2; state.kills = acc.kills || 0;
-      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: u, isOwner: false }));
-      setCookie('sl_last_user', u);
-      openPlayMenu();
+
+      const h = hashPass(p);
+      const cloudAcc = state.cloudAccounts[u];
+      const localAcc = loadLocalAccounts()[u];
+      const acc = cloudAcc || localAcc;
+
+      if (!acc) {
+        err.textContent = 'Account not found. Create an account first.';
+        return;
+      }
+      if (acc.passHash && acc.passHash !== h) {
+        err.textContent = 'Incorrect username or password!';
+        return;
+      }
+      completeLogin(u, { ...acc, passHash: acc.passHash || h }, false);
     });
 
     document.getElementById('eatAppleBtn').addEventListener('click', eatApple);
@@ -1050,6 +1074,11 @@
       renderSocial();
       if (!state.running && state.loggedIn) renderMenuFriends();
     };
+
+    const savedLastUser = getCookie('sl_last_user');
+    if (savedLastUser && !document.getElementById('loginUsername').value) {
+      document.getElementById('loginUsername').value = savedLastUser;
+    }
 
     let last = performance.now();
     function loop(now) {
