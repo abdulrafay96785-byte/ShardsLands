@@ -32,6 +32,7 @@
       box-shadow: 0 3px 12px rgba(157, 78, 221, 0.35);
     }
     .apple-btn { background: rgba(255,77,109,0.38); border-color: rgba(255,117,143,0.85); border-radius: 999px; padding: 2px 9px; box-shadow: none; }
+    .del-all-btn { background: linear-gradient(135deg, #fb5607, #d90429); pointer-events: auto; }
     .leave-btn { background: linear-gradient(135deg, #ff2a55, #c9184a); pointer-events: auto; }
     .admin-btn { background: linear-gradient(135deg, #ffd166, #fb5607); color: #150a24; border-color: #fff3b0; pointer-events: auto; display: none; }
     .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(0,245,212,0.7); border-radius: 9px; color: #fff; padding: 3px 8px; font-size: 11.5px; font-weight: 700; width: 108px; outline: none; }
@@ -219,6 +220,7 @@
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
       <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
       <button type="button" class="hud-btn admin-btn" id="adminBtn">👑 Admin</button>
+      <button type="button" class="hud-btn del-all-btn" id="deleteAllWallsBtn">🗑️ Delete All</button>
       <button type="button" class="hud-btn leave-btn" id="leaveGameBtn">Leave</button>
     </div>
     <div class="right-stack">
@@ -656,6 +658,15 @@
       markDeletedStructures([id]);
     }
 
+    function deleteAllMyWalls() {
+      const ownerBypass = state.isOwner && state.adminEnabled;
+      const targets = state.structures
+        .filter(s => ownerBypass || s.ownerSession === SESSION_ID || (state.username && s.ownerUsername === state.username))
+        .map(s => s.id);
+      markDeletedStructures(targets);
+      addFloat(state.player.x, state.player.y - 45, `Deleted ${targets.length} Walls`, '#ff758f');
+    }
+
     function placeStructureAt(targetX, targetY) {
       if (!state.running || state.dead) return;
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
@@ -703,6 +714,7 @@
       const st = {
         id,
         ownerSession: SESSION_ID,
+        ownerUsername: state.username || '',
         ownerTeam: state.team || '',
         itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
         x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
@@ -734,10 +746,15 @@
 
     function executeExitCleanup() {
       const removedIds = state.structures
-        .filter(s => s.ownerSession === SESSION_ID)
+        .filter(s => s.ownerSession === SESSION_ID || (state.username && s.ownerUsername === state.username))
         .map(s => s.id);
       if (removedIds.length) markDeletedStructures(removedIds);
     }
+
+    document.getElementById('deleteAllWallsBtn').addEventListener('click', () => {
+      startMusic();
+      deleteAllMyWalls();
+    });
 
     placeBtn.addEventListener('pointerdown', e => {
       e.stopPropagation();
@@ -1304,6 +1321,9 @@
     window.addEventListener('pagehide', () => {
       executeExitCleanup();
     });
+    window.addEventListener('beforeunload', () => {
+      executeExitCleanup();
+    });
 
     function addFloat(x, y, text, color) {
       state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
@@ -1426,14 +1446,14 @@
       const p = state.player;
       p.punch = 0.18; p.side *= -1;
       playSfx('punch');
-      const hx = p.x + Math.cos(p.aim) * 62;
-      const hy = p.y + Math.sin(p.aim) * 62;
-      const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 15;
+      const hx = p.x + Math.cos(p.aim) * 68;
+      const hy = p.y + Math.sin(p.aim) * 68;
+      const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 45;
 
       const allEnts = state.entities.concat(state.customEntities);
       for (const ent of allEnts) {
         if (state.removedIds.has(ent.id)) continue;
-        if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 58) {
+        if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 64) {
           ent.hp -= dmg; ent.hitPop = 1;
           const removed = ent.hp <= 0;
           if (removed) {
@@ -1451,9 +1471,9 @@
 
       for (let i = state.structures.length - 1; i >= 0; i--) {
         const st = state.structures[i];
-        if (st.ownerSession === SESSION_ID && !(state.isOwner && state.adminEnabled)) continue;
-        if (Math.hypot(st.x - hx, st.y - hy) < st.r + 58) {
-          st.hp -= dmg;
+        const hitDist = Math.min(Math.hypot(st.x - hx, st.y - hy), Math.hypot(st.x - p.x, st.y - p.y));
+        if (hitDist < (st.r || STRUCT_RADIUS) + 74) {
+          st.hp = (st.hp || 100) - dmg;
           addFloat(st.x, st.y - 24, `-${dmg}`, '#ffd166');
           if (st.hp <= 0) {
             const deadId = st.id;
@@ -1465,7 +1485,7 @@
 
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const en = state.enemies[i];
-        if (Math.hypot(en.x - hx, en.y - hy) < en.r + 58) {
+        if (Math.hypot(en.x - hx, en.y - hy) < en.r + 64) {
           en.hp -= dmg; en.hitPop = 1;
           if (en.hp <= 0) {
             state.kills++; state.shards += 3; state.peakShards = Math.max(state.peakShards, state.shards);
@@ -1554,18 +1574,19 @@
       const lReach = side === -1 ? pNorm * 28 : 0;
       const rReach = side === 1 ? pNorm * 28 : 0;
 
+      // Larger fists tucked close to the body
       if (imgs.fistL) {
-        ctx.drawImage(imgs.fistL, -68, -48 - lReach, 62, 62);
+        ctx.drawImage(imgs.fistL, -72, -52 - lReach, 72, 72);
       } else {
         ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(-44, -24 - lReach, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-40, -22 - lReach, 21, 0, Math.PI * 2); ctx.fill();
       }
 
       if (imgs.fistR) {
-        ctx.drawImage(imgs.fistR, 6, -48 - rReach, 62, 62);
+        ctx.drawImage(imgs.fistR, 0, -52 - rReach, 72, 72);
       } else {
         ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(44, -24 - rReach, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(40, -22 - rReach, 21, 0, Math.PI * 2); ctx.fill();
       }
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
