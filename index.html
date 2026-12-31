@@ -206,7 +206,7 @@
   <div class="shard-meter-wrap" id="shardMeterWrap">
     <div class="shard-meter-top">
       <span>⚡ Level <span id="playerLevel">1</span></span>
-      <span>Shard Meter: <span id="shardMeterText">0 / 20</span></span>
+      <span>Shard Meter: <span id="shardMeterText">0 / 10</span></span>
     </div>
     <div class="shard-meter-bar"><div class="shard-meter-fill" id="shardMeterFill"></div></div>
   </div>
@@ -479,12 +479,13 @@
     const buildBar = document.getElementById('buildBar');
     const mobileActions = document.getElementById('mobileActions');
 
+    // Shard meter scales strictly from shards alone (no wood, apples, or kills)
     function getLevelInfo() {
-      const xp = state.shards * 2 + state.wood + state.kills * 15;
-      const level = Math.max(1, Math.floor(xp / 20) + 1);
-      const intoLevel = xp % 20;
-      const need = 20;
-      return { level, intoLevel, need, pct: Math.min(100, Math.round((intoLevel / need) * 100)) };
+      const shards = Math.max(0, Number(state.shards) || 0);
+      const step = 10;
+      const level = Math.floor(shards / step) + 1;
+      const intoLevel = shards % step;
+      return { level, intoLevel, need: step, pct: Math.min(100, Math.round((intoLevel / step) * 100)) };
     }
 
     function getMyCounts() {
@@ -513,6 +514,7 @@
         btn.addEventListener('click', () => {
           state.selectedBuildIdx = Number(btn.dataset.bidx) || 0;
           renderBuildBar();
+          syncPlayer();
         });
       });
     }
@@ -803,6 +805,7 @@
         isOwner: state.isOwner,
         adminActive: state.isOwner && state.adminEnabled,
         heldIdx: state.selectedBuildIdx,
+        heldIcon: held.icon,
         heldColor: held.color,
         heldStroke: held.stroke,
         x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)),
@@ -1148,10 +1151,10 @@
       keys[k] = true;
       if (k >= '1' && k <= '9') {
         state.selectedBuildIdx = Number(k) - 1;
-        renderBuildBar();
+        renderBuildBar(); syncPlayer();
       } else if (k === '0') {
         state.selectedBuildIdx = 9;
-        renderBuildBar();
+        renderBuildBar(); syncPlayer();
       }
       if (k === 'b') placeSelectedStructure();
       if (k === 'f') toggleNearbyDoor();
@@ -1306,6 +1309,24 @@
       ctx.restore();
     }
 
+    function drawHandItem(x, y, r, color, stroke, icon) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = color || '#b57b4c';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = stroke || '#00f5d4';
+      ctx.stroke();
+      if (icon) {
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, x, y + 1);
+      }
+      ctx.restore();
+    }
+
     function drawTag(x, y, text, borderColor, textColor, username = '') {
       ctx.save();
       ctx.font = '900 13px Inter, system-ui, sans-serif';
@@ -1325,20 +1346,23 @@
       }
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldColor, heldStroke, username = '') {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldColor, heldStroke, heldIcon, username = '') {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
       const lunge = punch > 0 ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
-      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, -50 - (side === -1 ? lunge : 0), 72, 72);
-      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, -50 - (side === 1 ? lunge : 0), 72, 72);
+      const ly = -50 - (side === -1 ? lunge : 0);
+      const ry = -50 - (side === 1 ? lunge : 0);
+      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, ly, 72, 72);
+      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, ry, 72, 72);
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
 
-      // Held item pentagon in front of player's hands
-      drawPentagon(0, -68 - lunge * 0.4, 15, heldColor || '#b57b4c', heldStroke || '#00f5d4', false);
+      // Visible item circle + icon held directly in both hands
+      drawHandItem(-34, ly + 16, 15, heldColor, heldStroke, heldIcon);
+      drawHandItem(34, ry + 16, 15, heldColor, heldStroke, heldIcon);
       ctx.restore();
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
     }
@@ -1591,7 +1615,7 @@
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
         const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldColor, rp.heldStroke, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldColor, rp.heldStroke, rp.heldIcon, rp.username || '');
       }
       for (const id of Object.keys(state.interpPlayers)) {
         if (!merged[id]) delete state.interpPlayers[id];
@@ -1600,7 +1624,7 @@
       const myHeld = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       const myOwnerActive = state.isOwner && state.adminEnabled;
       const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.color, myHeld.stroke);
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.color, myHeld.stroke, myHeld.icon);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
