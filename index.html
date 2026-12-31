@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>shardslands.io</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      min-height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0b0918;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f5f2ff;
+    }
+
+    canvas#game {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      width: 100vw;
+      height: 100%;
+      height: 100dvh;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hud {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(14, 10, 30, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(185, 131, 255, 0.42);
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .stat { display: inline-flex; align-items: center; gap: 4px; }
+
+    .hp-bar-wrap {
+      width: 62px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff5d8f, #ff99ac);
+      border-radius: 99px;
+      transition: width 0.15s ease;
+    }
+
+    .btn {
+      pointer-events: auto;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .biome-btn { background: linear-gradient(135deg, #4cc9f0, #7b2cbf); }
+    .craft-btn { background: linear-gradient(135deg, #ff9f1c, #ff4d6d); }
+
+    .apple-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: rgba(255, 77, 109, 0.24);
+      border: 1.5px solid rgba(255, 117, 143, 0.65);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+    #minimap {
+      width: 112px;
+      height: 112px;
+      border-radius: 16px;
+      background: rgba(12, 9, 26, 0.85);
+      border: 2px solid rgba(185, 131, 255, 0.45);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 9, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 12;
+      white-space: nowrap;
+    }
+
+    #startOverlay, #gameOverOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 35%, rgba(62, 34, 110, 0.94), rgba(9, 7, 20, 0.98));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 30;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #gameOverOverlay { display: none; background: rgba(9, 7, 20, 0.9); }
+
+    #startOverlay.is-hidden,
+    #gameOverOverlay.is-hidden {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      opacity: 0 !important;
+    }
+
+    .title-badge {
+      font-size: clamp(2.2rem, 6vw, 3.7rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #e0aaff, #4cc9f0, #72efdd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .subtitle { max-width: 440px; font-size: 14px; line-height: 1.55; color: rgba(245, 242, 255, 0.85); margin: 0; }
+
+    .primary-btn {
+      padding: 14px 42px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #9d4edd, #4cc9f0);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 640px) {
+      .hud-pill { padding: 6px 9px; font-size: 11px; gap: 6px; }
+      .btn { padding: 6px 9px; font-size: 11px; }
+      #minimap { width: 84px; height: 84px; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span class="stat">❤️ <span id="hp">100</span>
+          <span class="hp-bar-wrap"><span class="hp-bar-fill" id="hpFill"></span></span>
+        </span>
+        <span class="stat">🪵 <span id="wood">0</span></span>
+        <span class="stat">💎 <span id="shards">0</span></span>
+        <span class="stat">👾 <span id="kills">0</span></span>
+        <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
+      </div>
+      <button type="button" class="btn craft-btn" id="craftAppleBtn">Craft 🍎 (3🪵 1💎)</button>
+      <button type="button" class="btn biome-btn" id="nextBiomeBtn">Next Biome ↻</button>
+    </div>
+
+    <div class="right-stack">
+      <div class="hud-pill" id="biomeLabel">Starter Nebula</div>
+      <canvas id="minimap" width="112" height="112"></canvas>
+    </div>
+  </div>
+
+  <div class="hint">WASD/Joystick: Move • Space/Right: Punch • E: Apple • C: Craft • B: Biome</div>
+
+  <div id="startOverlay">
+    <h1 class="title-badge">shardslands.io</h1>
+    <p class="subtitle">
+      Harvest cosmic trees, shard nodes, and berry bushes across 4 nebula biomes.
+      Punch Void Slimes for bonus shards!
+    </p>
+    <button type="button" class="primary-btn" id="playBtn" onclick="window.__startShardslands && window.__startShardslands()">Play</button>
+  </div>
+
+  <div id="gameOverOverlay">
+    <h1 class="title-badge" style="font-size:2.6rem;">Signal Lost</h1>
+    <p class="subtitle" id="deathStats">You defeated 0 slimes and hold 0 shards.</p>
+    <button type="button" class="primary-btn" id="respawnBtn" onclick="window.__respawnShardslands && window.__respawnShardslands()">Respawn</button>
+  </div>
+
+  <script>
+    const ASSET_URLS = {
+      player: 'https://i.postimg.cc/sXxhSbsw/1798726789348.png',
+      fistL:  'https://i.postimg.cc/ZRnd3X43/1798726730674.png',
+      fistR:  'https://i.postimg.cc/vBTV9Cbf/1798726776795.png',
+      shards: [
+        'https://i.postimg.cc/NMCRzBpm/1798726101390.png',
+        'https://i.postimg.cc/s2wWM3dZ/1798726108133.png',
+        'https://i.postimg.cc/bv3nZqcn/1798726113827.png',
+        'https://i.postimg.cc/vm3n4GFf/1798726118618.png'
+      ],
+      trees: [
+        'https://i.postimg.cc/XJqCFt4J/1798726124342.png',
+        'https://i.postimg.cc/gJjZR1mr/1798726130035.png',
+        'https://i.postimg.cc/pTrF83Rh/1798726134492.png',
+        'https://i.postimg.cc/LX51fG2P/1798726138441.png'
+      ]
+    };
+
+    const BIOMES = [
+      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.10)', star: '#e0aaff', shardMain: '#b983ff', shardGlow: 'rgba(185,131,255,0.45)', treeOuter: '#3cc98c', treeInner: '#6ef2b8', bushColor: '#52b788' },
+      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.12)',  star: '#72efdd', shardMain: '#4cc9f0', shardGlow: 'rgba(76,201,240,0.50)', treeOuter: '#3a86ff', treeInner: '#8ecae6', bushColor: '#48cae4' },
+      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.10)',  star: '#ffda79', shardMain: '#c77dff', shardGlow: 'rgba(199,125,255,0.50)', treeOuter: '#9b5de5', treeInner: '#f15bb5', bushColor: '#69c181' },
+      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.08)', star: '#c77dff', shardMain: '#e0aaff', shardGlow: 'rgba(224,170,255,0.45)', treeOuter: '#5a189a', treeInner: '#9d4edd', bushColor: '#3a7d5c' }
+    ];
+
+    let audioCtx = null;
+    function playTone(freq, type = 'triangle', dur = 0.09, gainVal = 0.08) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    const imgs = { shards: [], trees: [] };
+    function loadImg(url, cb) {
+      if (!url) return;
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => im.naturalWidth > 0 && cb(im);
+      im.onerror = () => {};
+      im.src = url;
+    }
+    ['player', 'fistL', 'fistR'].forEach(k => loadImg(ASSET_URLS[k], im => imgs[k] = im));
+    ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
+    ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
+
+    const WORLD_SIZE = 1800;
+    const JOY_RADIUS = 58;
+    const PLAYER_RADIUS = 38;
+    const PLAYER_SPRITE_SIZE = 92;
+    const SAVE_KEY = 'shardslands_save_v1';
+
+    function loadSave() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+        return {
+          wood: Number.isFinite(raw.wood) ? raw.wood : 0,
+          shards: Number.isFinite(raw.shards) ? raw.shards : 0,
+          apples: Number.isFinite(raw.apples) ? raw.apples : 2,
+          kills: Number.isFinite(raw.kills) ? raw.kills : 0
+        };
+      } catch (_) {
+        return { wood: 0, shards: 0, apples: 2, kills: 0 };
+      }
+    }
+
+    const saved = loadSave();
+    const PLAYER_ID = 'p_' + Math.random().toString(36).slice(2, 9);
+    const state = {
+      running: false, dead: false, biome: 0,
+      wood: saved.wood, shards: saved.shards, apples: saved.apples, kills: saved.kills,
+      cd: 0, shake: 0, time: 0, regenTimer: 0, stepTimer: 0, syncTimer: 0,
+      viewW: window.innerWidth, viewH: window.innerHeight,
+      player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
+      entities: [], enemies: [], particles: [], floatTexts: [], stars: [],
+      remotePlayers: {},
+      left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
+      right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
+    };
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          wood: state.wood, shards: state.shards, apples: state.apples, kills: state.kills
+        }));
+      } catch (_) {}
+    }
+
+    const keys = {};
+    const mouse = { down: false };
+
+    function updateRightAnchor() {
+      const marginX = Math.min(110, Math.max(82, state.viewW * 0.12));
+      const marginY = Math.min(125, Math.max(92, state.viewH * 0.18));
+      state.right.ox = state.viewW - marginX;
+      state.right.oy = state.viewH - marginY;
+      if (!state.right.on) {
+        state.right.x = state.right.ox;
+        state.right.y = state.right.oy;
+      }
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      state.viewW = w;
+      state.viewH = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateRightAnchor();
+    }
+    window.addEventListener('resize', resize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 150; i++) {
+      state.stars.push({
+        x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE,
+        r: 1 + Math.random() * 2.2, phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function placeEntity(type, hp, radius, hitboxRadius = 0) {
+      const pad = 160;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const x = pad + Math.random() * (WORLD_SIZE - pad * 2);
+        const y = pad + Math.random() * (WORLD_SIZE - pad * 2);
+        if (Math.hypot(x - state.player.x, y - state.player.y) < 180) continue;
+        const overlaps = state.entities.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 28);
+        if (!overlaps) {
+          state.entities.push({
+            type, x, y, hp, maxHp: hp, radius,
+            hitboxRadius: hitboxRadius || radius * 0.45,
+            hitPop: 0, rot: Math.random() * Math.PI * 2, seed: Math.random() * 10
+          });
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function spawnEnemy() {
+      const pad = 220;
+      let x = pad + Math.random() * (WORLD_SIZE - pad * 2);
+      let y = pad + Math.random() * (WORLD_SIZE - pad * 2);
+      if (Math.hypot(x - state.player.x, y - state.player.y) < 360) x = (x + 500) % (WORLD_SIZE - pad);
+      state.enemies.push({ x, y, vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, hitPop: 0, phase: Math.random() * Math.PI * 2 });
+    }
+
+    function spawnBiome() {
+      state.entities = []; state.enemies = []; state.particles = []; state.floatTexts = [];
+      for (let i = 0; i < 16; i++) placeEntity('tree', 45, 76, 28);
+      for (let i = 0; i < 14; i++) placeEntity('shard', 60, 36, 28);
+      for (let i = 0; i < 10; i++) placeEntity('bush', 25, 28, 22);
+      for (let i = 0; i < 6; i++) spawnEnemy();
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hp').textContent = Math.max(0, Math.round(state.player.hp));
+      document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, state.player.hp))}%`;
+      document.getElementById('wood').textContent = state.wood;
+      document.getElementById('shards').textContent = state.shards;
+      document.getElementById('apples').textContent = state.apples;
+      document.getElementById('kills').textContent = state.kills;
+      document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
+    }
+
+    spawnBiome();
+
+    function addParticles(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 150;
+        state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.35 + Math.random() * 0.25, maxLife: 0.6, r: 3 + Math.random() * 4, color });
+      }
+    }
+
+    function addFloatText(x, y, text, color) {
+      state.floatTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+    }
+
+    function eatApple() {
+      if (state.apples > 0 && state.player.hp < 100) {
+        state.apples -= 1;
+        state.player.hp = Math.min(100, state.player.hp + 25);
+        playTone(580, 'sine', 0.14, 0.08);
+        addParticles(state.player.x, state.player.y, '#ff5d8f', 8);
+        addFloatText(state.player.x, state.player.y - 54, '+25 HP', '#ff8fa3');
+        saveProgress(); updateHUD();
+      }
+    }
+
+    function craftApple() {
+      if (state.wood >= 3 && state.shards >= 1) {
+        state.wood -= 3; state.shards -= 1; state.apples += 1;
+        playTone(720, 'triangle', 0.12, 0.08);
+        addFloatText(state.player.x, state.player.y - 58, '+1 Apple Crafted', '#ffd166');
+        saveProgress(); updateHUD();
+      }
+    }
+
+    function nextBiome() {
+      state.biome = (state.biome + 1) % BIOMES.length;
+      state.player.x = WORLD_SIZE / 2; state.player.y = WORLD_SIZE / 2;
+      playTone(420, 'sine', 0.18, 0.07);
+      spawnBiome();
+      addFloatText(state.player.x, state.player.y - 62, BIOMES[state.biome].name, '#72efdd');
+    }
+
+    function syncToFirebase() {
+      if (!window.sharlandsDB || !state.running || state.dead) return;
+      try {
+        const { db, ref, set, onDisconnect } = window.sharlandsDB;
+        const pRef = ref(db, `players/${PLAYER_ID}`);
+        onDisconnect(pRef).remove();
+        set(pRef, {
+          x: Math.round(state.player.x),
+          y: Math.round(state.player.y),
+          aim: Number(state.player.aim.toFixed(2)),
+          hp: Math.round(state.player.hp),
+          biome: state.biome,
+          updatedAt: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    function startGame() {
+      state.running = true;
+      state.dead = false;
+      const overlay = document.getElementById('startOverlay');
+      if (overlay) {
+        overlay.classList.add('is-hidden');
+        overlay.style.setProperty('display', 'none', 'important');
+        overlay.style.visibility = 'hidden';
+        overlay.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (state.running && overlay.parentNode) overlay.remove();
+        }, 80);
+      }
+      resize();
+      syncToFirebase();
+      try { playTone(520, 'triangle', 0.12, 0.07); } catch (_) {}
+    }
+
+    function respawnGame() {
+      const overlay = document.getElementById('gameOverOverlay');
+      if (overlay) {
+        overlay.classList.add('is-hidden');
+        overlay.style.setProperty('display', 'none', 'important');
+        overlay.style.visibility = 'hidden';
+        overlay.style.pointerEvents = 'none';
+      }
+      resize();
+      state.dead = false; state.running = true;
+      state.player.hp = 100; state.player.invuln = 1.2;
+      state.player.x = WORLD_SIZE / 2; state.player.y = WORLD_SIZE / 2;
+      if (state.apples < 1) state.apples = 1;
+      spawnBiome();
+      syncToFirebase();
+    }
+
+    window.__startShardslands = startGame;
+    window.__respawnShardslands = respawnGame;
+    window.__onRemotePlayers = (players) => {
+      state.remotePlayers = players || {};
+    };
+    window.__PLAYER_ID = PLAYER_ID;
+
+    const playBtn = document.getElementById('playBtn');
+    if (playBtn) {
+      playBtn.addEventListener('pointerup', (e) => { e.preventDefault(); startGame(); });
+      playBtn.addEventListener('click', (e) => { e.preventDefault(); startGame(); });
+    }
+    const respawnBtn = document.getElementById('respawnBtn');
+    if (respawnBtn) {
+      respawnBtn.addEventListener('pointerup', (e) => { e.preventDefault(); respawnGame(); });
+      respawnBtn.addEventListener('click', (e) => { e.preventDefault(); respawnGame(); });
+    }
+
+    document.getElementById('nextBiomeBtn').addEventListener('click', (e) => { e.stopPropagation(); nextBiome(); });
+    document.getElementById('eatAppleBtn').addEventListener('click', (e) => { e.stopPropagation(); eatApple(); });
+    document.getElementById('craftAppleBtn').addEventListener('click', (e) => { e.stopPropagation(); craftApple(); });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (!state.running || state.dead) return;
+      if (k === ' ' || k === 'spacebar') { e.preventDefault(); if (state.cd <= 0) { performPunch(); state.cd = 0.24; } }
+      else if (k === 'e') eatApple();
+      else if (k === 'c') craftApple();
+      else if (k === 'b') nextBiome();
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.running || state.dead) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.clientX < state.viewW / 2 && !state.left.on) {
+        state.left.on = true; state.left.id = e.pointerId;
+        state.left.ox = state.left.x = e.clientX; state.left.oy = state.left.y = e.clientY;
+        state.left.dx = state.left.dy = 0;
+      } else if (e.clientX >= state.viewW / 2 && !state.right.on) {
+        state.right.on = true; state.right.id = e.pointerId;
+        state.right.x = e.clientX; state.right.y = e.clientY;
+        state.right.firing = true;
+        const dx = e.clientX - state.viewW / 2, dy = e.clientY - state.viewH / 2;
+        if (Math.hypot(dx, dy) > 8) state.player.aim = Math.atan2(dy, dx);
+      }
+      if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.running || state.dead) return;
+      if (state.left.on && e.pointerId === state.left.id) {
+        const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
+        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        state.left.x = state.left.ox + (dx / dist) * clamp;
+        state.left.y = state.left.oy + (dy / dist) * clamp;
+        state.left.dx = (dx / dist) * (clamp / JOY_RADIUS);
+        state.left.dy = (dy / dist) * (clamp / JOY_RADIUS);
+      }
+      if (state.right.on && e.pointerId === state.right.id) {
+        const dx = e.clientX - state.right.ox, dy = e.clientY - state.right.oy;
+        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        state.right.x = state.right.ox + (dx / dist) * clamp;
+        state.right.y = state.right.oy + (dy / dist) * clamp;
+        state.right.firing = true;
+        if (dist > 8) state.player.aim = Math.atan2(dy, dx);
+      }
+    });
+
+    function releasePointer(e) {
+      if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
+      if (state.right.on && e.pointerId === state.right.id) {
+        state.right.on = false; state.right.id = null; state.right.firing = false;
+        state.right.x = state.right.ox; state.right.y = state.right.oy;
+      }
+      if (e.pointerType === 'mouse') mouse.down = false;
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+    window.addEventListener('pointerup', releasePointer);
+
+    function resolveTreeCollisions() {
+      const p = state.player;
+      for (const ent of state.entities) {
+        if (ent.type !== 'tree') continue;
+        const trunkY = ent.y + 18;
+        const minDist = PLAYER_RADIUS * 0.72 + ent.hitboxRadius;
+        const dx = p.x - ent.x, dy = p.y - trunkY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minDist) {
+          const push = minDist - (dist || 0.01);
+          p.x += ((dx || 0) / (dist || 1)) * push;
+          p.y += ((dy || 1) / (dist || 1)) * push;
+        }
+      }
+    }
+
+    function performPunch() {
+      const p = state.player;
+      p.punch = 0.16; p.side *= -1;
+      playTone(190, 'square', 0.06, 0.04);
+      const hx = p.x + Math.cos(p.aim) * 58 + (-Math.sin(p.aim)) * p.side * 16;
+      const hy = p.y + Math.sin(p.aim) * 58 + Math.cos(p.aim) * p.side * 16;
+      const biome = BIOMES[state.biome];
+      let hit = false;
+
+      for (let i = state.entities.length - 1; i >= 0; i--) {
+        const ent = state.entities[i];
+        const hitRange = ent.type === 'tree' ? ent.hitboxRadius + 64 : ent.radius + 46;
+        if (Math.hypot(ent.x - hx, ent.y - hy) < hitRange) {
+          hit = true; ent.hp -= 15; ent.hitPop = 1;
+          state.shake = Math.min(8, state.shake + 3.5);
+          const pColor = ent.type === 'shard' ? biome.shardMain : ent.type === 'tree' ? biome.treeInner : '#ff5d8f';
+          addParticles(ent.x, ent.y, pColor, 6);
+          addFloatText(ent.x + (Math.random() - 0.5) * 16, ent.y - 28, '-15', '#ffffff');
+          if (ent.hp <= 0) {
+            addParticles(ent.x, ent.y, pColor, 14);
+            if (ent.type === 'tree') { state.wood += 3; addFloatText(ent.x, ent.y - 40, '+3 Wood', '#a3f7bf'); }
+            else if (ent.type === 'shard') { state.shards += 2; addFloatText(ent.x, ent.y - 40, '+2 Shards', '#e0aaff'); }
+            else { state.apples += 1; addFloatText(ent.x, ent.y - 40, '+1 Apple', '#ff8fa3'); }
+            state.entities.splice(i, 1); saveProgress(); updateHUD();
+          }
+        }
+      }
+
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const en = state.enemies[i];
+        if (Math.hypot(en.x - hx, en.y - hy) < en.r + 56) {
+          hit = true; en.hp -= 18; en.hitPop = 1;
+          const ang = Math.atan2(en.y - p.y, en.x - p.x);
+          en.vx += Math.cos(ang) * 260; en.vy += Math.sin(ang) * 260;
+          addParticles(en.x, en.y, '#ff5d8f', 7);
+          addFloatText(en.x, en.y - 28, '-18', '#ffd166');
+          if (en.hp <= 0) {
+            state.kills += 1; state.shards += 3;
+            if (Math.random() < 0.45) state.apples += 1;
+            playTone(640, 'triangle', 0.16, 0.08);
+            addParticles(en.x, en.y, '#72efdd', 16);
+            addFloatText(en.x, en.y - 42, '+3 Shards', '#72efdd');
+            state.enemies.splice(i, 1); saveProgress(); updateHUD();
+          }
+        }
+      }
+      if (hit) playTone(310, 'triangle', 0.07, 0.05);
+    }
+
+    function drawPlayer() {
+      const p = state.player;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (p.invuln > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.sin(state.time * 24);
+      ctx.rotate(p.aim + Math.PI / 2);
+
+      const lunge = p.punch > 0 ? Math.sin((p.punch / 0.16) * Math.PI) * 28 : 0;
+      const leftY = -14 - (p.side === -1 ? lunge : 0);
+      const rightY = -14 - (p.side === 1 ? lunge : 0);
+
+      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, leftY - 36, 72, 72);
+      else { ctx.fillStyle = '#7b2cbf'; ctx.beginPath(); ctx.arc(-32, leftY, 13, 0, Math.PI * 2); ctx.fill(); }
+
+      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, rightY - 36, 72, 72);
+      else { ctx.fillStyle = '#7b2cbf'; ctx.beginPath(); ctx.arc(32, rightY, 13, 0, Math.PI * 2); ctx.fill(); }
+
+      if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
+      else { ctx.fillStyle = '#6a2c91'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+
+    function drawRemotePlayers() {
+      for (const [id, rp] of Object.entries(state.remotePlayers)) {
+        if (id === PLAYER_ID || rp.biome !== state.biome) continue;
+        ctx.save();
+        ctx.translate(rp.x, rp.y);
+        ctx.rotate((rp.aim || 0) + Math.PI / 2);
+        ctx.globalAlpha = 0.85;
+        if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
+        else { ctx.fillStyle = '#4cc9f0'; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+    }
+
+    function drawEntity(ent, b) {
+      const sprite = ent.type === 'shard' ? imgs.shards[state.biome] : ent.type === 'tree' ? imgs.trees[state.biome] : null;
+      ctx.save();
+      ctx.translate(ent.x, ent.y);
+      ctx.rotate(ent.rot);
+      if (sprite) {
+        const mult = ent.type === 'tree' ? 2.6 : 2.3;
+        const s = ent.radius * mult * (1 + ent.hitPop * 0.12);
+        ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
+      } else {
+        ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : ent.type === 'shard' ? b.shardMain : b.bushColor;
+        ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawEnemy(en) {
+      ctx.save();
+      ctx.translate(en.x, en.y);
+      const wobble = 1 + Math.sin(state.time * 7 + en.phase) * 0.08 + en.hitPop * 0.2;
+      ctx.scale(wobble, 2 - wobble);
+      ctx.fillStyle = '#ff4d6d'; ctx.strokeStyle = '#0b0918'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawJoystick(ox, oy, x, y, color, label) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ox, oy, JOY_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 12, 30, 0.35)'; ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(label, ox, oy + JOY_RADIUS + 14);
+      ctx.restore();
+    }
+
+    function drawMinimap() {
+      const w = miniCanvas.width, h = miniCanvas.height, sx = w / WORLD_SIZE, sy = h / WORLD_SIZE;
+      miniCtx.clearRect(0, 0, w, h);
+      miniCtx.fillStyle = 'rgba(20, 14, 42, 0.9)'; miniCtx.fillRect(0, 0, w, h);
+      for (const e of state.entities) {
+        miniCtx.fillStyle = e.type === 'tree' ? '#6ef2b8' : e.type === 'shard' ? '#b983ff' : '#ff758f';
+        miniCtx.fillRect(e.x * sx - 1.5, e.y * sy - 1.5, 3, 3);
+      }
+      for (const en of state.enemies) { miniCtx.fillStyle = '#ff4d6d'; miniCtx.beginPath(); miniCtx.arc(en.x * sx, en.y * sy, 2.5, 0, Math.PI * 2); miniCtx.fill(); }
+      miniCtx.fillStyle = '#72efdd'; miniCtx.beginPath(); miniCtx.arc(state.player.x * sx, state.player.y * sy, 3.8, 0, Math.PI * 2); miniCtx.fill();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      state.time += dt;
+      const p = state.player, b = BIOMES[state.biome];
+
+      if (state.running && !state.dead) {
+        let mx = state.left.dx, my = state.left.dy;
+        if (keys['w'] || keys['arrowup']) my -= 1;
+        if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
+        const mag = Math.hypot(mx, my);
+        if (mag > 1) { mx /= mag; my /= mag; }
+
+        p.x = Math.max(PLAYER_RADIUS, Math.min(WORLD_SIZE - PLAYER_RADIUS, p.x + mx * 265 * dt));
+        p.y = Math.max(PLAYER_RADIUS, Math.min(WORLD_SIZE - PLAYER_RADIUS, p.y + my * 265 * dt));
+        resolveTreeCollisions();
+
+        state.syncTimer += dt;
+        if (state.syncTimer >= 0.12) {
+          state.syncTimer = 0;
+          syncToFirebase();
+        }
+
+        if (mag > 0.15) {
+          state.stepTimer -= dt;
+          if (state.stepTimer <= 0) {
+            state.stepTimer = 0.28;
+            playTone(115 + Math.random() * 45, 'triangle', 0.045, 0.025);
+          }
+        } else {
+          state.stepTimer = 0;
+        }
+
+        if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
+        if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+        if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
+        if ((state.right.firing || mouse.down) && state.cd <= 0) { performPunch(); state.cd = 0.24; }
+
+        for (const en of state.enemies) {
+          const dist = Math.hypot(p.x - en.x, p.y - en.y);
+          if (dist < 420) {
+            const ang = Math.atan2(p.y - en.y, p.x - en.x);
+            en.vx += Math.cos(ang) * 210 * dt; en.vy += Math.sin(ang) * 210 * dt;
+          }
+          en.x = Math.max(30, Math.min(WORLD_SIZE - 30, en.x + en.vx * dt));
+          en.y = Math.max(30, Math.min(WORLD_SIZE - 30, en.y + en.vy * dt));
+          en.vx *= 0.9; en.vy *= 0.9;
+          if (en.hitPop > 0) en.hitPop = Math.max(0, en.hitPop - dt * 6);
+          if (dist < en.r + PLAYER_RADIUS * 0.72 && p.invuln <= 0) {
+            p.hp -= 12; p.invuln = 0.75; state.shake = 7;
+            playTone(130, 'sawtooth', 0.14, 0.07);
+            addFloatText(p.x, p.y - 52, '-12', '#ff5d8f');
+            updateHUD();
+            if (p.hp <= 0) {
+              state.dead = true;
+              const go = document.getElementById('gameOverOverlay');
+              document.getElementById('deathStats').textContent = `You defeated ${state.kills} slimes and hold ${state.shards} shards.`;
+              go.classList.remove('is-hidden');
+              go.style.setProperty('display', 'flex', 'important');
+              go.style.visibility = 'visible';
+              go.style.pointerEvents = 'auto';
+            }
+          }
+        }
+
+        state.regenTimer += dt;
+        if (state.regenTimer >= 5) {
+          state.regenTimer = 0;
+          if (state.entities.filter(e => e.type === 'tree').length < 14) placeEntity('tree', 45, 76, 28);
+          if (state.entities.filter(e => e.type === 'shard').length < 12) placeEntity('shard', 60, 36, 28);
+          if (state.entities.filter(e => e.type === 'bush').length < 8) placeEntity('bush', 25, 28, 22);
+          if (state.enemies.length < 6) spawnEnemy();
+        }
+      }
+
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 24);
+      for (const ent of state.entities) if (ent.hitPop > 0) ent.hitPop = Math.max(0, ent.hitPop - dt * 6);
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.92; pt.vy *= 0.92; pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatTexts[i]; ft.y -= 36 * dt; ft.life -= dt;
+        if (ft.life <= 0) state.floatTexts.splice(i, 1);
+      }
+
+      ctx.fillStyle = b.floor;
+      ctx.fillRect(0, 0, state.viewW, state.viewH);
+
+      const shakeX = (Math.random() - 0.5) * state.shake * 2;
+      const shakeY = (Math.random() - 0.5) * state.shake * 2;
+      ctx.save();
+      ctx.translate(state.viewW / 2 - p.x + shakeX, state.viewH / 2 - p.y + shakeY);
+
+      ctx.strokeStyle = b.grid; ctx.lineWidth = 1;
+      for (let g = 0; g <= WORLD_SIZE; g += 80) {
+        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke();
+      }
+      for (const s of state.stars) {
+        ctx.fillStyle = b.star; ctx.globalAlpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(state.time * 2.2 + s.phase));
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(224, 170, 255, 0.4)'; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+      for (const ent of state.entities) if (ent.type !== 'tree') drawEntity(ent, b);
+      for (const en of state.enemies) drawEnemy(en);
+      drawRemotePlayers();
+      drawPlayer();
+      for (const ent of state.entities) if (ent.type === 'tree') drawEntity(ent, b);
+
+      for (const pt of state.particles) { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center'; ctx.font = '800 15px Inter, system-ui, sans-serif';
+      for (const ft of state.floatTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = '#0b0918'; ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      if (state.running && !state.dead) {
+        if (state.left.on) drawJoystick(state.left.ox, state.left.oy, state.left.x, state.left.y, '#b983ff', 'MOVE');
+        drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#4cc9f0', 'PUNCH');
+      }
+
+      drawMinimap();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
+      authDomain: "sharlands.firebaseapp.com",
+      databaseURL: "https://sharlands-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "sharlands",
+      storageBucket: "sharlands.firebasestorage.app",
+      messagingSenderId: "757379513239",
+      appId: "1:757379513239:web:66da5fed48245c51df22d2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.sharlandsDB = { db, ref, set, onValue, onDisconnect };
+
+    const playersRef = ref(db, "players");
+    onValue(playersRef, (snapshot) => {
+      if (window.__onRemotePlayers) {
+        window.__onRemotePlayers(snapshot.val() || {});
+      }
+    });
+  </script>
+</body>
+</html>
