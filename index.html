@@ -61,7 +61,6 @@
     .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
     .action-btn.active-drag { outline: 3px solid #fff; transform: scale(1.04); }
 
-    /* Bottom Inventory Box + Backpack beside it */
     .bottom-dock {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
       display: none; align-items: center; gap: 8px; z-index: 27; pointer-events: auto;
@@ -216,7 +215,7 @@
         <span>🏷️</span>
         <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
-      <div class="hud-pill">⬠ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
+      <div class="hud-pill">⬡ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
       <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
@@ -238,7 +237,7 @@
   </div>
 
   <div class="mobile-actions" id="mobileActions">
-    <button type="button" class="action-btn" id="placeBtn">⬠ Drag Place</button>
+    <button type="button" class="action-btn" id="placeBtn">⬡ Drag Place</button>
     <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
@@ -298,7 +297,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall from Bag/Box (hold ⬠ wall in hand), then Click/Tap ground to place. Pick ✋ Fist to punch.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall from Bag/Box, then Click/Tap exact spot to place. Items & money wipe 2m or 2 biomes after Leave/Death.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -393,11 +392,11 @@
 
     const BUILD_ITEMS = [
       { id: 'fist',        kind: 'fist', name: 'Fist',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
-      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬠', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
-      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬠', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
-      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬠', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
-      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬠', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
-      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬠', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
+      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬡', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
+      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬡', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
+      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬡', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
+      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬡', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
+      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬡', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
       { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
       { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '🚪', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
       { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🚪', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
@@ -416,6 +415,8 @@
     const ACCOUNTS_KEY = 'shardslands_accounts_v8';
     const SESSION_AUTH_KEY = 'shardslands_tab_auth_v3';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
+    const CLEANUP_MS = 120000; // 2 minutes
+    const CLEANUP_BIOMES = 2;
 
     function setCookie(name, value, days = 30) {
       try {
@@ -496,6 +497,7 @@
       selectedBuildIdx: 0,
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
+      pendingExitCleanup: null,
       dragPlace: { active: false, pointerId: null, worldX: 0, worldY: 0 },
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
@@ -527,7 +529,6 @@
       return item.kind !== 'fist';
     }
 
-    // Level NEVER drops when wood or shards are spent
     function getLevelInfo() {
       state.peakShards = Math.max(state.peakShards || 0, Number(state.shards) || 0);
       const step = 10;
@@ -632,7 +633,7 @@
       const px = clampWorld(targetX, STRUCT_RADIUS);
       const py = clampWorld(targetY, STRUCT_RADIUS);
       const st = {
-        id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         ownerSession: SESSION_ID,
         itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
         x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
@@ -655,6 +656,56 @@
         x: state.player.x + (clientX - state.viewW / 2),
         y: state.player.y + (clientY - state.viewH / 2)
       };
+    }
+
+    function scheduleExitCleanup(reason) {
+      const now = Date.now();
+      state.pendingExitCleanup = {
+        reason,
+        expiresAt: now + CLEANUP_MS,
+        biomesPassed: 0,
+        lastBiome: state.biome
+      };
+      for (const s of state.structures) {
+        if (s.ownerSession === SESSION_ID) {
+          s.cleanupAt = now + CLEANUP_MS;
+          s.biomesLeft = CLEANUP_BIOMES;
+        }
+      }
+    }
+
+    function executeExitCleanup() {
+      const removedIds = [];
+      state.structures = state.structures.filter(s => {
+        if (s.ownerSession === SESSION_ID) {
+          removedIds.push(s.id);
+          return false;
+        }
+        return true;
+      });
+      state.shards = 0;
+      state.peakShards = 0;
+      state.wood = 0;
+      state.apples = 2;
+      state.kills = 0;
+      state.backpack = { wood_wall: 0, cosmic_wall: 0, solar_wall: 0, void_wall: 0, aether_wall: 0 };
+      state.pendingExitCleanup = null;
+      if (window.__buildSync && removedIds.length) {
+        for (const id of removedIds) window.__buildSync.remove(id);
+      }
+      if (localChannel && removedIds.length) {
+        localChannel.postMessage({ type: 'cleanupStructures', ids: removedIds });
+      }
+      persistAccountStats();
+      updateHUD();
+    }
+
+    function tickExitCleanup(biomeChanged) {
+      if (!state.pendingExitCleanup) return;
+      if (biomeChanged) state.pendingExitCleanup.biomesPassed++;
+      if (Date.now() >= state.pendingExitCleanup.expiresAt || state.pendingExitCleanup.biomesPassed >= CLEANUP_BIOMES) {
+        executeExitCleanup();
+      }
     }
 
     placeBtn.addEventListener('pointerdown', e => {
@@ -874,8 +925,8 @@
       return list;
     }
 
-    // When biome changes: if walls exist, set disappearing = false and keep walls; otherwise clear everything
     function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
+      const biomeChanged = prevBiome !== nextBiome;
       const hasWall = state.structures.some(s => s.kind === 'wall');
       if (hasWall) {
         for (const s of state.structures) {
@@ -891,6 +942,7 @@
       state.enemies = [];
       state.entities = generateDeterministicWorld(cycleIdx, nextBiome);
       document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name;
+      tickExitCleanup(biomeChanged);
     }
 
     function updateSyncedCycle() {
@@ -902,6 +954,8 @@
 
       if (cycleIdx !== state.cycleIndex) {
         handleBiomeChange(state.biome, biomeIdx, cycleIdx);
+      } else {
+        tickExitCleanup(false);
       }
     }
 
@@ -1105,6 +1159,9 @@
           if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.');
         } else if (m.type === 'build' && m.st) {
           if (!state.structures.some(x => x.id === m.st.id)) state.structures.push(m.st);
+        } else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) {
+          const setIds = new Set(m.ids);
+          state.structures = state.structures.filter(x => !setIds.has(x.id));
         } else if (m.type === 'doorToggle') {
           const st = state.structures.find(x => x.id === m.id);
           if (st) st.open = Boolean(m.open);
@@ -1231,6 +1288,7 @@
     });
 
     document.getElementById('leaveGameBtn').addEventListener('click', () => {
+      scheduleExitCleanup('leave');
       persistAccountStats();
       socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
       delete state.localPeers[SESSION_ID];
@@ -1308,7 +1366,6 @@
         placeStructureAt(w.x, w.y);
         return;
       }
-      // If holding a wall/door, clicking/tapping on the canvas places it directly on the ground
       if (isHoldingItem() && e.pointerType === 'mouse' && e.button === 0) {
         const w = screenToWorld(e.clientX, e.clientY);
         placeStructureAt(w.x, w.y);
@@ -1379,7 +1436,7 @@
     function performPunch() {
       if (isHoldingItem()) return;
       const p = state.player;
-      p.punch = 0.14; p.side *= -1;
+      p.punch = 0.18; p.side *= -1;
       const hx = p.x + Math.cos(p.aim) * 62;
       const hy = p.y + Math.sin(p.aim) * 62;
       const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 15;
@@ -1434,11 +1491,11 @@
       return false;
     }
 
-    function drawPentagon(x, y, r, fill, stroke, dashed = false) {
+    function drawHexagon(x, y, r, fill, stroke, dashed = false) {
       ctx.save();
       ctx.beginPath();
-      for (let i = 0; i < 5; i++) {
-        const ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
         const px = x + Math.cos(ang) * r;
         const py = y + Math.sin(ang) * r;
         if (i === 0) ctx.moveTo(px, py);
@@ -1458,7 +1515,7 @@
       if (!color || color === 'transparent') return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      drawPentagon(x, y, r, color, stroke, false);
+      drawHexagon(x, y, r, color, stroke, false);
       ctx.restore();
     }
 
@@ -1487,16 +1544,30 @@
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
-      const lunge = (heldKind === 'fist' && punch > 0) ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
-      const ly = -50 - (side === -1 ? lunge : 0);
-      const ry = -50 - (side === 1 ? lunge : 0);
-      if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, ly, 72, 72);
-      if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, ry, 72, 72);
+
+      // Hands clearly outside head with punch animation
+      const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
+      const lReach = side === -1 ? pNorm * 28 : 0;
+      const rReach = side === 1 ? pNorm * 28 : 0;
+
+      if (imgs.fistL) {
+        ctx.drawImage(imgs.fistL, -72, -52 - lReach, 46, 46);
+      } else {
+        ctx.fillStyle = ringColor;
+        ctx.beginPath(); ctx.arc(-50, -30 - lReach, 14, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (imgs.fistR) {
+        ctx.drawImage(imgs.fistR, 26, -52 - rReach, 46, 46);
+      } else {
+        ctx.fillStyle = ringColor;
+        ctx.beginPath(); ctx.arc(50, -30 - rReach, 14, 0, Math.PI * 2); ctx.fill();
+      }
+
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
-      // Hold the actual pentagon wall in front of the player (no wood sprite, full size)
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
         drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, 0.94);
@@ -1629,6 +1700,7 @@
       const arr = Object.values(structs);
       for (const st of arr) {
         if (!st || !st.id) continue;
+        if (st.ownerSession === SESSION_ID && state.pendingExitCleanup) continue;
         const idx = state.structures.findIndex(x => x.id === st.id);
         if (idx >= 0) state.structures[idx] = st;
         else state.structures.push(st);
@@ -1677,6 +1749,11 @@
             if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
           }
         }
+        if (p.hp <= 0 && !(state.isOwner && state.adminEnabled && state.infHp)) {
+          state.dead = true;
+          scheduleExitCleanup('death');
+          syncGameUI();
+        }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
 
@@ -1711,18 +1788,18 @@
       for (const st of state.structures) {
         if (st.biome !== state.biome) continue;
         const isOpenDoor = st.kind === 'door' && st.open;
-        drawPentagon(
+        drawHexagon(
           st.x, st.y, st.r,
           isOpenDoor ? 'rgba(6, 214, 160, 0.16)' : st.color,
           st.stroke,
           isOpenDoor
         );
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : '5-WALL', st.x, st.y + 3);
+        ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : 'HEX', st.x, st.y + 3);
       }
 
       if (state.dragPlace.active && isHoldingItem()) {
-        drawPentagon(state.dragPlace.worldX, state.dragPlace.worldY, STRUCT_RADIUS, 'rgba(0, 245, 212, 0.25)', '#00f5d4', true);
+        drawHexagon(state.dragPlace.worldX, state.dragPlace.worldY, STRUCT_RADIUS, 'rgba(0, 245, 212, 0.25)', '#00f5d4', true);
       }
 
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
@@ -1786,7 +1863,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, onDisconnect, update, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, onDisconnect, update, get, remove } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -1823,7 +1900,8 @@
     };
     window.__buildSync = {
       place(st) { return set(ref(db, `structures/${st.id}`), st).catch(() => {}); },
-      toggleDoor(id, open) { return update(ref(db, `structures/${id}`), { open }).catch(() => {}); }
+      toggleDoor(id, open) { return update(ref(db, `structures/${id}`), { open }).catch(() => {}); },
+      remove(id) { return remove(ref(db, `structures/${id}`)).catch(() => {}); }
     };
     window.__banSync = {
       ban(username) {
