@@ -297,7 +297,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Pick a Wall, aim where you want, and tap Place to drop it right in front of your hand.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Aim where you face and tap Place to drop the wall right in front of you.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -749,7 +749,7 @@
     function toggleNearbyDoor() {
       if (!state.running || state.dead) return;
       for (const s of state.structures) {
-        if (s.kind !== 'door' || s.biome !== state.biome) continue;
+        if (s.kind !== 'door') continue;
         if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 130) {
           s.open = !s.open;
           addFloat(s.x, s.y - 26, s.open ? 'Door Open' : 'Door Closed', '#06d6a0');
@@ -946,13 +946,9 @@
 
     function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
       const biomeChanged = prevBiome !== nextBiome;
-      const hasWall = state.structures.some(s => s.kind === 'wall');
-      if (hasWall) {
-        for (const s of state.structures) {
-          if (s.kind === 'wall') s.disappearing = false;
-        }
-      } else {
-        state.structures = [];
+      // Keep placed walls/doors unchanged across biome shifts
+      for (const s of state.structures) {
+        s.disappearing = false;
       }
       state.cycleIndex = cycleIdx;
       state.biome = nextBiome;
@@ -1468,7 +1464,7 @@
 
       for (let i = state.structures.length - 1; i >= 0; i--) {
         const st = state.structures[i];
-        if (st.biome !== state.biome || st.ownerSession === SESSION_ID) continue;
+        if (st.ownerSession === SESSION_ID) continue;
         if (Math.hypot(st.x - hx, st.y - hy) < st.r + 58) {
           st.hp -= dmg;
           addFloat(st.x, st.y - 24, `-${dmg}`, '#ffd166');
@@ -1616,7 +1612,6 @@
       miniCtx.clearRect(0, 0, w, h);
       miniCtx.fillStyle = 'rgba(20,14,42,0.92)'; miniCtx.fillRect(0, 0, w, h);
       for (const st of state.structures) {
-        if (st.biome !== state.biome) continue;
         miniCtx.fillStyle = st.kind === 'door' ? '#06d6a0' : '#ffd166';
         miniCtx.fillRect(st.x * s - 1.5, st.y * s - 1.5, 3, 3);
       }
@@ -1749,7 +1744,6 @@
           p.x = clampWorld(p.x + nx * 300 * dt, PLAYER_RADIUS);
           p.y = clampWorld(p.y + ny * 300 * dt, PLAYER_RADIUS);
           for (const st of state.structures) {
-            if (st.biome !== state.biome) continue;
             if (st.kind === 'door' && st.open) continue;
             const dist = Math.hypot(p.x - st.x, p.y - st.y);
             if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
@@ -1792,7 +1786,6 @@
       ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
       for (const st of state.structures) {
-        if (st.biome !== state.biome) continue;
         const isOpenDoor = st.kind === 'door' && st.open;
         drawHexagon(
           st.x, st.y, st.r,
