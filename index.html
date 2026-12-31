@@ -9,16 +9,17 @@
     input { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
-      background: #0b0918; font-family: 'Inter', system-ui, sans-serif; color: #f5f2ff;
+      overscroll-behavior: none; background: #0b0918; font-family: 'Inter', system-ui, sans-serif; color: #f5f2ff;
     }
     canvas#game { position: fixed; inset: 0; display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: crosshair; }
+
     .hud {
       position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 15;
     }
     .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .hud-pill {
-      background: rgba(14, 10, 30, 0.86); border: 2px solid rgba(185, 131, 255, 0.45);
+      background: rgba(14, 10, 30, 0.88); border: 2px solid rgba(185, 131, 255, 0.45);
       border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
     }
     .hp-bar-wrap { width: 62px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
@@ -27,15 +28,37 @@
     .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 10px; color: #fff; padding: 4px 8px; font-size: 12px; width: 112px; outline: none; }
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
     #minimap { width: 112px; height: 112px; border-radius: 16px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
+
     #startOverlay, #gameOverOverlay {
-      position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.95), rgba(9,7,20,0.99));
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 30; padding: 24px; text-align: center;
+      position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.96), rgba(9,7,20,0.99));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 30; padding: 24px; text-align: center;
     }
     #gameOverOverlay { display: none; }
     .is-hidden { display: none !important; }
     .title-badge { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 900; background: linear-gradient(135deg, #00f5d4, #e0aaff, #c77dff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
-    .name-input-start { width: 260px; padding: 12px 14px; border-radius: 14px; border: 2px solid rgba(0,245,212,0.65); background: rgba(18,13,38,0.9); color: #fff; font-size: 15px; font-weight: 700; text-align: center; outline: none; }
-    .primary-btn { padding: 13px 40px; border: 2px solid rgba(255,255,255,0.35); border-radius: 18px; font-size: 18px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
+    .auth-card {
+      display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 310px;
+      background: rgba(16, 11, 34, 0.9); border: 2px solid rgba(185, 131, 255, 0.45);
+      border-radius: 18px; padding: 18px;
+    }
+    .auth-input {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.8px solid rgba(0,245,212,0.5);
+      background: rgba(9, 7, 20, 0.9); color: #fff; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .auth-error { color: #ff758f; font-size: 12.5px; font-weight: 800; min-height: 18px; }
+    .auth-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06); color: #ddd; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #00bbf9, #9d4edd); color: #fff; border-color: transparent; }
+    .primary-btn { padding: 13px 36px; border: 2px solid rgba(255,255,255,0.35); border-radius: 16px; font-size: 17px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
+    .hint {
+      position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      background: rgba(12,9,26,0.75); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+      padding: 6px 14px; font-size: 11px; pointer-events: none; z-index: 12; white-space: nowrap;
+    }
+    @media (max-width: 640px) { .hint { display: none; } }
   </style>
 </head>
 <body>
@@ -50,10 +73,10 @@
         <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
       </div>
       <div class="hud-pill">
-        <span>👤</span>
-        <input type="text" id="hudNameInput" class="name-input-hud" maxlength="16" placeholder="Your name" />
+        <span>🏷️</span>
+        <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
-      <div class="hud-pill">👥 <span id="onlineCount">1</span></div>
+      <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
     </div>
     <div class="right-stack">
@@ -62,10 +85,21 @@
     </div>
   </div>
 
+  <div class="hint">WASD / Left Stick: Move • Space / Right Stick: Punch • E: Apple</div>
+
   <div id="startOverlay">
     <h1 class="title-badge">shardslands.io</h1>
-    <input type="text" id="startNameInput" class="name-input-start" maxlength="16" placeholder="Enter your name" />
-    <button type="button" class="primary-btn" id="playBtn">Play</button>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="tab-btn active" id="registerTabBtn">Create ID</button>
+        <button type="button" class="tab-btn" id="loginTabBtn">Login</button>
+      </div>
+      <input type="text" id="usernameInput" class="auth-input" maxlength="16" placeholder="Unique Username (ID)" />
+      <input type="password" id="passwordInput" class="auth-input" maxlength="32" placeholder="Password" />
+      <input type="text" id="nicknameInput" class="auth-input" maxlength="16" placeholder="Nickname (shown above head)" />
+      <div class="auth-error" id="authError"></div>
+      <button type="button" class="primary-btn" id="playBtn">Enter World</button>
+    </div>
   </div>
 
   <div id="gameOverOverlay">
@@ -84,17 +118,19 @@
     };
 
     const BIOMES = [
-      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.12)', star: '#e0aaff', shardMain: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
-      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.14)',  star: '#72efdd', shardMain: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
-      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.12)',  star: '#ffda79', shardMain: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
-      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', star: '#c77dff', shardMain: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
+      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.12)', shardMain: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
+      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.14)',  shardMain: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
+      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.12)',  shardMain: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
+      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', shardMain: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
     const WORLD_SIZE = 5400;
-    const CYCLE_SECONDS = 60; // سب پلیئرز کے لیے برابر کلاؤڈ سائیکل ٹائمر
+    const CYCLE_SECONDS = 60;
+    const MAX_PLAYERS = 100;
+    const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const SAVE_KEY = 'shardslands_save_v3';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v1';
 
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
@@ -111,9 +147,18 @@
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
     ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
 
-    function sanitizeName(v) {
+    function sanitize(v, fallback = 'Player') {
       const s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 16);
-      return s || 'Player';
+      return s || fallback;
+    }
+
+    function hashPass(pass) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < pass.length; i++) {
+        h ^= pass.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'h_' + (h >>> 0).toString(16);
     }
 
     function mulberry32(seed) {
@@ -126,50 +171,78 @@
       };
     }
 
-    function loadSave() {
-      try {
-        const d = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-        return { name: typeof d.name === 'string' ? d.name : '', shards: d.shards || 0, apples: d.apples ?? 2, kills: d.kills || 0 };
-      } catch (_) { return { name: '', shards: 0, apples: 2, kills: 0 }; }
+    function loadLocalAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function saveLocalAccounts(accs) {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (_) {}
     }
 
-    const saved = loadSave();
-    const TAB_ID = 'p_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v1') : null;
+    const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v2') : null;
 
     const state = {
-      running: false, dead: false,
+      running: false, dead: false, authMode: 'register',
+      username: '', nickname: 'CyanPlayer',
       biome: 0, cycleIndex: -1,
-      name: sanitizeName(saved.name || ('Cyan_' + TAB_ID.slice(-3))),
-      shards: saved.shards, apples: saved.apples, kills: saved.kills,
+      shards: 0, apples: 2, kills: 0,
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
       entities: [], removedIds: new Set(), floatTexts: [],
-      remotePlayers: {}, localPeers: {}
+      remotePlayers: {}, localPeers: {}, cloudAccounts: {},
+      left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
+      right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
 
-    const startNameInput = document.getElementById('startNameInput');
-    const hudNameInput = document.getElementById('hudNameInput');
-    startNameInput.value = state.name;
-    hudNameInput.value = state.name;
+    const registerTabBtn = document.getElementById('registerTabBtn');
+    const loginTabBtn = document.getElementById('loginTabBtn');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const hudNickInput = document.getElementById('hudNickInput');
+    const authError = document.getElementById('authError');
 
-    function applyName(val) {
-      state.name = sanitizeName(val);
-      startNameInput.value = state.name;
-      hudNameInput.value = state.name;
-      saveProgress();
-      syncPlayer();
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      authError.textContent = '';
+      registerTabBtn.classList.toggle('active', mode === 'register');
+      loginTabBtn.classList.toggle('active', mode === 'login');
+      nicknameInput.style.display = mode === 'register' ? 'block' : 'none';
     }
-    startNameInput.addEventListener('change', () => applyName(startNameInput.value));
-    hudNameInput.addEventListener('change', () => applyName(hudNameInput.value));
+    registerTabBtn.addEventListener('click', () => setAuthMode('register'));
+    loginTabBtn.addEventListener('click', () => setAuthMode('login'));
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
-          name: state.name, shards: state.shards, apples: state.apples, kills: state.kills
-        }));
-      } catch (_) {}
+    hudNickInput.addEventListener('change', () => {
+      state.nickname = sanitize(hudNickInput.value, state.username || 'Player');
+      hudNickInput.value = state.nickname;
+      persistAccountStats();
+      syncPlayer();
+    });
+
+    function persistAccountStats() {
+      if (!state.username) return;
+      const localAccs = loadLocalAccounts();
+      const existing = localAccs[state.username] || {};
+      const record = {
+        passHash: existing.passHash || state.passHash || '',
+        nickname: state.nickname,
+        shards: state.shards,
+        apples: state.apples,
+        kills: state.kills,
+        updatedAt: Date.now()
+      };
+      localAccs[state.username] = record;
+      saveLocalAccounts(localAccs);
+      if (window.__accountSync) window.__accountSync.save(state.username, record);
+    }
+
+    function updateRightAnchor() {
+      const mx = Math.min(110, Math.max(82, state.viewW * 0.12));
+      const my = Math.min(125, Math.max(92, state.viewH * 0.18));
+      state.right.ox = state.viewW - mx;
+      state.right.oy = state.viewH - my;
+      if (!state.right.on) { state.right.x = state.right.ox; state.right.y = state.right.oy; }
     }
 
     function resize() {
@@ -179,6 +252,7 @@
       canvas.width = Math.round(state.viewW * dpr);
       canvas.height = Math.round(state.viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateRightAnchor();
     }
     window.addEventListener('resize', resize);
     resize();
@@ -193,11 +267,7 @@
           const x = Math.round(220 + rng() * (WORLD_SIZE - 440));
           const y = Math.round(220 + rng() * (WORLD_SIZE - 440));
           if (list.some(e => Math.hypot(e.x - x, e.y - y) < e.radius + radius + 55)) continue;
-          list.push({
-            id: `${cycleIdx}_${biomeIdx}_${type[0]}_${i}`,
-            type, x, y, hp, maxHp: hp, radius,
-            rot: Number((rng() * Math.PI * 2).toFixed(2))
-          });
+          list.push({ id: `${cycleIdx}_${biomeIdx}_${type[0]}_${i}`, type, x, y, hp, maxHp: hp, radius, rot: Number((rng() * Math.PI * 2).toFixed(2)) });
         }
       }
       spawnType('tree', 45, 76, 36);
@@ -211,7 +281,6 @@
       const cycleIdx = Math.floor(nowSec / CYCLE_SECONDS);
       const remaining = CYCLE_SECONDS - (nowSec % CYCLE_SECONDS);
       const biomeIdx = cycleIdx % BIOMES.length;
-
       document.getElementById('syncTimerLabel').textContent = `${remaining}s`;
 
       if (cycleIdx !== state.cycleIndex) {
@@ -220,27 +289,24 @@
         state.removedIds.clear();
         state.entities = generateDeterministicWorld(cycleIdx, biomeIdx);
         document.getElementById('biomeLabel').textContent = BIOMES[biomeIdx].name;
-        addFloat(state.player.x, state.player.y - 65, `Synced Reset: ${BIOMES[biomeIdx].name}`, '#00f5d4');
+        addFloat(state.player.x, state.player.y - 65, `Cloud Reset: ${BIOMES[biomeIdx].name}`, '#00f5d4');
       }
     }
 
     function getMergedPlayers() {
       const map = {};
       const cutoff = Date.now() - 8000;
-      for (const [id, rp] of Object.entries(state.localPeers)) {
-        if (rp && rp.updatedAt > cutoff) map[id] = rp;
-      }
-      for (const [id, rp] of Object.entries(state.remotePlayers)) {
-        if (rp && rp.updatedAt > cutoff) map[id] = rp;
-      }
+      for (const [id, rp] of Object.entries(state.localPeers)) if (rp && rp.updatedAt > cutoff) map[id] = rp;
+      for (const [id, rp] of Object.entries(state.remotePlayers)) if (rp && rp.updatedAt > cutoff) map[id] = rp;
       return map;
     }
 
     function syncPlayer() {
       if (!state.running || state.dead) return;
       const payload = {
-        id: TAB_ID,
-        name: sanitizeName(state.name),
+        id: SESSION_ID,
+        username: state.username,
+        nickname: state.nickname,
         x: Math.round(state.player.x),
         y: Math.round(state.player.y),
         aim: Number(state.player.aim.toFixed(2)),
@@ -248,12 +314,12 @@
         cycle: state.cycleIndex,
         updatedAt: Date.now()
       };
-      state.localPeers[TAB_ID] = payload;
+      state.localPeers[SESSION_ID] = payload;
       if (localChannel) localChannel.postMessage({ type: 'player', payload });
 
       if (window.sharlandsDB) {
         const { db, ref, set, onDisconnect } = window.sharlandsDB;
-        const pRef = ref(db, `players/${TAB_ID}`);
+        const pRef = ref(db, `players/${SESSION_ID}`);
         onDisconnect(pRef).remove();
         set(pRef, payload).catch(() => {});
       }
@@ -263,8 +329,9 @@
       localChannel.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg) return;
-        if (msg.type === 'player' && msg.payload && msg.payload.id !== TAB_ID) {
+        if (msg.type === 'player' && msg.payload && msg.payload.id !== SESSION_ID) {
           state.localPeers[msg.payload.id] = msg.payload;
+          updateHUD();
         } else if (msg.type === 'hit' && msg.cycle === state.cycleIndex) {
           if (msg.removed) state.removedIds.add(msg.id);
           const target = state.entities.find(e => e.id === msg.id);
@@ -284,8 +351,7 @@
       document.getElementById('apples').textContent = state.apples;
       document.getElementById('kills').textContent = state.kills;
       const peers = getMergedPlayers();
-      const count = Object.keys(peers).length || 1;
-      document.getElementById('onlineCount').textContent = count;
+      document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(peers).length);
     }
 
     const keys = {};
@@ -293,23 +359,69 @@
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && state.running && !state.dead && state.cd <= 0) { performPunch(); state.cd = 0.24; }
+      if (e.key.toLowerCase() === 'e') eatApple();
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
     canvas.addEventListener('pointerdown', e => {
       if (!state.running || state.dead) return;
-      const dx = e.clientX - state.viewW / 2;
-      const dy = e.clientY - state.viewH / 2;
-      if (Math.hypot(dx, dy) > 8) state.player.aim = Math.atan2(dy, dx);
-      if (state.cd <= 0) { performPunch(); state.cd = 0.24; }
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.clientX < state.viewW / 2 && !state.left.on) {
+        state.left.on = true; state.left.id = e.pointerId;
+        state.left.ox = state.left.x = e.clientX; state.left.oy = state.left.y = e.clientY;
+        state.left.dx = state.left.dy = 0;
+      } else if (e.clientX >= state.viewW / 2 && !state.right.on) {
+        state.right.on = true; state.right.id = e.pointerId;
+        state.right.x = e.clientX; state.right.y = e.clientY;
+        state.right.firing = true;
+        const dx = e.clientX - state.viewW / 2, dy = e.clientY - state.viewH / 2;
+        if (Math.hypot(dx, dy) > 8) state.player.aim = Math.atan2(dy, dx);
+        if (state.cd <= 0) { performPunch(); state.cd = 0.24; }
+      }
     });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!state.running || state.dead) return;
+      if (state.left.on && e.pointerId === state.left.id) {
+        const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
+        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        state.left.x = state.left.ox + (dx / dist) * clamp;
+        state.left.y = state.left.oy + (dy / dist) * clamp;
+        state.left.dx = (dx / dist) * (clamp / JOY_RADIUS);
+        state.left.dy = (dy / dist) * (clamp / JOY_RADIUS);
+      }
+      if (state.right.on && e.pointerId === state.right.id) {
+        const dx = e.clientX - state.right.ox, dy = e.clientY - state.right.oy;
+        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        state.right.x = state.right.ox + (dx / dist) * clamp;
+        state.right.y = state.right.oy + (dy / dist) * clamp;
+        if (dist > 8) state.player.aim = Math.atan2(dy, dx);
+      }
+    });
+
+    function releasePointer(e) {
+      if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
+      if (state.right.on && e.pointerId === state.right.id) {
+        state.right.on = false; state.right.id = null; state.right.firing = false;
+        state.right.x = state.right.ox; state.right.y = state.right.oy;
+      }
+    }
+    canvas.addEventListener('pointerup', releasePointer);
+    canvas.addEventListener('pointercancel', releasePointer);
+
+    function eatApple() {
+      if (state.apples > 0 && state.player.hp < 100) {
+        state.apples--; state.player.hp = Math.min(100, state.player.hp + 25);
+        persistAccountStats(); updateHUD();
+      }
+    }
 
     function performPunch() {
       const p = state.player;
       p.punch = 0.16; p.side *= -1;
       const hx = p.x + Math.cos(p.aim) * 58;
       const hy = p.y + Math.sin(p.aim) * 58;
-
       for (const ent of state.entities) {
         if (state.removedIds.has(ent.id)) continue;
         if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 54) {
@@ -318,14 +430,11 @@
           if (removed) {
             state.removedIds.add(ent.id);
             state.shards += ent.type === 'shard' ? 2 : 1;
-            saveProgress();
+            persistAccountStats();
           }
           addFloat(ent.x, ent.y - 26, removed ? '+💎' : '-15', '#fff');
           if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, hp: ent.hp, removed });
-          if (window.__worldSync) {
-            if (removed) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
-            else window.__worldSync.setEntity(state.cycleIndex, state.biome, ent.id, { hp: ent.hp });
-          }
+          if (window.__worldSync && removed) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
           updateHUD();
         }
       }
@@ -336,9 +445,8 @@
       ctx.font = '800 13px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       const w = Math.max(44, ctx.measureText(text).width + 18);
-      ctx.fillStyle = 'rgba(10, 8, 22, 0.85)';
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+      ctx.fillStyle = 'rgba(10, 8, 22, 0.86)';
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 22, 999); ctx.fill(); ctx.stroke();
       ctx.fillStyle = color; ctx.fillText(text, x, y + 3);
       ctx.restore();
@@ -347,12 +455,8 @@
     function drawPlayerAvatar(x, y, aim, name, ringColor, punch, side) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.beginPath();
-      ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
+      ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
       const lunge = punch > 0 ? Math.sin((punch / 0.16) * Math.PI) * 26 : 0;
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, -50 - (side === -1 ? lunge : 0), 72, 72);
@@ -378,6 +482,18 @@
       ctx.restore();
     }
 
+    function drawJoystick(ox, oy, x, y, color, label) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ox, oy, JOY_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15,12,30,0.35)'; ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(label, ox, oy + JOY_RADIUS + 14);
+      ctx.restore();
+    }
+
     function drawMinimap() {
       const w = miniCanvas.width, h = miniCanvas.height, s = w / WORLD_SIZE;
       miniCtx.clearRect(0, 0, w, h);
@@ -387,18 +503,58 @@
         miniCtx.fillStyle = e.type === 'tree' ? '#6ef2b8' : '#b983ff';
         miniCtx.fillRect(e.x * s - 1, e.y * s - 1, 2.5, 2.5);
       }
-      const peers = getMergedPlayers();
-      for (const [id, rp] of Object.entries(peers)) {
-        if (id === TAB_ID || rp.biome !== state.biome) continue;
-        miniCtx.fillStyle = '#c77dff';
-        miniCtx.beginPath(); miniCtx.arc(rp.x * s, rp.y * s, 4, 0, Math.PI * 2); miniCtx.fill();
+      for (const [id, rp] of Object.entries(getMergedPlayers())) {
+        if (id === SESSION_ID || rp.biome !== state.biome) continue;
+        miniCtx.fillStyle = '#c77dff'; miniCtx.beginPath(); miniCtx.arc(rp.x * s, rp.y * s, 4, 0, Math.PI * 2); miniCtx.fill();
       }
-      miniCtx.fillStyle = '#00f5d4';
-      miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = '#00f5d4'; miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
     document.getElementById('playBtn').addEventListener('click', () => {
-      applyName(startNameInput.value);
+      const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const password = passwordInput.value;
+      if (username.length < 3) { authError.textContent = 'Username kam az kam 3 characters ka ho.'; return; }
+      if (password.length < 4) { authError.textContent = 'Password kam az kam 4 characters ka ho.'; return; }
+
+      const peers = getMergedPlayers();
+      if (Object.keys(peers).length >= MAX_PLAYERS) {
+        authError.textContent = 'Server Full — You can\'t join (100/100 players).';
+        return;
+      }
+
+      const passHash = hashPass(password);
+      const localAccs = loadLocalAccounts();
+      const cloudAcc = state.cloudAccounts[username];
+      const existing = cloudAcc || localAccs[username];
+
+      if (state.authMode === 'register') {
+        if (existing) {
+          authError.textContent = 'Yeh ID pehle se li hui hai! Login tab use karein.';
+          return;
+        }
+        state.username = username;
+        state.passHash = passHash;
+        state.nickname = sanitize(nicknameInput.value, username);
+        state.shards = 0; state.apples = 2; state.kills = 0;
+        persistAccountStats();
+      } else {
+        if (!existing) {
+          authError.textContent = 'Yeh ID maujood nahi hai. Pehle Create ID karein.';
+          return;
+        }
+        if (existing.passHash !== passHash) {
+          authError.textContent = 'Password ghalat hai!';
+          return;
+        }
+        state.username = username;
+        state.passHash = existing.passHash;
+        state.nickname = sanitize(existing.nickname, username);
+        state.shards = existing.shards || 0;
+        state.apples = existing.apples ?? 2;
+        state.kills = existing.kills || 0;
+      }
+
+      hudNickInput.value = state.nickname;
       state.running = true;
       document.getElementById('startOverlay').classList.add('is-hidden');
       updateSyncedCycle();
@@ -406,13 +562,10 @@
       updateHUD();
     });
 
-    document.getElementById('eatAppleBtn').addEventListener('click', () => {
-      if (state.apples > 0 && state.player.hp < 100) {
-        state.apples--; state.player.hp = Math.min(100, state.player.hp + 25); saveProgress(); updateHUD();
-      }
-    });
+    document.getElementById('eatAppleBtn').addEventListener('click', eatApple);
 
     window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); };
+    window.__onCloudAccounts = accs => { state.cloudAccounts = accs || {}; };
     window.__onRemovedEntities = ids => {
       if (!ids) return;
       for (const id of Object.keys(ids)) state.removedIds.add(id);
@@ -426,15 +579,18 @@
 
       const p = state.player, b = BIOMES[state.biome];
       if (state.running && !state.dead) {
-        let mx = 0, my = 0;
+        let mx = state.left.dx, my = state.left.dy;
         if (keys['w'] || keys['arrowup']) my -= 1;
         if (keys['s'] || keys['arrowdown']) my += 1;
         if (keys['a'] || keys['arrowleft']) mx -= 1;
         if (keys['d'] || keys['arrowright']) mx += 1;
         const mag = Math.hypot(mx, my);
         if (mag > 0) {
-          p.x = clampWorld(p.x + (mx / mag) * 280 * dt, PLAYER_RADIUS);
-          p.y = clampWorld(p.y + (my / mag) * 280 * dt, PLAYER_RADIUS);
+          const nx = mag > 1 ? mx / mag : mx;
+          const ny = mag > 1 ? my / mag : my;
+          p.x = clampWorld(p.x + nx * 280 * dt, PLAYER_RADIUS);
+          p.y = clampWorld(p.y + ny * 280 * dt, PLAYER_RADIUS);
+          if (!state.right.on) p.aim = Math.atan2(ny, nx);
         }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
@@ -461,25 +617,22 @@
       ctx.strokeStyle = 'rgba(0,245,212,0.55)'; ctx.lineWidth = 8;
       ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-      for (const e of state.entities) {
-        if (!state.removedIds.has(e.id)) drawEntity(e, b);
+      for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
+
+      for (const [id, rp] of Object.entries(getMergedPlayers())) {
+        if (id === SESSION_ID || rp.biome !== state.biome) continue;
+        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, sanitize(rp.nickname, rp.username), '#c77dff', 0, 1);
       }
+      drawPlayerAvatar(p.x, p.y, p.aim, state.nickname, '#00f5d4', p.punch, p.side);
 
-      // دوسرے پلیئرز (Purple)
-      const peers = getMergedPlayers();
-      for (const [id, rp] of Object.entries(peers)) {
-        if (id === TAB_ID || !rp || rp.biome !== state.biome) continue;
-        const rx = clampWorld(Number(rp.x) || 0, PLAYER_RADIUS);
-        const ry = clampWorld(Number(rp.y) || 0, PLAYER_RADIUS);
-        drawPlayerAvatar(rx, ry, rp.aim, sanitizeName(rp.name), '#c77dff', 0, 1);
-      }
-
-      // اپنا پلیئر (Cyan)
-      drawPlayerAvatar(p.x, p.y, p.aim, state.name, '#00f5d4', p.punch, p.side);
-
-      ctx.textAlign = 'center'; ctx.font = '800 15px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
       ctx.restore();
+
+      if (state.running && !state.dead) {
+        if (state.left.on) drawJoystick(state.left.ox, state.left.oy, state.left.x, state.left.y, '#00f5d4', 'MOVE');
+        drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#c77dff', 'PUNCH');
+      }
 
       drawMinimap();
       requestAnimationFrame(loop);
@@ -490,7 +643,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -504,20 +657,24 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    window.sharlandsDB = { db, ref, set, update, onValue, onDisconnect };
+    window.sharlandsDB = { db, ref, set, onValue, onDisconnect };
 
     onValue(ref(db, "players"), snap => {
       if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {});
     });
-
+    onValue(ref(db, "accounts"), snap => {
+      if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {});
+    });
     onValue(ref(db, "removedEntities"), snap => {
       if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {});
     });
 
+    window.__accountSync = {
+      save(username, record) {
+        return set(ref(db, `accounts/${username}`), record).catch(() => {});
+      }
+    };
     window.__worldSync = {
-      setEntity(cycle, biome, id, data) {
-        return update(ref(db, `worldHits/${cycle}_${biome}/${id}`), data).catch(() => {});
-      },
       removeEntity(cycle, biome, id) {
         return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {});
       }
