@@ -417,6 +417,7 @@
     const PLAYER_SPRITE_SIZE = 92;
     const ACCOUNTS_KEY = 'shardslands_accounts_v8';
     const SESSION_AUTH_KEY = 'shardslands_tab_auth_v3';
+    const DELETED_STRUCTS_KEY = 'shardslands_deleted_structs_v1';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
     const PENT_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -496,6 +497,15 @@
     function saveLocalAccounts(accs) {
       try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (_) {}
     }
+    function loadDeletedStructs() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(DELETED_STRUCTS_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr.slice(-500) : []);
+      } catch (_) { return new Set(); }
+    }
+    function saveDeletedStructs(setObj) {
+      try { localStorage.setItem(DELETED_STRUCTS_KEY, JSON.stringify(Array.from(setObj).slice(-500))); } catch (_) {}
+    }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
     const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v9') : null;
@@ -515,7 +525,7 @@
       selectedBuildIdx: 0,
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
-      deletedStructureIds: new Set(),
+      deletedStructureIds: loadDeletedStructs(),
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -629,12 +639,21 @@
       return false;
     }
 
-    function removeStructureById(id) {
-      state.deletedStructureIds.add(id);
-      state.structures = state.structures.filter(s => s.id !== id);
-      if (window.__buildSync) window.__buildSync.remove(id);
-      if (localChannel) localChannel.postMessage({ type: 'cleanupStructures', ids: [id] });
+    function markDeletedStructures(ids) {
+      if (!ids || !ids.length) return;
+      for (const id of ids) state.deletedStructureIds.add(id);
+      saveDeletedStructs(state.deletedStructureIds);
+      const setIds = new Set(ids);
+      state.structures = state.structures.filter(s => !setIds.has(s.id));
+      if (window.__buildSync) {
+        for (const id of ids) window.__buildSync.remove(id);
+      }
+      if (localChannel) localChannel.postMessage({ type: 'cleanupStructures', ids });
       updateHUD();
+    }
+
+    function removeStructureById(id) {
+      markDeletedStructures([id]);
     }
 
     function placeStructureAt(targetX, targetY) {
@@ -677,8 +696,12 @@
         state.shards -= item.shards;
       }
 
+      const id = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.deletedStructureIds.delete(id);
+      saveDeletedStructs(state.deletedStructureIds);
+
       const st = {
-        id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        id,
         ownerSession: SESSION_ID,
         ownerTeam: state.team || '',
         itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
@@ -710,22 +733,10 @@
     }
 
     function executeExitCleanup() {
-      const removedIds = [];
-      state.structures = state.structures.filter(s => {
-        if (s.ownerSession === SESSION_ID) {
-          removedIds.push(s.id);
-          state.deletedStructureIds.add(s.id);
-          return false;
-        }
-        return true;
-      });
-      if (window.__buildSync && removedIds.length) {
-        for (const id of removedIds) window.__buildSync.remove(id);
-      }
-      if (localChannel && removedIds.length) {
-        localChannel.postMessage({ type: 'cleanupStructures', ids: removedIds });
-      }
-      updateHUD();
+      const removedIds = state.structures
+        .filter(s => s.ownerSession === SESSION_ID)
+        .map(s => s.id);
+      if (removedIds.length) markDeletedStructures(removedIds);
     }
 
     placeBtn.addEventListener('pointerdown', e => {
@@ -1151,7 +1162,9 @@
         } else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) {
           const setIds = new Set(m.ids);
           for (const id of m.ids) state.deletedStructureIds.add(id);
+          saveDeletedStructs(state.deletedStructureIds);
           state.structures = state.structures.filter(x => !setIds.has(x.id));
+          updateHUD();
         } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
           state.removedIds.add(m.id);
         } else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) {
@@ -1438,7 +1451,7 @@
 
       for (let i = state.structures.length - 1; i >= 0; i--) {
         const st = state.structures[i];
-        if (st.ownerSession === SESSION_ID) continue;
+        if (st.ownerSession === SESSION_ID && !(state.isOwner && state.adminEnabled)) continue;
         if (Math.hypot(st.x - hx, st.y - hy) < st.r + 58) {
           st.hp -= dmg;
           addFloat(st.x, st.y - 24, `-${dmg}`, '#ffd166');
@@ -1535,8 +1548,6 @@
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '') {
       ctx.save();
       ctx.translate(x, y);
-      ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
-      ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
 
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
@@ -1688,16 +1699,21 @@
       }
       updateHUD();
     };
+    window.__onDeletedStructures = idsObj => {
+      if (!idsObj) return;
+      for (const id of Object.keys(idsObj)) state.deletedStructureIds.add(id);
+      saveDeletedStructs(state.deletedStructureIds);
+      state.structures = state.structures.filter(x => !state.deletedStructureIds.has(x.id));
+      updateHUD();
+    };
     window.__onStructures = structs => {
-      if (!structs) return;
-      const arr = Object.values(structs).filter(st => st && st.id && !state.deletedStructureIds.has(st.id));
-      const ids = new Set(arr.map(st => st.id));
-      state.structures = state.structures.filter(x => ids.has(x.id) || (x.ownerSession === SESSION_ID && !state.deletedStructureIds.has(x.id)));
-      for (const st of arr) {
-        const idx = state.structures.findIndex(x => x.id === st.id);
-        if (idx >= 0) state.structures[idx] = st;
-        else state.structures.push(st);
+      if (!structs) {
+        state.structures = [];
+        updateHUD();
+        return;
       }
+      const arr = Object.values(structs).filter(st => st && st.id && !state.deletedStructureIds.has(st.id));
+      state.structures = arr;
       updateHUD();
     };
     window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
@@ -1869,6 +1885,7 @@
     onValue(ref(db, "players"), snap => { if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {}); });
     onValue(ref(db, "accounts"), snap => { if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {}); });
     onValue(ref(db, "bannedUsers"), snap => { if (window.__onBannedUsers) window.__onBannedUsers(snap.val() || {}); });
+    onValue(ref(db, "deletedStructures"), snap => { if (window.__onDeletedStructures) window.__onDeletedStructures(snap.val() || {}); });
     onValue(ref(db, "structures"), snap => { if (window.__onStructures) window.__onStructures(snap.val() || {}); });
     onValue(ref(db, "removedEntities"), snap => { if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {}); });
 
@@ -1886,8 +1903,14 @@
       save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); }
     };
     window.__buildSync = {
-      place(st) { return set(ref(db, `structures/${st.id}`), st).catch(() => {}); },
-      remove(id) { return remove(ref(db, `structures/${id}`)).catch(() => {}); }
+      place(st) {
+        remove(ref(db, `deletedStructures/${st.id}`)).catch(() => {});
+        return set(ref(db, `structures/${st.id}`), st).catch(() => {});
+      },
+      remove(id) {
+        set(ref(db, `deletedStructures/${id}`), true).catch(() => {});
+        return remove(ref(db, `structures/${id}`)).catch(() => {});
+      }
     };
     window.__banSync = {
       ban(username) {
