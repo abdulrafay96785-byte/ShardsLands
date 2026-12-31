@@ -9,111 +9,129 @@
     input, select { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
-      overscroll-behavior: none; background: #0b0918; font-family: 'Inter', system-ui, sans-serif; color: #f5f2ff;
+      overscroll-behavior: none; background: #0c081f; font-family: 'Inter', system-ui, sans-serif; color: #f8f5ff;
     }
     canvas#game { position: fixed; inset: 0; display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: crosshair; }
 
     .hud {
       position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 15;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 20;
     }
     .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 135px); }
     .hud-pill {
-      background: rgba(14, 10, 30, 0.88); border: 2px solid rgba(185, 131, 255, 0.45);
-      border-radius: 12px; padding: 5px 10px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(20, 13, 46, 0.92); border: 2px solid rgba(0, 245, 212, 0.45);
+      border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
-    .hp-bar-wrap { width: 56px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .hud-pill.owner-pill { border-color: #ffd166; color: #ffd166; box-shadow: 0 0 14px rgba(255, 209, 102, 0.35); }
+    .hp-bar-wrap { width: 58px; height: 8px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
     .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #4cc9f0); }
     .apple-btn, .hud-btn {
-      pointer-events: auto; cursor: pointer; border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 800; color: #fff;
-      border: 1.5px solid rgba(255,255,255,0.28); background: rgba(123, 44, 191, 0.55);
+      pointer-events: auto; cursor: pointer; border-radius: 10px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.34); background: linear-gradient(135deg, rgba(157, 78, 221, 0.85), rgba(0, 187, 249, 0.65));
+      box-shadow: 0 3px 12px rgba(157, 78, 221, 0.35);
     }
-    .apple-btn { background: rgba(255,77,109,0.3); border-color: rgba(255,117,143,0.7); border-radius: 999px; padding: 2px 8px; }
-    .leave-btn { background: rgba(239, 35, 60, 0.72); pointer-events: auto; }
-    .admin-btn { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #12091e; pointer-events: auto; display: none; }
-    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 9px; color: #fff; padding: 3px 7px; font-size: 11.5px; width: 98px; outline: none; }
+    .apple-btn { background: rgba(255,77,109,0.38); border-color: rgba(255,117,143,0.85); border-radius: 999px; padding: 2px 9px; box-shadow: none; }
+    .leave-btn { background: linear-gradient(135deg, #ff2a55, #c9184a); pointer-events: auto; }
+    .admin-btn { background: linear-gradient(135deg, #ffd166, #fb5607); color: #150a24; border-color: #fff3b0; pointer-events: auto; display: none; }
+    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(0,245,212,0.7); border-radius: 9px; color: #fff; padding: 3px 8px; font-size: 11.5px; font-weight: 700; width: 108px; outline: none; }
+    .name-input-hud.owner-nick { color: #ffd166; border-color: #ffd166; }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    #minimap { width: 108px; height: 108px; border-radius: 14px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
+    #minimap { width: 112px; height: 112px; border-radius: 14px; background: rgba(14,10,32,0.92); border: 2px solid rgba(0,245,212,0.55); box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
 
     .chat-wrap {
-      position: fixed; left: 10px; bottom: max(10px, env(safe-area-inset-bottom));
-      width: min(320px, calc(100vw - 20px)); z-index: 18; pointer-events: none;
-      display: flex; flex-direction: column; gap: 5px;
+      position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+      width: min(350px, calc(100vw - 24px)); z-index: 26; pointer-events: none;
+      display: none; flex-direction: column; gap: 6px;
     }
+    .chat-wrap.active { display: flex; }
     .chat-messages {
-      max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
-      padding: 6px 8px; border-radius: 12px; background: rgba(10, 8, 22, 0.65); border: 1px solid rgba(185,131,255,0.28);
-      font-size: 11.5px;
+      max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      padding: 8px 10px; border-radius: 14px; background: rgba(15, 10, 36, 0.88);
+      border: 1.5px solid rgba(0, 245, 212, 0.45); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 12px; pointer-events: auto;
     }
-    .chat-line { word-break: break-word; }
-    .chat-form { display: flex; gap: 5px; pointer-events: auto; }
+    .chat-line { word-break: break-word; line-height: 1.35; }
+    .chat-form { display: flex; gap: 6px; pointer-events: auto; }
     .chat-input {
-      flex: 1; padding: 7px 10px; border-radius: 10px; border: 1.5px solid rgba(0,245,212,0.5);
-      background: rgba(12,9,26,0.9); color: #fff; font-size: 12px; outline: none;
+      flex: 1; padding: 8px 12px; border-radius: 11px; border: 1.8px solid rgba(0,245,212,0.7);
+      background: rgba(14,10,32,0.95); color: #fff; font-size: 12.5px; font-weight: 600; outline: none;
     }
     .chat-send {
-      padding: 7px 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, #00bbf9, #9d4edd);
-      color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
+      padding: 8px 14px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,0.35);
+      background: linear-gradient(135deg, #00f5d4, #9d4edd); color: #0c081f; font-weight: 900; font-size: 12.5px; cursor: pointer;
     }
 
     .panel {
-      position: fixed; top: 64px; right: 126px; width: 290px; max-height: 70dvh; overflow-y: auto;
-      background: rgba(15, 11, 32, 0.96); border: 2px solid rgba(185, 131, 255, 0.55);
-      border-radius: 16px; padding: 12px; z-index: 25; display: none; flex-direction: column; gap: 8px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      position: fixed; top: 68px; right: 132px; width: 298px; max-height: 70dvh; overflow-y: auto;
+      background: rgba(18, 12, 42, 0.97); border: 2px solid rgba(0, 245, 212, 0.6);
+      border-radius: 16px; padding: 12px; z-index: 28; display: none; flex-direction: column; gap: 8px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
     }
     .panel.open { display: flex; }
     .panel h3 { margin: 0; font-size: 14px; color: #00f5d4; display: flex; justify-content: space-between; align-items: center; }
     .panel-row { display: flex; gap: 5px; }
     .panel-input {
-      flex: 1; padding: 6px 8px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22);
-      background: rgba(9,7,20,0.9); color: #fff; font-size: 12px; outline: none;
+      flex: 1; padding: 7px 9px; border-radius: 9px; border: 1.5px solid rgba(185,131,255,0.45);
+      background: rgba(10,7,24,0.95); color: #fff; font-size: 12px; outline: none;
     }
     .panel-btn {
-      padding: 6px 9px; border-radius: 9px; border: none; background: #7b2cbf; color: #fff;
+      padding: 7px 10px; border-radius: 9px; border: none; background: #7b2cbf; color: #fff;
       font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .panel-btn.warn { background: #ef233c; }
     .panel-btn.ok { background: #06d6a0; color: #09131a; }
     .list-item {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.05); border-radius: 9px; padding: 6px 8px; font-size: 11.5px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 7px 9px; font-size: 12px;
     }
 
     .overlay {
-      position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.96), rgba(9,7,20,0.99));
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 30; padding: 24px; text-align: center;
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 28%, rgba(123, 44, 191, 0.55), rgba(14, 10, 34, 0.96) 58%, rgba(7, 5, 18, 0.99));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 35; padding: 24px; text-align: center;
     }
     .is-hidden { display: none !important; }
-    .title-badge { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 900; background: linear-gradient(135deg, #00f5d4, #e0aaff, #c77dff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+    .title-badge {
+      font-size: clamp(2.3rem, 6.5vw, 3.7rem); font-weight: 900; letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #00f5d4, #ffd166, #e0aaff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin: 0; filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.35));
+    }
     .auth-card {
-      position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 390px; max-height: 86dvh; overflow-y: auto;
-      background: rgba(16, 11, 34, 0.94); border: 2px solid rgba(185, 131, 255, 0.5);
-      border-radius: 20px; padding: 20px 18px 18px;
+      position: relative; display: flex; flex-direction: column; gap: 11px; width: 100%; max-width: 405px; max-height: 86dvh; overflow-y: auto;
+      background: rgba(22, 14, 50, 0.96); border: 2px solid rgba(0, 245, 212, 0.55);
+      border-radius: 22px; padding: 22px 20px 20px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(157, 78, 221, 0.28);
     }
-    .menu-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .menu-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .menu-tab {
-      padding: 9px 8px; border-radius: 11px; border: 1.5px solid rgba(185,131,255,0.4);
-      background: rgba(255,255,255,0.06); color: #e0aaff; font-weight: 800; font-size: 12.5px; cursor: pointer;
+      padding: 10px 8px; border-radius: 12px; border: 1.5px solid rgba(0,245,212,0.35);
+      background: rgba(255,255,255,0.07); color: #e0aaff; font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    .menu-tab.active { background: linear-gradient(135deg, #00bbf9, #9d4edd); color: #fff; border-color: transparent; }
-    .menu-section { display: none; flex-direction: column; gap: 9px; text-align: left; }
+    .menu-tab.active { background: linear-gradient(135deg, #00f5d4, #9d4edd); color: #0c081f; border-color: #fff; }
+    .menu-section { display: none; flex-direction: column; gap: 10px; text-align: left; }
     .menu-section.active { display: flex; }
     .close-btn {
-      position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 999px;
-      border: 1.5px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08); color: #fff;
+      position: absolute; top: 11px; right: 13px; width: 32px; height: 32px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.32); background: rgba(255,255,255,0.1); color: #fff;
       font-size: 16px; font-weight: 900; cursor: pointer;
     }
-    .card-title { margin: 0 0 4px; font-size: 19px; font-weight: 900; color: #00f5d4; }
+    .card-title { margin: 0 0 4px; font-size: 20px; font-weight: 900; color: #00f5d4; }
     .auth-input {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.8px solid rgba(0,245,212,0.5);
-      background: rgba(9, 7, 20, 0.92); color: #fff; font-size: 14px; font-weight: 700; outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.8px solid rgba(0,245,212,0.6);
+      background: rgba(10, 7, 24, 0.95); color: #fff; font-size: 14px; font-weight: 700; outline: none;
     }
     .auth-error { color: #ff758f; font-size: 12.5px; font-weight: 800; min-height: 18px; }
     .auth-ok { color: #06d6a0; font-size: 12.5px; font-weight: 800; min-height: 18px; }
-    .primary-btn { padding: 12px 28px; border: 2px solid rgba(255,255,255,0.35); border-radius: 14px; font-size: 16px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
-    .secondary-btn { padding: 10px 20px; border: 1.5px solid rgba(224,170,255,0.5); border-radius: 12px; font-size: 14px; font-weight: 800; color: #e0aaff; background: rgba(255,255,255,0.06); cursor: pointer; }
+    .primary-btn {
+      padding: 13px 28px; border: 2px solid rgba(255,255,255,0.45); border-radius: 14px;
+      font-size: 16px; font-weight: 900; color: #0c081f; background: linear-gradient(135deg, #00f5d4, #c77dff); cursor: pointer;
+      box-shadow: 0 6px 22px rgba(0, 245, 212, 0.3);
+    }
+    .secondary-btn {
+      padding: 11px 20px; border: 1.5px solid rgba(224,170,255,0.65); border-radius: 12px;
+      font-size: 14px; font-weight: 800; color: #f5e6ff; background: rgba(255,255,255,0.09); cursor: pointer;
+    }
     .menu-friends { display: flex; flex-direction: column; gap: 6px; }
   </style>
 </head>
@@ -129,7 +147,7 @@
         <span>👾 <span id="kills">0</span></span>
         <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
       </div>
-      <div class="hud-pill">
+      <div class="hud-pill" id="nickPill">
         <span>🏷️</span>
         <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
@@ -141,7 +159,7 @@
     </div>
     <div class="right-stack">
       <div class="hud-pill" id="biomeLabel">Starter Nebula</div>
-      <canvas id="minimap" width="108" height="108"></canvas>
+      <canvas id="minimap" width="112" height="112"></canvas>
     </div>
   </div>
 
@@ -183,9 +201,11 @@
   </div>
 
   <div class="chat-wrap" id="chatWrap">
-    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-line" style="color:#b8b0d8;">💬 Live chat ready — type below to talk in-game.</div>
+    </div>
     <form class="chat-form" id="chatForm">
-      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something..." />
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something in chat..." />
       <button type="submit" class="chat-send">Send</button>
     </form>
   </div>
@@ -231,7 +251,7 @@
       </div>
 
       <div class="menu-section active" id="tab-play">
-        <div id="menuAccountSummary" style="font-size:13px;font-weight:800;color:#e0aaff;"></div>
+        <div id="menuAccountSummary" style="font-size:13.5px;font-weight:900;color:#ffd166;"></div>
         <input type="text" id="menuNickname" class="auth-input" maxlength="16" placeholder="Nickname" />
         <select id="menuBiomeSelect" class="auth-input">
           <option value="0">Starter Nebula</option>
@@ -272,10 +292,10 @@
     };
 
     const BIOMES = [
-      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.12)', gem: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
-      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.14)',  gem: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
-      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.12)',  gem: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
-      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
+      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.14)', gem: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
+      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.16)',  gem: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
+      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.14)',  gem: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
+      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.12)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
     const WORLD_SIZE = 5400;
@@ -284,8 +304,8 @@
     const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const ACCOUNTS_KEY = 'shardslands_accounts_v7';
-    const SESSION_AUTH_KEY = 'shardslands_tab_auth_v2';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v8';
+    const SESSION_AUTH_KEY = 'shardslands_tab_auth_v3';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
 
     function setCookie(name, value, days = 30) {
@@ -350,7 +370,7 @@
     }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v8') : null;
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v9') : null;
 
     const state = {
       loggedIn: false,
@@ -377,12 +397,25 @@
     const loginOverlay = document.getElementById('loginOverlay');
     const playMenuOverlay = document.getElementById('playMenuOverlay');
     const hudNickInput = document.getElementById('hudNickInput');
+    const nickPill = document.getElementById('nickPill');
     const menuNickname = document.getElementById('menuNickname');
     const menuBiomeSelect = document.getElementById('menuBiomeSelect');
+    const chatWrap = document.getElementById('chatWrap');
+
+    function applyOwnerStyling() {
+      const ownerGold = state.isOwner && state.adminEnabled;
+      nickPill.classList.toggle('owner-pill', ownerGold);
+      hudNickInput.classList.toggle('owner-nick', ownerGold);
+    }
+
+    function syncChatVisibility() {
+      chatWrap.classList.toggle('active', Boolean(state.running && state.settings.chat));
+    }
 
     function showOverlay(target) {
       [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
       target.classList.remove('is-hidden');
+      syncChatVisibility();
     }
 
     document.querySelectorAll('.menu-tab').forEach(tab => {
@@ -401,7 +434,7 @@
     });
     document.getElementById('optChat').addEventListener('change', e => {
       state.settings.chat = e.target.checked;
-      document.getElementById('chatWrap').style.display = e.target.checked ? 'flex' : 'none';
+      syncChatVisibility();
     });
     document.getElementById('optJoysticks').addEventListener('change', e => {
       state.settings.joysticks = e.target.checked;
@@ -438,6 +471,7 @@
       state.nickname = sanitizeNick(hudNickInput.value, state.nickname, state.isOwner);
       hudNickInput.value = state.nickname;
       menuNickname.value = state.nickname;
+      applyOwnerStyling();
       persistAccountStats();
       syncPlayer();
     });
@@ -552,8 +586,9 @@
 
     function openPlayMenu() {
       state.running = false;
-      document.getElementById('menuAccountSummary').textContent =
-        `Account: ${state.username}${state.isOwner ? ' (👑 Owner)' : ''}`;
+      const summary = document.getElementById('menuAccountSummary');
+      summary.textContent = `Account: ${state.username}${state.isOwner ? ' (👑 Owner)' : ''}`;
+      summary.style.color = state.isOwner ? '#ffd166' : '#00f5d4';
       menuNickname.value = state.nickname;
       menuBiomeSelect.value = String(state.biome);
       if (window.__friendSync && !state.username.startsWith('guest_')) window.__friendSync.subscribe(state.username);
@@ -622,6 +657,7 @@
       state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
       document.getElementById('biomeLabel').textContent = BIOMES[state.biome].name;
       hudNickInput.value = state.nickname;
+      applyOwnerStyling();
       persistAccountStats();
 
       const adminBtn = document.getElementById('adminBtn');
@@ -630,6 +666,7 @@
 
       state.running = true; state.dead = false; state.player.hp = 100;
       [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
+      syncChatVisibility();
       if (window.__friendSync && !state.username.startsWith('guest_')) window.__friendSync.subscribe(state.username);
       syncPlayer(); updateHUD();
     }
@@ -645,7 +682,7 @@
       div.className = 'chat-line';
       const teamTag = msg.team ? `[${msg.team}] ` : '';
       const nickColor = msg.isOwner ? '#ffd166' : '#00f5d4';
-      div.innerHTML = `<span style="color:${nickColor};font-weight:800;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
+      div.innerHTML = `<span style="color:${nickColor};font-weight:900;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -747,6 +784,7 @@
       pBtn.className = `panel-btn ${state.adminEnabled ? 'ok' : 'warn'}`;
       document.getElementById('toggleInfHpBtn').textContent = `Infinite HP: ${state.infHp ? 'ON' : 'OFF'}`;
       document.getElementById('toggleInstKillBtn').textContent = `Instant Kill: ${state.instKill ? 'ON' : 'OFF'}`;
+      applyOwnerStyling();
     }
     document.getElementById('toggleAdminPowerBtn').addEventListener('click', () => {
       state.adminEnabled = !state.adminEnabled;
@@ -929,13 +967,13 @@
 
     function drawTag(x, y, text, borderColor, textColor) {
       ctx.save();
-      ctx.font = '800 12.5px Inter, system-ui, sans-serif';
+      ctx.font = '900 13px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      const w = Math.max(44, ctx.measureText(text).width + 18);
-      ctx.fillStyle = 'rgba(10, 8, 22, 0.88)';
-      ctx.strokeStyle = borderColor; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 22, 999); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3);
+      const w = Math.max(48, ctx.measureText(text).width + 20);
+      ctx.fillStyle = 'rgba(12, 8, 26, 0.92)';
+      ctx.strokeStyle = borderColor; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(x - w / 2, y - 13, w, 24, 999); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5);
       ctx.restore();
     }
 
@@ -993,7 +1031,8 @@
         miniCtx.fillStyle = isRivalPlayer(rp) ? '#ff2a55' : '#c77dff';
         miniCtx.beginPath(); miniCtx.arc(clampWorld(rp.x, 0) * s, clampWorld(rp.y, 0) * s, 4, 0, Math.PI * 2); miniCtx.fill();
       }
-      miniCtx.fillStyle = '#00f5d4'; miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = state.isOwner && state.adminEnabled ? '#ffd166' : '#00f5d4';
+      miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
     document.getElementById('createAccountBtn').addEventListener('click', () => {
@@ -1028,6 +1067,7 @@
       state.wood = acc.wood || 0;
       state.apples = acc.apples ?? 2;
       state.kills = acc.kills || 0;
+      applyOwnerStyling();
       try { sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: u, isOwner })); } catch (_) {}
       setCookie('sl_last_user', u);
       openPlayMenu();
@@ -1047,18 +1087,9 @@
       }
 
       const h = hashPass(p);
-      const cloudAcc = state.cloudAccounts[u];
-      const localAcc = loadLocalAccounts()[u];
-      const acc = cloudAcc || localAcc;
-
-      if (!acc) {
-        err.textContent = 'Account not found. Create an account first.';
-        return;
-      }
-      if (acc.passHash && acc.passHash !== h) {
-        err.textContent = 'Incorrect username or password!';
-        return;
-      }
+      const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
+      if (!acc) { err.textContent = 'Account not found. Create an account first.'; return; }
+      if (acc.passHash && acc.passHash !== h) { err.textContent = 'Incorrect username or password!'; return; }
       completeLogin(u, { ...acc, passHash: acc.passHash || h }, false);
     });
 
