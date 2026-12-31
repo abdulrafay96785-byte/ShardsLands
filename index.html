@@ -420,7 +420,7 @@
     const ACCOUNTS_KEY = 'shardslands_accounts_v8';
     const SESSION_AUTH_KEY = 'shardslands_tab_auth_v3';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu;
-    const CLEANUP_MS = 120000; // 2 minutes
+    const CLEANUP_MS = 120000;
     const CLEANUP_BIOMES = 2;
 
     function setCookie(name, value, days = 30) {
@@ -657,6 +657,7 @@
         ownerSession: SESSION_ID,
         itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
         x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
+        rot: Number(state.player.aim.toFixed(3)),
         hp: item.hp, maxHp: item.hp,
         open: false,
         disappearing: false,
@@ -946,7 +947,6 @@
 
     function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
       const biomeChanged = prevBiome !== nextBiome;
-      // Keep placed walls/doors unchanged across biome shifts
       for (const s of state.structures) {
         s.disappearing = false;
       }
@@ -1493,13 +1493,15 @@
       return false;
     }
 
-    function drawHexagon(x, y, r, fill, stroke, dashed = false) {
+    function drawHexagon(x, y, r, fill, stroke, rot = 0, dashed = false) {
       ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const ang = (Math.PI / 3) * i - Math.PI / 2;
-        const px = x + Math.cos(ang) * r;
-        const py = y + Math.sin(ang) * r;
+        const px = Math.cos(ang) * r;
+        const py = Math.sin(ang) * r;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -1513,11 +1515,11 @@
       ctx.restore();
     }
 
-    function drawHandWall(x, y, r, color, stroke, alpha = 0.94) {
+    function drawHandWall(x, y, r, color, stroke, rot = 0) {
       if (!color || color === 'transparent') return;
       ctx.save();
-      ctx.globalAlpha = alpha;
-      drawHexagon(x, y, r, color, stroke, false);
+      ctx.globalAlpha = 1;
+      drawHexagon(x, y, r, color, stroke, rot, false);
       ctx.restore();
     }
 
@@ -1571,7 +1573,7 @@
 
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, 0.94);
+        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
       }
 
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
@@ -1791,6 +1793,7 @@
           st.x, st.y, st.r,
           isOpenDoor ? 'rgba(6, 214, 160, 0.16)' : st.color,
           st.stroke,
+          st.rot || 0,
           isOpenDoor
         );
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
