@@ -14,21 +14,76 @@
     canvas#game { position: fixed; inset: 0; display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: crosshair; }
 
     .hud {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 15;
+      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 15;
     }
-    .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 135px); }
     .hud-pill {
       background: rgba(14, 10, 30, 0.88); border: 2px solid rgba(185, 131, 255, 0.45);
-      border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 12px; padding: 5px 10px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
     }
-    .hp-bar-wrap { width: 62px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .hp-bar-wrap { width: 56px; height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
     .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #4cc9f0); }
-    .apple-btn { pointer-events: auto; cursor: pointer; background: rgba(255,77,109,0.25); border: 1.5px solid rgba(255,117,143,0.65); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
-    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 10px; color: #fff; padding: 4px 8px; font-size: 12px; width: 112px; outline: none; }
-    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-    #minimap { width: 112px; height: 112px; border-radius: 16px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
+    .apple-btn, .hud-btn {
+      pointer-events: auto; cursor: pointer; border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 800; color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.28); background: rgba(123, 44, 191, 0.55);
+    }
+    .apple-btn { background: rgba(255,77,109,0.3); border-color: rgba(255,117,143,0.7); border-radius: 999px; padding: 2px 8px; }
+    .leave-btn { background: rgba(239, 35, 60, 0.72); }
+    .admin-btn { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #12091e; }
+    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 9px; color: #fff; padding: 3px 7px; font-size: 11.5px; width: 98px; outline: none; }
 
+    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    #minimap { width: 108px; height: 108px; border-radius: 14px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
+
+    /* Chat Box */
+    .chat-wrap {
+      position: fixed; left: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+      width: min(320px, calc(100vw - 20px)); z-index: 18; pointer-events: none;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .chat-messages {
+      max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      padding: 6px 8px; border-radius: 12px; background: rgba(10, 8, 22, 0.65); border: 1px solid rgba(185,131,255,0.28);
+      font-size: 11.5px;
+    }
+    .chat-line { word-break: break-word; }
+    .chat-form { display: flex; gap: 5px; pointer-events: auto; }
+    .chat-input {
+      flex: 1; padding: 7px 10px; border-radius: 10px; border: 1.5px solid rgba(0,245,212,0.5);
+      background: rgba(12,9,26,0.9); color: #fff; font-size: 12px; outline: none;
+    }
+    .chat-send {
+      padding: 7px 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, #00bbf9, #9d4edd);
+      color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    /* Side Panels (Social / Admin) */
+    .panel {
+      position: fixed; top: 64px; right: 126px; width: 290px; max-height: 70dvh; overflow-y: auto;
+      background: rgba(15, 11, 32, 0.96); border: 2px solid rgba(185, 131, 255, 0.55);
+      border-radius: 16px; padding: 12px; z-index: 25; display: none; flex-direction: column; gap: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    .panel.open { display: flex; }
+    .panel h3 { margin: 0; font-size: 14px; color: #00f5d4; display: flex; justify-content: space-between; align-items: center; }
+    .panel-row { display: flex; gap: 5px; }
+    .panel-input {
+      flex: 1; padding: 6px 8px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(9,7,20,0.9); color: #fff; font-size: 12px; outline: none;
+    }
+    .panel-btn {
+      padding: 6px 9px; border-radius: 9px; border: none; background: #7b2cbf; color: #fff;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .panel-btn.warn { background: #ef233c; }
+    .panel-btn.ok { background: #06d6a0; color: #09131a; }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.05); border-radius: 9px; padding: 6px 8px; font-size: 11.5px;
+    }
+
+    /* Overlays */
     #startOverlay, #loginOverlay, #gameOverOverlay {
       position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.96), rgba(9,7,20,0.99));
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 30; padding: 24px; text-align: center;
@@ -54,12 +109,6 @@
     .auth-error { color: #ff758f; font-size: 12.5px; font-weight: 800; min-height: 18px; }
     .primary-btn { padding: 12px 28px; border: 2px solid rgba(255,255,255,0.35); border-radius: 14px; font-size: 16px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #00bbf9, #9d4edd); cursor: pointer; }
     .secondary-btn { padding: 10px 20px; border: 1.5px solid rgba(224,170,255,0.5); border-radius: 12px; font-size: 14px; font-weight: 800; color: #e0aaff; background: rgba(255,255,255,0.06); cursor: pointer; }
-    .hint {
-      position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      background: rgba(12,9,26,0.75); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
-      padding: 6px 14px; font-size: 11px; pointer-events: none; z-index: 12; white-space: nowrap;
-    }
-    @media (max-width: 640px) { .hint { display: none; } }
   </style>
 </head>
 <body>
@@ -79,16 +128,65 @@
       </div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
+      <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
+      <button type="button" class="hud-btn admin-btn is-hidden" id="adminBtn">👑 Admin</button>
+      <button type="button" class="hud-btn leave-btn" id="leaveGameBtn">Leave</button>
     </div>
     <div class="right-stack">
       <div class="hud-pill" id="biomeLabel">Starter Nebula</div>
-      <canvas id="minimap" width="112" height="112"></canvas>
+      <canvas id="minimap" width="108" height="108"></canvas>
     </div>
   </div>
 
-  <div class="hint">WASD / Left Stick: Move • Space / Right Stick: Punch • E: Apple</div>
+  <!-- Team, Rival & Friends Panel -->
+  <div class="panel" id="socialPanel">
+    <h3><span>🛡️ Team & Rivals</span><button type="button" class="panel-btn warn" id="closeSocialBtn">✕</button></h3>
+    <div class="panel-row">
+      <input type="text" id="teamInput" class="panel-input" maxlength="14" placeholder="Team name" />
+      <button type="button" class="panel-btn ok" id="joinTeamBtn">Join/Create</button>
+      <button type="button" class="panel-btn warn" id="leaveTeamBtn">Leave</button>
+    </div>
+    <div class="panel-row">
+      <input type="text" id="rivalInput" class="panel-input" maxlength="14" placeholder="Rival team or user" />
+      <button type="button" class="panel-btn warn" id="addRivalBtn">Mark Rival</button>
+    </div>
+    <div id="rivalList"></div>
 
-  <!-- Create Account Screen (First Screen) -->
+    <h3><span>🤝 Friends</span></h3>
+    <div class="panel-row">
+      <input type="text" id="friendInput" class="panel-input" maxlength="16" placeholder="Username to add" />
+      <button type="button" class="panel-btn ok" id="sendFriendBtn">Add</button>
+    </div>
+    <div style="font-size:11px;color:#e0aaff;">Requests:</div>
+    <div id="friendReqList"></div>
+    <div style="font-size:11px;color:#00f5d4;">Friends List:</div>
+    <div id="friendsList"></div>
+  </div>
+
+  <!-- Owner Admin Panel -->
+  <div class="panel" id="adminPanel">
+    <h3><span>👑 Owner Controls</span><button type="button" class="panel-btn warn" id="closeAdminBtn">✕</button></h3>
+    <button type="button" class="panel-btn ok" id="toggleAdminPowerBtn">Admin Powers: ON</button>
+    <button type="button" class="panel-btn" id="toggleInfHpBtn">Infinite HP: OFF</button>
+    <button type="button" class="panel-btn" id="toggleInstKillBtn">Instant Kill: OFF</button>
+    <div class="panel-row">
+      <button type="button" class="panel-btn ok" id="spawnTreeBtn">+ Tree</button>
+      <button type="button" class="panel-btn ok" id="spawnShardBtn">+ Shard</button>
+      <button type="button" class="panel-btn ok" id="spawnSlimeBtn">+ Slime</button>
+    </div>
+    <button type="button" class="panel-btn warn" id="adminResetBtn">Cloud Reset World</button>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-wrap" id="chatWrap">
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-form" id="chatForm">
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something to players..." />
+      <button type="submit" class="chat-send">Send</button>
+    </form>
+  </div>
+
+  <!-- Create Account Screen -->
   <div id="startOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -138,13 +236,33 @@
       { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', shardMain: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
+    const OWNER_USER = 'owner';
+    const OWNER_PASS_HASH = hashPass('98675423');
     const WORLD_SIZE = 5400;
     const CYCLE_SECONDS = 60;
     const MAX_PLAYERS = 100;
     const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const ACCOUNTS_KEY = 'shardslands_accounts_v2';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v3';
+
+    /* Data Cookies */
+    function setCookie(name, value, days = 30) {
+      try {
+        const exp = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${exp}; path=/; SameSite=Lax`;
+      } catch (_) {}
+    }
+    function getCookie(name) {
+      try {
+        const target = encodeURIComponent(name) + '=';
+        for (const part of document.cookie.split(';')) {
+          const t = part.trim();
+          if (t.startsWith(target)) return decodeURIComponent(t.slice(target.length));
+        }
+      } catch (_) {}
+      return '';
+    }
 
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
@@ -155,7 +273,8 @@
     function loadImg(url, cb) {
       const im = new Image();
       im.onload = () => im.naturalWidth > 0 && cb(im);
-      im.src = url;
+      im.onerror = () => {};
+      im.src = encodeURI(url);
     }
     ['player', 'fistL', 'fistR'].forEach(k => loadImg(ASSET_URLS[k], im => imgs[k] = im));
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
@@ -182,7 +301,6 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-
     function loadLocalAccounts() {
       try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (_) { return {}; }
     }
@@ -191,21 +309,29 @@
     }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v3') : null;
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v4') : null;
 
     const state = {
       running: false, dead: false,
       username: '', passHash: '', nickname: 'CyanPlayer',
+      team: getCookie('sl_team') || '',
+      rivals: JSON.parse(getCookie('sl_rivals') || '[]'),
+      friends: [], friendRequests: [],
+      isOwner: false, adminEnabled: getCookie('sl_admin') !== 'off',
+      infHp: false, instKill: false,
       biome: 0, cycleIndex: -1,
       shards: 0, apples: 2, kills: 0,
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
-      entities: [], removedIds: new Set(), floatTexts: [],
+      entities: [], enemies: [], removedIds: new Set(), customEntities: [], floatTexts: [], chat: [],
       remotePlayers: {}, localPeers: {}, cloudAccounts: {},
       left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
+
+    const lastUserCookie = getCookie('sl_last_user');
+    if (lastUserCookie) document.getElementById('loginUsername').value = lastUserCookie;
 
     const startOverlay = document.getElementById('startOverlay');
     const loginOverlay = document.getElementById('loginOverlay');
@@ -218,12 +344,11 @@
       loginOverlay.classList.remove('is-hidden');
     });
     document.getElementById('closeLoginBtn').addEventListener('click', () => {
-      loginOverlay.classList.add('is-hidden');
-      loginOverlay.style.display = 'none';
+      loginOverlay.classList.add('is-hidden'); loginOverlay.style.display = 'none';
       startOverlay.classList.remove('is-hidden');
     });
     document.getElementById('closeCreateBtn').addEventListener('click', () => {
-      enterGame('guest_' + SESSION_ID.slice(-4), '', sanitize(document.getElementById('regNickname').value, 'Guest'));
+      enterGame('guest_' + SESSION_ID.slice(-4), '', sanitize(document.getElementById('regNickname').value, 'Guest'), null, false);
     });
 
     hudNickInput.addEventListener('change', () => {
@@ -236,18 +361,21 @@
     function persistAccountStats() {
       if (!state.username || state.username.startsWith('guest_')) return;
       const localAccs = loadLocalAccounts();
-      const existing = localAccs[state.username] || {};
       const record = {
-        passHash: existing.passHash || state.passHash || '',
+        passHash: state.passHash || (localAccs[state.username]?.passHash || ''),
         nickname: state.nickname,
-        shards: state.shards,
-        apples: state.apples,
-        kills: state.kills,
+        shards: state.shards, apples: state.apples, kills: state.kills,
         updatedAt: Date.now()
       };
       localAccs[state.username] = record;
       saveLocalAccounts(localAccs);
       if (window.__accountSync) window.__accountSync.save(state.username, record);
+    }
+
+    function clampWorld(v, r = 0) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return WORLD_SIZE / 2;
+      return Math.max(r, Math.min(WORLD_SIZE - r, n));
     }
 
     function updateRightAnchor() {
@@ -260,21 +388,13 @@
 
     function resize() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      state.viewW = window.innerWidth;
-      state.viewH = window.innerHeight;
-      canvas.width = Math.round(state.viewW * dpr);
-      canvas.height = Math.round(state.viewH * dpr);
+      state.viewW = window.innerWidth; state.viewH = window.innerHeight;
+      canvas.width = Math.round(state.viewW * dpr); canvas.height = Math.round(state.viewH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       updateRightAnchor();
     }
     window.addEventListener('resize', resize);
     resize();
-
-    function clampWorld(v, r = 0) {
-      const n = Number(v);
-      if (!Number.isFinite(n)) return WORLD_SIZE / 2;
-      return Math.max(r, Math.min(WORLD_SIZE - r, n));
-    }
 
     function generateDeterministicWorld(cycleIdx, biomeIdx) {
       const rng = mulberry32((cycleIdx + 1) * 9973 + (biomeIdx + 1) * 131);
@@ -304,6 +424,8 @@
         state.cycleIndex = cycleIdx;
         state.biome = biomeIdx;
         state.removedIds.clear();
+        state.customEntities = [];
+        state.enemies = [];
         state.entities = generateDeterministicWorld(cycleIdx, biomeIdx);
         document.getElementById('biomeLabel').textContent = BIOMES[biomeIdx].name;
       }
@@ -323,6 +445,9 @@
         id: SESSION_ID,
         username: state.username,
         nickname: state.nickname,
+        team: state.team,
+        rivals: state.rivals,
+        adminActive: state.isOwner && state.adminEnabled,
         x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)),
         y: Math.round(clampWorld(state.player.y, PLAYER_RADIUS)),
         aim: Number(state.player.aim.toFixed(2)),
@@ -332,7 +457,6 @@
       };
       state.localPeers[SESSION_ID] = payload;
       if (localChannel) localChannel.postMessage({ type: 'player', payload });
-
       if (window.sharlandsDB) {
         const { db, ref, set, onDisconnect } = window.sharlandsDB;
         const pRef = ref(db, `players/${SESSION_ID}`);
@@ -341,25 +465,180 @@
       }
     }
 
+    function pushChat(msg) {
+      if (!msg || !msg.text) return;
+      if (state.chat.some(m => m.id === msg.id)) return;
+      state.chat.push(msg);
+      if (state.chat.length > 40) state.chat.shift();
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'chat-line';
+      const teamTag = msg.team ? `[${msg.team}] ` : '';
+      div.innerHTML = `<span style="color:#00f5d4;font-weight:800;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text || !state.running) return;
+      inp.value = '';
+      const msg = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), nick: state.nickname, team: state.team, text, at: Date.now() };
+      pushChat(msg);
+      if (localChannel) localChannel.postMessage({ type: 'chat', msg });
+      if (window.__chatSync) window.__chatSync.send(msg);
+    });
+
     if (localChannel) {
       localChannel.onmessage = (ev) => {
-        const msg = ev.data;
-        if (!msg) return;
-        if (msg.type === 'player' && msg.payload && msg.payload.id !== SESSION_ID) {
-          state.localPeers[msg.payload.id] = msg.payload;
-          updateHUD();
-        } else if (msg.type === 'hit' && msg.cycle === state.cycleIndex) {
-          if (msg.removed) state.removedIds.add(msg.id);
+        const m = ev.data;
+        if (!m) return;
+        if (m.type === 'player' && m.payload && m.payload.id !== SESSION_ID) {
+          state.localPeers[m.payload.id] = m.payload; updateHUD();
+        } else if (m.type === 'chat') {
+          pushChat(m.msg);
+        } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
+          state.removedIds.add(m.id);
+        } else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) {
+          state.customEntities.push(m.ent);
+        } else if (m.type === 'spawnSlime' && m.cycle === state.cycleIndex) {
+          state.enemies.push(m.enemy);
         }
       };
     }
+
+    /* Social UI */
+    const socialPanel = document.getElementById('socialPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    document.getElementById('socialBtn').addEventListener('click', () => { adminPanel.classList.remove('open'); socialPanel.classList.toggle('open'); renderSocial(); });
+    document.getElementById('closeSocialBtn').addEventListener('click', () => socialPanel.classList.remove('open'));
+    document.getElementById('adminBtn').addEventListener('click', () => { socialPanel.classList.remove('open'); adminPanel.classList.toggle('open'); });
+    document.getElementById('closeAdminBtn').addEventListener('click', () => adminPanel.classList.remove('open'));
+
+    document.getElementById('joinTeamBtn').addEventListener('click', () => {
+      const t = sanitize(document.getElementById('teamInput').value, '');
+      if (!t) return;
+      state.team = t; setCookie('sl_team', t); syncPlayer(); renderSocial();
+    });
+    document.getElementById('leaveTeamBtn').addEventListener('click', () => {
+      state.team = ''; setCookie('sl_team', ''); syncPlayer(); renderSocial();
+    });
+    document.getElementById('addRivalBtn').addEventListener('click', () => {
+      const r = cleanUsername(document.getElementById('rivalInput').value) || sanitize(document.getElementById('rivalInput').value, '');
+      if (!r) return;
+      if (!state.rivals.includes(r)) state.rivals.push(r);
+      setCookie('sl_rivals', JSON.stringify(state.rivals));
+      document.getElementById('rivalInput').value = '';
+      syncPlayer(); renderSocial();
+    });
+    document.getElementById('sendFriendBtn').addEventListener('click', () => {
+      const target = cleanUsername(document.getElementById('friendInput').value);
+      if (!target || target === state.username || state.username.startsWith('guest_')) return;
+      document.getElementById('friendInput').value = '';
+      if (window.__friendSync) window.__friendSync.sendRequest(target, state.username);
+    });
+
+    function renderSocial() {
+      const rBox = document.getElementById('rivalList');
+      rBox.innerHTML = state.rivals.map(r => `<div class="list-item"><span>⚔️ ${escapeHtml(r)}</span><button class="panel-btn warn" data-rmr="${escapeHtml(r)}">✕</button></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No rivals</div>';
+      rBox.querySelectorAll('[data-rmr]').forEach(btn => btn.addEventListener('click', () => {
+        state.rivals = state.rivals.filter(x => x !== btn.dataset.rmr);
+        setCookie('sl_rivals', JSON.stringify(state.rivals)); syncPlayer(); renderSocial();
+      }));
+
+      const reqBox = document.getElementById('friendReqList');
+      reqBox.innerHTML = state.friendRequests.map(from => `<div class="list-item"><span>${escapeHtml(from)}</span><button class="panel-btn ok" data-acc="${escapeHtml(from)}">Accept</button></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No requests</div>';
+      reqBox.querySelectorAll('[data-acc]').forEach(btn => btn.addEventListener('click', () => {
+        const from = btn.dataset.acc;
+        if (!state.friends.includes(from)) state.friends.push(from);
+        state.friendRequests = state.friendRequests.filter(x => x !== from);
+        if (window.__friendSync) window.__friendSync.accept(state.username, from, state.friends, state.friendRequests);
+        renderSocial();
+      }));
+
+      const fBox = document.getElementById('friendsList');
+      fBox.innerHTML = state.friends.map(f => `<div class="list-item"><span>💚 ${escapeHtml(f)}</span></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No friends yet</div>';
+    }
+
+    /* Admin Controls */
+    function refreshAdminButtons() {
+      const pBtn = document.getElementById('toggleAdminPowerBtn');
+      pBtn.textContent = `Admin Powers: ${state.adminEnabled ? 'ON' : 'OFF'}`;
+      pBtn.className = `panel-btn ${state.adminEnabled ? 'ok' : 'warn'}`;
+      document.getElementById('toggleInfHpBtn').textContent = `Infinite HP: ${state.infHp ? 'ON' : 'OFF'}`;
+      document.getElementById('toggleInstKillBtn').textContent = `Instant Kill: ${state.instKill ? 'ON' : 'OFF'}`;
+    }
+    document.getElementById('toggleAdminPowerBtn').addEventListener('click', () => {
+      state.adminEnabled = !state.adminEnabled;
+      setCookie('sl_admin', state.adminEnabled ? 'on' : 'off');
+      if (!state.adminEnabled) { state.infHp = false; state.instKill = false; }
+      refreshAdminButtons(); syncPlayer();
+    });
+    document.getElementById('toggleInfHpBtn').addEventListener('click', () => {
+      if (!state.isOwner || !state.adminEnabled) return;
+      state.infHp = !state.infHp; if (state.infHp) state.player.hp = 100; refreshAdminButtons(); updateHUD();
+    });
+    document.getElementById('toggleInstKillBtn').addEventListener('click', () => {
+      if (!state.isOwner || !state.adminEnabled) return;
+      state.instKill = !state.instKill; refreshAdminButtons();
+    });
+    function adminSpawnEntity(type) {
+      if (!state.isOwner || !state.adminEnabled) return;
+      const ent = {
+        id: 'adm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type, x: Math.round(state.player.x + Math.cos(state.player.aim) * 110),
+        y: Math.round(state.player.y + Math.sin(state.player.aim) * 110),
+        hp: type === 'tree' ? 45 : 60, maxHp: type === 'tree' ? 45 : 60,
+        radius: type === 'tree' ? 76 : 36, rot: 0
+      };
+      state.customEntities.push(ent);
+      if (localChannel) localChannel.postMessage({ type: 'spawnEntity', cycle: state.cycleIndex, ent });
+    }
+    document.getElementById('spawnTreeBtn').addEventListener('click', () => adminSpawnEntity('tree'));
+    document.getElementById('spawnShardBtn').addEventListener('click', () => adminSpawnEntity('shard'));
+    document.getElementById('spawnSlimeBtn').addEventListener('click', () => {
+      if (!state.isOwner || !state.adminEnabled) return;
+      const enemy = {
+        id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        x: Math.round(state.player.x + 140), y: Math.round(state.player.y + 80),
+        vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, phase: Math.random() * 6.28
+      };
+      state.enemies.push(enemy);
+      if (localChannel) localChannel.postMessage({ type: 'spawnSlime', cycle: state.cycleIndex, enemy });
+    });
+    document.getElementById('adminResetBtn').addEventListener('click', () => {
+      if (!state.isOwner || !state.adminEnabled) return;
+      state.removedIds.clear(); state.customEntities = [];
+      state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
+      addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffbe0b');
+    });
+
+    /* Leave Game */
+    document.getElementById('leaveGameBtn').addEventListener('click', () => {
+      persistAccountStats();
+      state.running = false;
+      socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
+      delete state.localPeers[SESSION_ID];
+      if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } });
+      if (window.sharlandsDB) {
+        const { db, ref, set } = window.sharlandsDB;
+        set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
+      }
+      startOverlay.classList.remove('is-hidden');
+    });
 
     function addFloat(x, y, text, color) {
       state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
     }
 
     function updateHUD() {
-      document.getElementById('hp').textContent = Math.max(0, Math.round(state.player.hp));
+      const hpDisp = (state.isOwner && state.adminEnabled && state.infHp) ? '∞' : Math.max(0, Math.round(state.player.hp));
+      document.getElementById('hp').textContent = hpDisp;
       document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, state.player.hp))}%`;
       document.getElementById('shards').textContent = state.shards;
       document.getElementById('apples').textContent = state.apples;
@@ -368,16 +647,18 @@
     }
 
     const keys = {};
+    const mouse = { down: false };
     window.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
       keys[e.key.toLowerCase()] = true;
-      if (e.key === ' ' && state.running && !state.dead && state.cd <= 0) { performPunch(); state.cd = 0.24; }
+      if (e.key === ' ' && state.running && !state.dead && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (e.key.toLowerCase() === 'e') eatApple();
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
     canvas.addEventListener('pointerdown', e => {
       if (!state.running || state.dead) return;
+      if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
       if (e.clientX < state.viewW / 2 && !state.left.on) {
         state.left.on = true; state.left.id = e.pointerId;
         state.left.ox = state.left.x = e.clientX; state.left.oy = state.left.y = e.clientY;
@@ -388,7 +669,6 @@
         state.right.firing = true;
         const dx = e.clientX - state.viewW / 2, dy = e.clientY - state.viewH / 2;
         if (Math.hypot(dx, dy) > 8) state.player.aim = Math.atan2(dy, dx);
-        if (state.cd <= 0) { performPunch(); state.cd = 0.24; }
       }
     });
 
@@ -397,21 +677,19 @@
       if (state.left.on && e.pointerId === state.left.id) {
         const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
         const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
-        state.left.x = state.left.ox + (dx / dist) * clamp;
-        state.left.y = state.left.oy + (dy / dist) * clamp;
-        state.left.dx = (dx / dist) * (clamp / JOY_RADIUS);
-        state.left.dy = (dy / dist) * (clamp / JOY_RADIUS);
+        state.left.x = state.left.ox + (dx / dist) * clamp; state.left.y = state.left.oy + (dy / dist) * clamp;
+        state.left.dx = (dx / dist) * (clamp / JOY_RADIUS); state.left.dy = (dy / dist) * (clamp / JOY_RADIUS);
       }
       if (state.right.on && e.pointerId === state.right.id) {
         const dx = e.clientX - state.right.ox, dy = e.clientY - state.right.oy;
         const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
-        state.right.x = state.right.ox + (dx / dist) * clamp;
-        state.right.y = state.right.oy + (dy / dist) * clamp;
+        state.right.x = state.right.ox + (dx / dist) * clamp; state.right.y = state.right.oy + (dy / dist) * clamp;
         if (dist > 8) state.player.aim = Math.atan2(dy, dx);
       }
     });
 
     function releasePointer(e) {
+      if (e.pointerType === 'mouse') mouse.down = false;
       if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
       if (state.right.on && e.pointerId === state.right.id) {
         state.right.on = false; state.right.id = null; state.right.firing = false;
@@ -430,52 +708,75 @@
 
     function performPunch() {
       const p = state.player;
-      p.punch = 0.16; p.side *= -1;
-      const hx = p.x + Math.cos(p.aim) * 58;
-      const hy = p.y + Math.sin(p.aim) * 58;
-      for (const ent of state.entities) {
+      p.punch = 0.14; p.side *= -1;
+      const hx = p.x + Math.cos(p.aim) * 62;
+      const hy = p.y + Math.sin(p.aim) * 62;
+      const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 15;
+
+      const allEnts = state.entities.concat(state.customEntities);
+      for (const ent of allEnts) {
         if (state.removedIds.has(ent.id)) continue;
-        if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 54) {
-          ent.hp -= 15; ent.hitPop = 1;
+        if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 58) {
+          ent.hp -= dmg; ent.hitPop = 1;
           const removed = ent.hp <= 0;
           if (removed) {
             state.removedIds.add(ent.id);
             state.shards += ent.type === 'shard' ? 2 : 1;
             persistAccountStats();
+            if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, removed: true });
+            if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
           }
-          addFloat(ent.x, ent.y - 26, removed ? '+💎' : '-15', '#fff');
-          if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, hp: ent.hp, removed });
-          if (window.__worldSync && removed) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
+          addFloat(ent.x, ent.y - 26, removed ? '+💎' : `-${dmg}`, '#fff');
+          updateHUD();
+        }
+      }
+
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const en = state.enemies[i];
+        if (Math.hypot(en.x - hx, en.y - hy) < en.r + 58) {
+          en.hp -= dmg; en.hitPop = 1;
+          if (en.hp <= 0) {
+            state.kills++; state.shards += 3;
+            state.enemies.splice(i, 1);
+            persistAccountStats();
+            addFloat(en.x, en.y - 30, 'KO +3💎', '#00f5d4');
+          }
           updateHUD();
         }
       }
     }
 
+    function isRivalPlayer(rp) {
+      if (!rp) return false;
+      if (state.rivals.includes(rp.username) || (rp.team && state.rivals.includes(rp.team))) return true;
+      return false;
+    }
+
     function drawTag(x, y, text, color) {
       ctx.save();
-      ctx.font = '800 13px Inter, system-ui, sans-serif';
+      ctx.font = '800 12.5px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
       const w = Math.max(44, ctx.measureText(text).width + 18);
-      ctx.fillStyle = 'rgba(10, 8, 22, 0.86)';
+      ctx.fillStyle = 'rgba(10, 8, 22, 0.88)';
       ctx.strokeStyle = color; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 22, 999); ctx.fill(); ctx.stroke();
       ctx.fillStyle = color; ctx.fillText(text, x, y + 3);
       ctx.restore();
     }
 
-    function drawPlayerAvatar(x, y, aim, name, ringColor, punch, side) {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, punch, side) {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
-      const lunge = punch > 0 ? Math.sin((punch / 0.16) * Math.PI) * 26 : 0;
+      const lunge = punch > 0 ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, -50 - (side === -1 ? lunge : 0), 72, 72);
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, -50 - (side === 1 ? lunge : 0), 72, 72);
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
-      drawTag(x, y - PLAYER_RADIUS - 24, name, ringColor);
+      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor);
     }
 
     function drawEntity(ent, b) {
@@ -487,7 +788,7 @@
         const s = ent.radius * (ent.type === 'tree' ? 2.6 : 2.3) * (1 + (ent.hitPop || 0) * 0.12);
         ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
       } else {
-        ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : b.bushColor;
+        ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : ent.type === 'shard' ? b.shardMain : b.bushColor;
         ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
@@ -505,37 +806,39 @@
       ctx.restore();
     }
 
-    // صرف پلیئرز کے ڈاٹس (کوئی ٹری/بُش ڈاٹ نہیں)
     function drawMinimap() {
       const w = miniCanvas.width, h = miniCanvas.height, s = w / WORLD_SIZE;
       miniCtx.clearRect(0, 0, w, h);
       miniCtx.fillStyle = 'rgba(20,14,42,0.92)'; miniCtx.fillRect(0, 0, w, h);
       for (const [id, rp] of Object.entries(getMergedPlayers())) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
-        miniCtx.fillStyle = '#c77dff'; miniCtx.beginPath(); miniCtx.arc(clampWorld(rp.x, 0) * s, clampWorld(rp.y, 0) * s, 4, 0, Math.PI * 2); miniCtx.fill();
+        miniCtx.fillStyle = isRivalPlayer(rp) ? '#ff2a55' : '#c77dff';
+        miniCtx.beginPath(); miniCtx.arc(clampWorld(rp.x, 0) * s, clampWorld(rp.y, 0) * s, 4, 0, Math.PI * 2); miniCtx.fill();
       }
       miniCtx.fillStyle = '#00f5d4'; miniCtx.beginPath(); miniCtx.arc(state.player.x * s, state.player.y * s, 4.5, 0, Math.PI * 2); miniCtx.fill();
     }
 
-    function enterGame(username, passHash, nickname, stats = null) {
+    function enterGame(username, passHash, nickname, stats = null, isOwner = false) {
       if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
         document.getElementById('regError').textContent = 'Server Full — You can\'t join (100/100).';
         return;
       }
-      state.username = username;
-      state.passHash = passHash;
+      state.username = username; state.passHash = passHash;
       state.nickname = sanitize(nickname, username);
-      state.shards = stats?.shards || 0;
-      state.apples = stats?.apples ?? 2;
-      state.kills = stats?.kills || 0;
+      state.isOwner = isOwner;
+      state.shards = stats?.shards || 0; state.apples = stats?.apples ?? 2; state.kills = stats?.kills || 0;
       hudNickInput.value = state.nickname;
-      state.running = true;
+      if (!username.startsWith('guest_')) setCookie('sl_last_user', username);
+
+      const adminBtn = document.getElementById('adminBtn');
+      adminBtn.classList.toggle('is-hidden', !isOwner);
+      refreshAdminButtons();
+
+      state.running = true; state.dead = false; state.player.hp = 100;
       startOverlay.classList.add('is-hidden');
-      loginOverlay.classList.add('is-hidden');
-      loginOverlay.style.display = 'none';
-      updateSyncedCycle();
-      syncPlayer();
-      updateHUD();
+      loginOverlay.classList.add('is-hidden'); loginOverlay.style.display = 'none';
+      if (window.__friendSync && !username.startsWith('guest_')) window.__friendSync.subscribe(username);
+      updateSyncedCycle(); syncPlayer(); updateHUD();
     }
 
     document.getElementById('createAccountBtn').addEventListener('click', () => {
@@ -543,38 +846,41 @@
       const p = document.getElementById('regPassword').value;
       const nick = sanitize(document.getElementById('regNickname').value, u);
       const err = document.getElementById('regError');
-      if (u.length < 3) { err.textContent = 'Username kam az kam 3 characters ka ho.'; return; }
-      if (p.length < 4) { err.textContent = 'Password kam az kam 4 characters ka ho.'; return; }
+      if (u.length < 3) { err.textContent = 'Username must be at least 3 chars.'; return; }
+      if (p.length < 4) { err.textContent = 'Password must be at least 4 chars.'; return; }
+      if (u === OWNER_USER) { err.textContent = 'Owner ID is reserved. Use Login.'; return; }
       const localAccs = loadLocalAccounts();
-      if (localAccs[u] || state.cloudAccounts[u]) {
-        err.textContent = 'Yeh username/ID pehle se li hui hai!';
-        return;
-      }
+      if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
       const h = hashPass(p);
       state.username = u; state.passHash = h; state.nickname = nick;
       persistAccountStats();
-      enterGame(u, h, nick, { shards: 0, apples: 2, kills: 0 });
+      enterGame(u, h, nick, { shards: 0, apples: 2, kills: 0 }, false);
     });
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
       const u = cleanUsername(document.getElementById('loginUsername').value);
       const p = document.getElementById('loginPassword').value;
       const err = document.getElementById('loginError');
-      const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
-      if (!acc || acc.passHash !== hashPass(p)) {
-        err.textContent = 'Incorrect username or password!';
+      const h = hashPass(p);
+      if (u === OWNER_USER && h === OWNER_PASS_HASH) {
+        enterGame(OWNER_USER, h, '👑 Owner', { shards: 999, apples: 99, kills: 0 }, true);
         return;
       }
-      enterGame(u, acc.passHash, acc.nickname || u, acc);
+      const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
+      if (!acc || acc.passHash !== h) { err.textContent = 'Incorrect username or password!'; return; }
+      enterGame(u, acc.passHash, acc.nickname || u, acc, false);
     });
 
     document.getElementById('eatAppleBtn').addEventListener('click', eatApple);
 
     window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); };
     window.__onCloudAccounts = accs => { state.cloudAccounts = accs || {}; };
-    window.__onRemovedEntities = ids => {
-      if (!ids) return;
-      for (const id of Object.keys(ids)) state.removedIds.add(id);
+    window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
+    window.__onChatMessage = msg => pushChat(msg);
+    window.__onFriendData = (friends, reqs) => {
+      state.friends = Array.isArray(friends) ? friends : Object.keys(friends || {});
+      state.friendRequests = Array.isArray(reqs) ? reqs : Object.keys(reqs || {});
+      renderSocial();
     };
 
     let last = performance.now();
@@ -601,11 +907,18 @@
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
 
+        /* Continuous punch while holding */
+        if ((state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) {
+          performPunch();
+          state.cd = 0.18;
+        }
+
         state.syncTimer += dt;
         if (state.syncTimer >= 0.12) { state.syncTimer = 0; syncPlayer(); updateHUD(); }
       }
 
       for (const e of state.entities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
+      for (const e of state.customEntities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
       for (let i = state.floatTexts.length - 1; i >= 0; i--) {
         const f = state.floatTexts[i]; f.y -= 35 * dt; f.life -= dt;
         if (f.life <= 0) state.floatTexts.splice(i, 1);
@@ -624,12 +937,24 @@
       ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
+      for (const e of state.customEntities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
+
+      for (const en of state.enemies) {
+        ctx.save(); ctx.translate(en.x, en.y);
+        ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
 
       for (const [id, rp] of Object.entries(getMergedPlayers())) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
-        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, sanitize(rp.nickname, rp.username), '#c77dff', 0, 1);
+        const rival = isRivalPlayer(rp);
+        const sameTeam = state.team && rp.team === state.team;
+        const ring = rival ? '#ff2a55' : (sameTeam ? '#06d6a0' : '#c77dff');
+        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${sanitize(rp.nickname, rp.username)}`;
+        drawPlayerAvatar(clampWorld(rp.x, PLAYER_RADIUS), clampWorld(rp.y, PLAYER_RADIUS), rp.aim, tag, ring, 0, 1);
       }
-      drawPlayerAvatar(p.x, p.y, p.aim, state.nickname, '#00f5d4', p.punch, p.side);
+      const myTag = `${state.isOwner && state.adminEnabled ? '👑 ' : ''}${state.team ? '[' + state.team + '] ' : ''}${state.nickname}`;
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, '#00f5d4', p.punch, p.side);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
@@ -649,7 +974,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAthLUx8ZlY2k5yn79FJHG-WywFRSRf38w",
@@ -665,24 +990,42 @@
     const db = getDatabase(app);
     window.sharlandsDB = { db, ref, set, onValue, onDisconnect };
 
-    onValue(ref(db, "players"), snap => {
-      if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {});
-    });
-    onValue(ref(db, "accounts"), snap => {
-      if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {});
-    });
-    onValue(ref(db, "removedEntities"), snap => {
-      if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {});
+    onValue(ref(db, "players"), snap => { if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {}); });
+    onValue(ref(db, "accounts"), snap => { if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {}); });
+    onValue(ref(db, "removedEntities"), snap => { if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {}); });
+
+    const chatRef = ref(db, "chat");
+    onValue(chatRef, snap => {
+      const val = snap.val() || {};
+      const msgs = Object.values(val).slice(-25);
+      for (const m of msgs) if (window.__onChatMessage) window.__onChatMessage(m);
     });
 
+    window.__chatSync = {
+      send(msg) { return push(chatRef, msg).catch(() => {}); }
+    };
     window.__accountSync = {
-      save(username, record) {
-        return set(ref(db, `accounts/${username}`), record).catch(() => {});
-      }
+      save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); }
     };
     window.__worldSync = {
-      removeEntity(cycle, biome, id) {
-        return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {});
+      removeEntity(cycle, biome, id) { return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {}); }
+    };
+    window.__friendSync = {
+      subscribe(username) {
+        onValue(ref(db, `social/${username}`), snap => {
+          const d = snap.val() || {};
+          if (window.__onFriendData) window.__onFriendData(d.friends || [], d.requests || []);
+        });
+      },
+      sendRequest(targetUser, fromUser) {
+        return set(ref(db, `social/${targetUser}/requests/${fromUser}`), true).catch(() => {});
+      },
+      accept(username, fromUser, friendsList, reqList) {
+        const fObj = {}; for (const f of friendsList) fObj[f] = true;
+        const rObj = {}; for (const r of reqList) rObj[r] = true;
+        set(ref(db, `social/${username}/friends`), fObj).catch(() => {});
+        set(ref(db, `social/${username}/requests`), rObj).catch(() => {});
+        set(ref(db, `social/${fromUser}/friends/${username}`), true).catch(() => {});
       }
     };
   </script>
