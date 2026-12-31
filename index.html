@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -29,14 +28,13 @@
       border: 1.5px solid rgba(255,255,255,0.28); background: rgba(123, 44, 191, 0.55);
     }
     .apple-btn { background: rgba(255,77,109,0.3); border-color: rgba(255,117,143,0.7); border-radius: 999px; padding: 2px 8px; }
-    .leave-btn { background: rgba(239, 35, 60, 0.72); }
-    .admin-btn { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #12091e; }
+    .leave-btn { background: rgba(239, 35, 60, 0.72); pointer-events: auto; }
+    .admin-btn { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #12091e; pointer-events: auto; display: none; }
     .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(0,245,212,0.55); border-radius: 9px; color: #fff; padding: 3px 7px; font-size: 11.5px; width: 98px; outline: none; }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     #minimap { width: 108px; height: 108px; border-radius: 14px; background: rgba(12,9,26,0.85); border: 2px solid rgba(185,131,255,0.45); }
 
-    /* Chat Box */
     .chat-wrap {
       position: fixed; left: 10px; bottom: max(10px, env(safe-area-inset-bottom));
       width: min(320px, calc(100vw - 20px)); z-index: 18; pointer-events: none;
@@ -58,7 +56,6 @@
       color: #fff; font-weight: 800; font-size: 12px; cursor: pointer;
     }
 
-    /* Side Panels (Social / Admin) */
     .panel {
       position: fixed; top: 64px; right: 126px; width: 290px; max-height: 70dvh; overflow-y: auto;
       background: rgba(15, 11, 32, 0.96); border: 2px solid rgba(185, 131, 255, 0.55);
@@ -83,7 +80,6 @@
       background: rgba(255,255,255,0.05); border-radius: 9px; padding: 6px 8px; font-size: 11.5px;
     }
 
-    /* Overlays */
     #startOverlay, #loginOverlay, #gameOverOverlay {
       position: fixed; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(62,34,110,0.96), rgba(9,7,20,0.99));
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 30; padding: 24px; text-align: center;
@@ -119,6 +115,7 @@
       <div class="hud-pill">
         <span>❤️ <span id="hp">100</span> <span class="hp-bar-wrap"><span class="hp-bar-fill" id="hpFill"></span></span></span>
         <span>💎 <span id="shards">0</span></span>
+        <span>🪵 <span id="wood">0</span></span>
         <span>👾 <span id="kills">0</span></span>
         <button type="button" class="apple-btn" id="eatAppleBtn">🍎 <span id="apples">2</span></button>
       </div>
@@ -129,7 +126,7 @@
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
       <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
-      <button type="button" class="hud-btn admin-btn is-hidden" id="adminBtn">👑 Admin</button>
+      <button type="button" class="hud-btn admin-btn" id="adminBtn">👑 Admin</button>
       <button type="button" class="hud-btn leave-btn" id="leaveGameBtn">Leave</button>
     </div>
     <div class="right-stack">
@@ -138,7 +135,6 @@
     </div>
   </div>
 
-  <!-- Team, Rival & Friends Panel -->
   <div class="panel" id="socialPanel">
     <h3><span>🛡️ Team & Rivals</span><button type="button" class="panel-btn warn" id="closeSocialBtn">✕</button></h3>
     <div class="panel-row">
@@ -163,7 +159,6 @@
     <div id="friendsList"></div>
   </div>
 
-  <!-- Owner Admin Panel -->
   <div class="panel" id="adminPanel">
     <h3><span>👑 Owner Controls</span><button type="button" class="panel-btn warn" id="closeAdminBtn">✕</button></h3>
     <button type="button" class="panel-btn ok" id="toggleAdminPowerBtn">Admin Powers: ON</button>
@@ -171,22 +166,20 @@
     <button type="button" class="panel-btn" id="toggleInstKillBtn">Instant Kill: OFF</button>
     <div class="panel-row">
       <button type="button" class="panel-btn ok" id="spawnTreeBtn">+ Tree</button>
-      <button type="button" class="panel-btn ok" id="spawnShardBtn">+ Shard</button>
+      <button type="button" class="panel-btn ok" id="spawnShardBtn">+ Gem</button>
       <button type="button" class="panel-btn ok" id="spawnSlimeBtn">+ Slime</button>
     </div>
-    <button type="button" class="panel-btn warn" id="adminResetBtn">Cloud Reset World</button>
+    <button type="button" class="panel-btn warn" id="adminResetBtn">Cloud Reset</button>
   </div>
 
-  <!-- Chat -->
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages"></div>
     <form class="chat-form" id="chatForm">
-      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something to players..." />
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something..." />
       <button type="submit" class="chat-send">Send</button>
     </form>
   </div>
 
-  <!-- Create Account Screen -->
   <div id="startOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -194,30 +187,23 @@
       <h2 class="card-title">Create Account</h2>
       <input type="text" id="regUsername" class="auth-input" maxlength="16" placeholder="Make Username (ID)" />
       <input type="password" id="regPassword" class="auth-input" maxlength="32" placeholder="Make Password" />
-      <input type="text" id="regNickname" class="auth-input" maxlength="16" placeholder="Nickname (above head)" />
+      <input type="text" id="regNickname" class="auth-input" maxlength="16" placeholder="Nickname" />
       <div class="auth-error" id="regError"></div>
       <button type="button" class="primary-btn" id="createAccountBtn">Create Account</button>
       <button type="button" class="secondary-btn" id="openLoginBtn">Login</button>
     </div>
   </div>
 
-  <!-- Separate Login Screen -->
   <div id="loginOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
-      <button type="button" class="close-btn" id="closeLoginBtn" title="Back to Create Account">✕</button>
+      <button type="button" class="close-btn" id="closeLoginBtn" title="Back">✕</button>
       <h2 class="card-title">Login</h2>
       <input type="text" id="loginUsername" class="auth-input" maxlength="16" placeholder="Username" />
       <input type="password" id="loginPassword" class="auth-input" maxlength="32" placeholder="Password" />
       <div class="auth-error" id="loginError"></div>
       <button type="button" class="primary-btn" id="loginSubmitBtn">Login</button>
     </div>
-  </div>
-
-  <div id="gameOverOverlay">
-    <h1 class="title-badge">Signal Lost</h1>
-    <p id="deathStats"></p>
-    <button type="button" class="primary-btn" id="respawnBtn">Respawn</button>
   </div>
 
   <script>
@@ -230,23 +216,20 @@
     };
 
     const BIOMES = [
-      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.12)', shardMain: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
-      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.14)',  shardMain: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
-      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.12)',  shardMain: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
-      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', shardMain: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
+      { name: 'Starter Nebula', floor: '#2a2252', grid: 'rgba(185,131,255,0.12)', gem: '#b983ff', treeOuter: '#3cc98c', bushColor: '#52b788' },
+      { name: 'Crystal Rift',   floor: '#1a2c4e', grid: 'rgba(76,201,240,0.14)',  gem: '#4cc9f0', treeOuter: '#3a86ff', bushColor: '#48cae4' },
+      { name: 'Solar Grove',    floor: '#38224a', grid: 'rgba(255,190,11,0.12)',  gem: '#c77dff', treeOuter: '#9b5de5', bushColor: '#69c181' },
+      { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.10)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
-    const OWNER_USER = 'owner';
-    const OWNER_PASS_HASH = hashPass('98675423');
     const WORLD_SIZE = 5400;
     const CYCLE_SECONDS = 60;
     const MAX_PLAYERS = 100;
     const JOY_RADIUS = 56;
     const PLAYER_RADIUS = 38;
     const PLAYER_SPRITE_SIZE = 92;
-    const ACCOUNTS_KEY = 'shardslands_accounts_v3';
+    const ACCOUNTS_KEY = 'shardslands_accounts_v4';
 
-    /* Data Cookies */
     function setCookie(name, value, days = 30) {
       try {
         const exp = new Date(Date.now() + days * 864e5).toUTCString();
@@ -273,7 +256,6 @@
     function loadImg(url, cb) {
       const im = new Image();
       im.onload = () => im.naturalWidth > 0 && cb(im);
-      im.onerror = () => {};
       im.src = encodeURI(url);
     }
     ['player', 'fistL', 'fistR'].forEach(k => loadImg(ASSET_URLS[k], im => imgs[k] = im));
@@ -309,7 +291,7 @@
     }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
-    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v4') : null;
+    const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v5') : null;
 
     const state = {
       running: false, dead: false,
@@ -320,7 +302,7 @@
       isOwner: false, adminEnabled: getCookie('sl_admin') !== 'off',
       infHp: false, instKill: false,
       biome: 0, cycleIndex: -1,
-      shards: 0, apples: 2, kills: 0,
+      shards: 0, wood: 0, apples: 2, kills: 0,
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -364,7 +346,7 @@
       const record = {
         passHash: state.passHash || (localAccs[state.username]?.passHash || ''),
         nickname: state.nickname,
-        shards: state.shards, apples: state.apples, kills: state.kills,
+        shards: state.shards, wood: state.wood, apples: state.apples, kills: state.kills,
         updatedAt: Date.now()
       };
       localAccs[state.username] = record;
@@ -471,6 +453,7 @@
       state.chat.push(msg);
       if (state.chat.length > 40) state.chat.shift();
       const box = document.getElementById('chatMessages');
+      if (!box) return;
       const div = document.createElement('div');
       div.className = 'chat-line';
       const teamTag = msg.team ? `[${msg.team}] ` : '';
@@ -479,7 +462,7 @@
       box.scrollTop = box.scrollHeight;
     }
     function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&', '<': '&lt;', '>': '&gt;', '"': '"', "'": ''' }[c]));
     }
 
     document.getElementById('chatForm').addEventListener('submit', (e) => {
@@ -512,7 +495,6 @@
       };
     }
 
-    /* Social UI */
     const socialPanel = document.getElementById('socialPanel');
     const adminPanel = document.getElementById('adminPanel');
     document.getElementById('socialBtn').addEventListener('click', () => { adminPanel.classList.remove('open'); socialPanel.classList.toggle('open'); renderSocial(); });
@@ -565,7 +547,6 @@
       fBox.innerHTML = state.friends.map(f => `<div class="list-item"><span>💚 ${escapeHtml(f)}</span></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No friends yet</div>';
     }
 
-    /* Admin Controls */
     function refreshAdminButtons() {
       const pBtn = document.getElementById('toggleAdminPowerBtn');
       pBtn.textContent = `Admin Powers: ${state.adminEnabled ? 'ON' : 'OFF'}`;
@@ -618,7 +599,6 @@
       addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffbe0b');
     });
 
-    /* Leave Game */
     document.getElementById('leaveGameBtn').addEventListener('click', () => {
       persistAccountStats();
       state.running = false;
@@ -641,6 +621,7 @@
       document.getElementById('hp').textContent = hpDisp;
       document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, state.player.hp))}%`;
       document.getElementById('shards').textContent = state.shards;
+      document.getElementById('wood').textContent = state.wood;
       document.getElementById('apples').textContent = state.apples;
       document.getElementById('kills').textContent = state.kills;
       document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(getMergedPlayers()).length);
@@ -721,12 +702,13 @@
           const removed = ent.hp <= 0;
           if (removed) {
             state.removedIds.add(ent.id);
-            state.shards += ent.type === 'shard' ? 2 : 1;
+            if (ent.type === 'tree') state.wood += 5;
+            else if (ent.type === 'shard') state.shards += 2;
             persistAccountStats();
             if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, removed: true });
             if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
           }
-          addFloat(ent.x, ent.y - 26, removed ? '+💎' : `-${dmg}`, '#fff');
+          addFloat(ent.x, ent.y - 26, removed ? (ent.type === 'tree' ? '+5🪵' : '+2💎') : `-${dmg}`, '#fff');
           updateHUD();
         }
       }
@@ -784,12 +766,14 @@
       ctx.save();
       ctx.translate(ent.x, ent.y);
       ctx.rotate(ent.rot || 0);
-      if (sprite) {
+      if (sprite && sprite.naturalWidth > 0) {
         const s = ent.radius * (ent.type === 'tree' ? 2.6 : 2.3) * (1 + (ent.hitPop || 0) * 0.12);
         ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
       } else {
-        ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : ent.type === 'shard' ? b.shardMain : b.bushColor;
+        ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : (ent.type === 'shard' ? b.gem : b.bushColor);
         ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(ent.type === 'tree' ? 'WOOD' : 'GEM', 0, 4);
       }
       ctx.restore();
     }
@@ -820,18 +804,18 @@
 
     function enterGame(username, passHash, nickname, stats = null, isOwner = false) {
       if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
-        document.getElementById('regError').textContent = 'Server Full — You can\'t join (100/100).';
+        document.getElementById('regError').textContent = 'Server Full (100/100).';
         return;
       }
       state.username = username; state.passHash = passHash;
       state.nickname = sanitize(nickname, username);
       state.isOwner = isOwner;
-      state.shards = stats?.shards || 0; state.apples = stats?.apples ?? 2; state.kills = stats?.kills || 0;
+      state.shards = stats?.shards || 0; state.wood = stats?.wood || 0; state.apples = stats?.apples ?? 2; state.kills = stats?.kills || 0;
       hudNickInput.value = state.nickname;
       if (!username.startsWith('guest_')) setCookie('sl_last_user', username);
 
       const adminBtn = document.getElementById('adminBtn');
-      adminBtn.classList.toggle('is-hidden', !isOwner);
+      adminBtn.style.display = isOwner ? 'inline-flex' : 'none';
       refreshAdminButtons();
 
       state.running = true; state.dead = false; state.player.hp = 100;
@@ -848,26 +832,25 @@
       const err = document.getElementById('regError');
       if (u.length < 3) { err.textContent = 'Username must be at least 3 chars.'; return; }
       if (p.length < 4) { err.textContent = 'Password must be at least 4 chars.'; return; }
-      if (u === OWNER_USER) { err.textContent = 'Owner ID is reserved. Use Login.'; return; }
+      if (u === 'owner') { err.textContent = 'Use Login to enter Owner ID.'; return; }
       const localAccs = loadLocalAccounts();
       if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
       const h = hashPass(p);
       state.username = u; state.passHash = h; state.nickname = nick;
       persistAccountStats();
-      enterGame(u, h, nick, { shards: 0, apples: 2, kills: 0 }, false);
+      enterGame(u, h, nick, { shards: 0, wood: 0, apples: 2, kills: 0 }, false);
     });
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
       const u = cleanUsername(document.getElementById('loginUsername').value);
       const p = document.getElementById('loginPassword').value;
       const err = document.getElementById('loginError');
-      const h = hashPass(p);
-      if (u === OWNER_USER && h === OWNER_PASS_HASH) {
-        enterGame(OWNER_USER, h, '👑 Owner', { shards: 999, apples: 99, kills: 0 }, true);
+      if (u === 'owner' && p === '98675423') {
+        enterGame('owner', hashPass(p), '👑 Owner', { shards: 999, wood: 999, apples: 99, kills: 0 }, true);
         return;
       }
       const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
-      if (!acc || acc.passHash !== h) { err.textContent = 'Incorrect username or password!'; return; }
+      if (!acc || acc.passHash !== hashPass(p)) { err.textContent = 'Incorrect username or password!'; return; }
       enterGame(u, acc.passHash, acc.nickname || u, acc, false);
     });
 
@@ -907,7 +890,6 @@
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
 
-        /* Continuous punch while holding */
         if ((state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) {
           performPunch();
           state.cd = 0.18;
