@@ -59,6 +59,7 @@
       background: linear-gradient(135deg, #00f5d4, #ffd166); box-shadow: 0 8px 22px rgba(0,0,0,0.5);
     }
     .action-btn.door-btn { background: linear-gradient(135deg, #06d6a0, #4cc9f0); }
+    .action-btn.active-drag { outline: 3px solid #fff; transform: scale(1.04); }
 
     .build-bar {
       position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -212,7 +213,7 @@
   </div>
 
   <div class="mobile-actions" id="mobileActions">
-    <button type="button" class="action-btn" id="placeBtn">⬠ Place</button>
+    <button type="button" class="action-btn" id="placeBtn">⬠ Drag Place</button>
     <button type="button" class="action-btn door-btn" id="doorBtn">🚪 Door</button>
   </div>
 
@@ -261,7 +262,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Tap Place button (or [B] / Right-Click) to build. Tap Door (or [F]) to toggle.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 Drag Place (or [B] / Right-Click) to drop items. Tap Door (or [F]) to toggle.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -355,6 +356,7 @@
     ];
 
     const BUILD_ITEMS = [
+      { id: 'hand',        kind: 'hand', name: 'Hand',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
       { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '🪵', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
       { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '🔷', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
       { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '🟡', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
@@ -363,10 +365,10 @@
       { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
       { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '💠', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
       { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🔓', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
-      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🌀', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' },
-      { id: 'aether_door', kind: 'door', name: 'Aether Door', icon: '⛩️', reqLv: 5, wood: 20, shards: 16, hp: 580, color: '#0077b6', stroke: '#00f5d4' }
+      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🌀', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' }
     ];
 
+    const STRUCT_RADIUS = 34;
     const MAX_WALLS = 50;
     const MAX_DOORS = 6;
     const WORLD_SIZE = 5400;
@@ -457,6 +459,7 @@
       shards: 0, wood: 0, apples: 2, kills: 0,
       selectedBuildIdx: 0,
       structures: [],
+      dragPlace: { active: false, pointerId: null, worldX: 0, worldY: 0 },
       cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
@@ -478,6 +481,12 @@
     const shardMeterWrap = document.getElementById('shardMeterWrap');
     const buildBar = document.getElementById('buildBar');
     const mobileActions = document.getElementById('mobileActions');
+    const placeBtn = document.getElementById('placeBtn');
+
+    function isHoldingItem() {
+      const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
+      return item.kind !== 'hand';
+    }
 
     // Shard meter scales strictly from shards alone (no wood, apples, or kills)
     function getLevelInfo() {
@@ -505,9 +514,10 @@
         const unlocked = ownerBypass || level >= item.reqLv;
         const selected = idx === state.selectedBuildIdx;
         const keyNum = idx === 9 ? '0' : String(idx + 1);
+        const costText = item.kind === 'hand' ? 'Punch' : (unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`);
         return `<button type="button" class="build-slot ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-bidx="${idx}">
           <span>${keyNum}. ${item.icon} ${item.name}</span>
-          <span class="build-cost">${unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`}</span>
+          <span class="build-cost">${costText}</span>
         </button>`;
       }).join('');
       buildBar.querySelectorAll('[data-bidx]').forEach(btn => {
@@ -519,9 +529,10 @@
       });
     }
 
-    function placeSelectedStructure() {
+    function placeStructureAt(targetX, targetY) {
       if (!state.running || state.dead) return;
       const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
+      if (item.kind === 'hand') return;
       const { level } = getLevelInfo();
       const ownerBypass = state.isOwner && state.adminEnabled;
       if (!ownerBypass && level < item.reqLv) {
@@ -545,13 +556,13 @@
         state.wood -= item.wood;
         state.shards -= item.shards;
       }
-      const px = clampWorld(state.player.x + Math.cos(state.player.aim) * 78, 36);
-      const py = clampWorld(state.player.y + Math.sin(state.player.aim) * 78, 36);
+      const px = clampWorld(targetX, STRUCT_RADIUS);
+      const py = clampWorld(targetY, STRUCT_RADIUS);
       const st = {
         id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         ownerSession: SESSION_ID,
-        itemId: item.id, kind: item.kind, name: item.name,
-        x: Math.round(px), y: Math.round(py), r: 34,
+        itemId: item.id, kind: item.kind, name: item.name, icon: item.icon,
+        x: Math.round(px), y: Math.round(py), r: STRUCT_RADIUS,
         hp: item.hp, maxHp: item.hp,
         open: false,
         color: item.color, stroke: item.stroke,
@@ -564,6 +575,26 @@
       updateHUD();
       addFloat(px, py - 24, `Placed ${item.name}`, '#00f5d4');
     }
+
+    function screenToWorld(clientX, clientY) {
+      return {
+        x: state.player.x + (clientX - state.viewW / 2),
+        y: state.player.y + (clientY - state.viewH / 2)
+      };
+    }
+
+    placeBtn.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      if (!state.running || state.dead) return;
+      if (!isHoldingItem()) {
+        state.selectedBuildIdx = 1;
+        renderBuildBar();
+        syncPlayer();
+      }
+      const w = screenToWorld(e.clientX, e.clientY);
+      state.dragPlace = { active: true, pointerId: e.pointerId, worldX: w.x, worldY: w.y };
+      placeBtn.classList.add('active-drag');
+    });
 
     function toggleNearbyDoor() {
       if (!state.running || state.dead) return;
@@ -579,7 +610,6 @@
       }
     }
 
-    document.getElementById('placeBtn').addEventListener('click', placeSelectedStructure);
     document.getElementById('doorBtn').addEventListener('click', toggleNearbyDoor);
 
     function applyOwnerStyling() {
@@ -776,6 +806,7 @@
         state.removedIds.clear();
         state.customEntities = [];
         state.enemies = [];
+        // Keep state.structures intact across biome/cycle changes
         state.entities = generateDeterministicWorld(cycleIdx, biomeIdx);
         document.getElementById('biomeLabel').textContent = BIOMES[biomeIdx].name;
       }
@@ -805,6 +836,7 @@
         isOwner: state.isOwner,
         adminActive: state.isOwner && state.adminEnabled,
         heldIdx: state.selectedBuildIdx,
+        heldKind: held.kind,
         heldIcon: held.icon,
         heldColor: held.color,
         heldStroke: held.stroke,
@@ -1156,9 +1188,9 @@
         state.selectedBuildIdx = 9;
         renderBuildBar(); syncPlayer();
       }
-      if (k === 'b') placeSelectedStructure();
+      if (k === 'b') placeStructureAt(state.player.x + Math.cos(state.player.aim) * 78, state.player.y + Math.sin(state.player.aim) * 78);
       if (k === 'f') toggleNearbyDoor();
-      if (e.key === ' ' && state.running && !state.dead && state.cd <= 0) { performPunch(); state.cd = 0.18; }
+      if (e.key === ' ' && state.running && !state.dead && !isHoldingItem() && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (k === 'e') eatApple();
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -1180,7 +1212,8 @@
         }
       }
       if (e.pointerType === 'mouse' && e.button === 2) {
-        placeSelectedStructure();
+        const w = screenToWorld(e.clientX, e.clientY);
+        placeStructureAt(w.x, w.y);
         return;
       }
       if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
@@ -1191,15 +1224,19 @@
       } else if (e.clientX >= state.viewW / 2 && !state.right.on) {
         state.right.on = true; state.right.id = e.pointerId;
         state.right.x = e.clientX; state.right.y = e.clientY;
-        state.right.firing = true;
-        const dx = e.clientX - state.viewW / 2, dy = e.clientY - state.viewH / 2;
-        if (Math.hypot(dx, dy) > 8) state.player.aim = Math.atan2(dy, dx);
+        state.right.firing = !isHoldingItem();
       }
     });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
     window.addEventListener('pointermove', e => {
       if (!state.running || state.dead) return;
+      if (state.dragPlace.active && e.pointerId === state.dragPlace.pointerId) {
+        const w = screenToWorld(e.clientX, e.clientY);
+        state.dragPlace.worldX = w.x;
+        state.dragPlace.worldY = w.y;
+        return;
+      }
       if (state.left.on && e.pointerId === state.left.id) {
         const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
         const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
@@ -1215,6 +1252,15 @@
     });
 
     function releasePointer(e) {
+      if (state.dragPlace.active && e.pointerId === state.dragPlace.pointerId) {
+        const wx = state.dragPlace.worldX;
+        const wy = state.dragPlace.worldY;
+        state.dragPlace.active = false;
+        state.dragPlace.pointerId = null;
+        placeBtn.classList.remove('active-drag');
+        placeStructureAt(wx, wy);
+        return;
+      }
       if (e.pointerType === 'mouse') mouse.down = false;
       if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
       if (state.right.on && e.pointerId === state.right.id) {
@@ -1233,6 +1279,7 @@
     }
 
     function performPunch() {
+      if (isHoldingItem()) return;
       const p = state.player;
       p.punch = 0.14; p.side *= -1;
       const hx = p.x + Math.cos(p.aim) * 62;
@@ -1309,17 +1356,19 @@
       ctx.restore();
     }
 
-    function drawHandItem(x, y, r, color, stroke, icon) {
+    function drawHandItem(x, y, r, color, stroke, icon, alpha = 1) {
+      if (!color || color === 'transparent') return;
       ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = color || '#b57b4c';
+      ctx.fillStyle = color;
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.5;
       ctx.strokeStyle = stroke || '#00f5d4';
       ctx.stroke();
       if (icon) {
-        ctx.font = '14px sans-serif';
+        ctx.font = '20px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(icon, x, y + 1);
@@ -1346,24 +1395,29 @@
       }
     }
 
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldColor, heldStroke, heldIcon, username = '') {
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, heldIcon, username = '') {
       ctx.save();
       ctx.translate(x, y);
       ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS + 8, 0, Math.PI * 2);
       ctx.strokeStyle = ringColor; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.rotate((aim || 0) + Math.PI / 2);
-      const lunge = punch > 0 ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
+      const lunge = (heldKind !== 'hand' && punch > 0) ? Math.sin((punch / 0.14) * Math.PI) * 26 : 0;
       const ly = -50 - (side === -1 ? lunge : 0);
       const ry = -50 - (side === 1 ? lunge : 0);
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -46, ly, 72, 72);
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -26, ry, 72, 72);
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
-
-      // Visible item circle + icon held directly in both hands
-      drawHandItem(-34, ly + 16, 15, heldColor, heldStroke, heldIcon);
-      drawHandItem(34, ry + 16, 15, heldColor, heldStroke, heldIcon);
       ctx.restore();
+
+      // Fixed, wobble-free full-size item held in hands (matches placed structure radius)
+      if (heldKind && heldKind !== 'hand') {
+        const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
+        const perpX = -sin, perpY = cos;
+        drawHandItem(x + cos * 62 + perpX * 36, y + sin * 62 + perpY * 36, STRUCT_RADIUS, heldColor, heldStroke, heldIcon, 0.92);
+        drawHandItem(x + cos * 62 - perpX * 36, y + sin * 62 - perpY * 36, STRUCT_RADIUS, heldColor, heldStroke, heldIcon, 0.92);
+      }
+
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
     }
 
@@ -1537,12 +1591,12 @@
             const dist = Math.hypot(p.x - st.x, p.y - st.y);
             if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
           }
-          if (!state.right.on) p.aim = Math.atan2(ny, nx);
+          // Movement never changes p.aim
         }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
 
-        if ((state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) {
+        if (!isHoldingItem() && (state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) {
           performPunch();
           state.cd = 0.18;
         }
@@ -1583,6 +1637,11 @@
         ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : '5-WALL', st.x, st.y + 3);
       }
 
+      if (state.dragPlace.active && isHoldingItem()) {
+        const item = BUILD_ITEMS[state.selectedBuildIdx];
+        drawPentagon(state.dragPlace.worldX, state.dragPlace.worldY, STRUCT_RADIUS, 'rgba(0, 245, 212, 0.25)', '#00f5d4', true);
+      }
+
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
       for (const e of state.customEntities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
 
@@ -1615,7 +1674,7 @@
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
         const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldColor, rp.heldStroke, rp.heldIcon, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.heldIcon, rp.username || '');
       }
       for (const id of Object.keys(state.interpPlayers)) {
         if (!merged[id]) delete state.interpPlayers[id];
@@ -1624,7 +1683,7 @@
       const myHeld = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
       const myOwnerActive = state.isOwner && state.adminEnabled;
       const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.color, myHeld.stroke, myHeld.icon);
+      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke, myHeld.icon);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
@@ -1632,7 +1691,7 @@
 
       if (state.running && !state.dead && state.settings.joysticks) {
         if (state.left.on) drawJoystick(state.left.ox, state.left.oy, state.left.x, state.left.y, '#00f5d4', 'MOVE');
-        drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#c77dff', 'PUNCH');
+        drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#c77dff', 'AIM');
       }
 
       drawMinimap();
