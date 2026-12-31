@@ -871,6 +871,9 @@
       for (const en of state.enemies) drawEnemy(en);
       drawRemotePlayers();
       drawPlayer();
+      ctx.save
+      ctx.rotate (Math.PI)
+      ctx.restore ()
       for (const ent of state.entities) if (ent.type === 'tree') drawEntity(ent, b);
 
       for (const pt of state.particles) { ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); }
