@@ -38,10 +38,10 @@
     .name-input-hud.owner-nick { color: #ffd166; border-color: #ffd166; }
 
     .shard-meter-wrap {
-      position: fixed; top: max(56px, calc(env(safe-area-inset-top) + 48px)); left: 50%; transform: translateX(-50%);
-      width: min(360px, calc(100vw - 24px)); z-index: 21; pointer-events: none; display: none; flex-direction: column; gap: 4px;
-      background: rgba(16, 11, 36, 0.9); border: 1.5px solid rgba(0, 245, 212, 0.5); border-radius: 12px; padding: 6px 10px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      position: fixed; top: max(62px, calc(env(safe-area-inset-top) + 54px)); left: 50%; transform: translateX(-50%);
+      width: min(380px, calc(100vw - 24px)); z-index: 22; pointer-events: none; display: none; flex-direction: column; gap: 4px;
+      background: rgba(16, 11, 36, 0.94); border: 1.5px solid rgba(0, 245, 212, 0.6); border-radius: 12px; padding: 7px 11px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
     .shard-meter-wrap.active { display: flex; }
     .shard-meter-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 900; color: #00f5d4; }
@@ -49,32 +49,32 @@
     .shard-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f5d4, #c77dff, #ffd166); transition: width 0.2s ease; }
 
     .build-bar {
-      position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-      display: none; gap: 6px; padding: 7px 9px; border-radius: 16px; z-index: 25; pointer-events: auto;
-      background: rgba(15, 10, 36, 0.93); border: 2px solid rgba(0, 245, 212, 0.55); box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+      position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      display: none; gap: 5px; padding: 7px 9px; border-radius: 16px; z-index: 27; pointer-events: auto;
+      background: rgba(15, 10, 36, 0.95); border: 2px solid rgba(0, 245, 212, 0.65); box-shadow: 0 10px 28px rgba(0,0,0,0.65);
       max-width: calc(100vw - 16px); overflow-x: auto;
     }
     .build-bar.active { display: flex; }
     .build-slot {
-      min-width: 78px; padding: 6px 8px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22);
+      min-width: 74px; padding: 6px 7px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10.5px; font-weight: 800; text-align: center;
+      font-size: 10px; font-weight: 800; text-align: center; flex-shrink: 0;
     }
-    .build-slot.selected { border-color: #00f5d4; background: rgba(0, 245, 212, 0.2); box-shadow: 0 0 14px rgba(0, 245, 212, 0.35); }
+    .build-slot.selected { border-color: #00f5d4; background: rgba(0, 245, 212, 0.22); box-shadow: 0 0 14px rgba(0, 245, 212, 0.35); }
     .build-slot.locked { opacity: 0.48; border-style: dashed; }
-    .build-cost { font-size: 9.5px; color: #ffd166; }
+    .build-cost { font-size: 9px; color: #ffd166; }
 
     .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     #minimap { width: 112px; height: 112px; border-radius: 14px; background: rgba(14,10,32,0.92); border: 2px solid rgba(0,245,212,0.55); box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
 
     .chat-wrap {
-      position: fixed; left: 12px; bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px));
+      position: fixed; left: 12px; bottom: max(88px, calc(env(safe-area-inset-bottom) + 78px));
       width: min(350px, calc(100vw - 24px)); z-index: 26; pointer-events: none;
       display: none; flex-direction: column; gap: 6px;
     }
     .chat-wrap.active { display: flex; }
     .chat-messages {
-      max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      max-height: 135px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
       padding: 8px 10px; border-radius: 14px; background: rgba(15, 10, 36, 0.88);
       border: 1.5px solid rgba(0, 245, 212, 0.45); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       font-size: 12px; pointer-events: auto;
@@ -178,7 +178,7 @@
         <span>🏷️</span>
         <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
-      <div class="hud-pill">🧱 <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
+      <div class="hud-pill">⬠ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
       <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
@@ -194,7 +194,7 @@
   <div class="shard-meter-wrap" id="shardMeterWrap">
     <div class="shard-meter-top">
       <span>⚡ Level <span id="playerLevel">1</span></span>
-      <span>Shard Meter: <span id="shardMeterText">0 / 10</span></span>
+      <span>Shard Meter: <span id="shardMeterText">0 / 20</span></span>
     </div>
     <div class="shard-meter-bar"><div class="shard-meter-fill" id="shardMeterFill"></div></div>
   </div>
@@ -244,7 +244,7 @@
 
   <div class="chat-wrap" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
-      <div class="chat-line" style="color:#b8b0d8;">💬 Live chat ready — [1-6] select hex build, [B] place, [F] toggle door.</div>
+      <div class="chat-line" style="color:#b8b0d8;">💬 [1-10] select pentagon wall/door, [B] or Right-Click place, [F] open/close door.</div>
     </div>
     <form class="chat-form" id="chatForm">
       <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Say something or /ban username..." />
@@ -268,7 +268,7 @@
     </div>
   </div>
 
-  <!-- 2. Login Screen (Required per tab session) -->
+  <!-- 2. Login Screen -->
   <div class="overlay" id="loginOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -282,7 +282,7 @@
     </div>
   </div>
 
-  <!-- 3. Startup Play Menu (Top Nav: Play / Friends / Settings) -->
+  <!-- 3. Startup Play Menu -->
   <div class="overlay is-hidden" id="playMenuOverlay">
     <h1 class="title-badge">shardslands.io</h1>
     <div class="auth-card">
@@ -340,13 +340,18 @@
       { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.12)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
+    // 5 Pentagon Walls + 5 Pentagon Doors (all usable, unlocked progressively by Shard Meter level)
     const BUILD_ITEMS = [
-      { id: 'wood_wall',   kind: 'wall', name: 'Wood Hex',   icon: '🪵', reqLv: 1, wood: 5,  shards: 0,  hp: 90,  color: '#c68b59', stroke: '#f3d5b5' },
-      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Hex', icon: '🔷', reqLv: 2, wood: 8,  shards: 4,  hp: 180, color: '#5e60ce', stroke: '#00f5d4' },
-      { id: 'solar_wall',  kind: 'wall', name: 'Solar Hex',  icon: '🟡', reqLv: 3, wood: 12, shards: 8,  hp: 280, color: '#f77f00', stroke: '#ffd166' },
-      { id: 'void_wall',   kind: 'wall', name: 'Void Hex',   icon: '🟣', reqLv: 4, wood: 15, shards: 14, hp: 420, color: '#7209b7', stroke: '#e0aaff' },
-      { id: 'wood_door',   kind: 'door', name: 'Wood Door',  icon: '🚪', reqLv: 1, wood: 8,  shards: 1,  hp: 120, color: '#9c6644', stroke: '#06d6a0' },
-      { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door',icon: '💠', reqLv: 2, wood: 12, shards: 6,  hp: 240, color: '#3a86ff', stroke: '#00f5d4' }
+      { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '🪵', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
+      { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '🔷', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
+      { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '🟡', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
+      { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '🟣', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
+      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '✨', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
+      { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
+      { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '💠', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
+      { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🔓', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
+      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🌀', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' },
+      { id: 'aether_door', kind: 'door', name: 'Aether Door', icon: '⛩️', reqLv: 5, wood: 20, shards: 16, hp: 580, color: '#0077b6', stroke: '#00f5d4' }
     ];
 
     const MAX_WALLS = 50;
@@ -449,6 +454,17 @@
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
     };
 
+    const registerOverlay = document.getElementById('registerOverlay');
+    const loginOverlay = document.getElementById('loginOverlay');
+    const playMenuOverlay = document.getElementById('playMenuOverlay');
+    const hudNickInput = document.getElementById('hudNickInput');
+    const nickPill = document.getElementById('nickPill');
+    const menuNickname = document.getElementById('menuNickname');
+    const menuBiomeSelect = document.getElementById('menuBiomeSelect');
+    const chatWrap = document.getElementById('chatWrap');
+    const shardMeterWrap = document.getElementById('shardMeterWrap');
+    const buildBar = document.getElementById('buildBar');
+
     function getLevelInfo() {
       const xp = state.shards * 2 + state.wood + state.kills * 15;
       const level = Math.max(1, Math.floor(xp / 20) + 1);
@@ -468,17 +484,18 @@
     }
 
     function renderBuildBar() {
-      const bar = document.getElementById('buildBar');
       const { level } = getLevelInfo();
-      bar.innerHTML = BUILD_ITEMS.map((item, idx) => {
-        const unlocked = (state.isOwner && state.adminEnabled) || level >= item.reqLv;
+      const ownerBypass = state.isOwner && state.adminEnabled;
+      buildBar.innerHTML = BUILD_ITEMS.map((item, idx) => {
+        const unlocked = ownerBypass || level >= item.reqLv;
         const selected = idx === state.selectedBuildIdx;
+        const keyNum = idx === 9 ? '0' : String(idx + 1);
         return `<button type="button" class="build-slot ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-bidx="${idx}">
-          <span>${idx + 1}. ${item.icon} ${item.name}</span>
+          <span>${keyNum}. ${item.icon} ${item.name}</span>
           <span class="build-cost">${unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`}</span>
         </button>`;
       }).join('');
-      bar.querySelectorAll('[data-bidx]').forEach(btn => {
+      buildBar.querySelectorAll('[data-bidx]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.selectedBuildIdx = Number(btn.dataset.bidx) || 0;
           renderBuildBar();
@@ -526,6 +543,7 @@
       };
       state.structures.push(st);
       if (localChannel) localChannel.postMessage({ type: 'build', st });
+      if (window.__buildSync) window.__buildSync.place(st);
       persistAccountStats();
       updateHUD();
       addFloat(px, py - 24, `Placed ${item.name}`, '#00f5d4');
@@ -535,25 +553,15 @@
       if (!state.running || state.dead) return;
       for (const s of state.structures) {
         if (s.kind !== 'door' || s.biome !== state.biome) continue;
-        if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 115) {
+        if (Math.hypot(s.x - state.player.x, s.y - state.player.y) < 120) {
           s.open = !s.open;
           addFloat(s.x, s.y - 26, s.open ? 'Door Open' : 'Door Closed', '#06d6a0');
           if (localChannel) localChannel.postMessage({ type: 'doorToggle', id: s.id, open: s.open });
+          if (window.__buildSync) window.__buildSync.toggleDoor(s.id, s.open);
           return;
         }
       }
     }
-
-    const registerOverlay = document.getElementById('registerOverlay');
-    const loginOverlay = document.getElementById('loginOverlay');
-    const playMenuOverlay = document.getElementById('playMenuOverlay');
-    const hudNickInput = document.getElementById('hudNickInput');
-    const nickPill = document.getElementById('nickPill');
-    const menuNickname = document.getElementById('menuNickname');
-    const menuBiomeSelect = document.getElementById('menuBiomeSelect');
-    const chatWrap = document.getElementById('chatWrap');
-    const shardMeterWrap = document.getElementById('shardMeterWrap');
-    const buildBar = document.getElementById('buildBar');
 
     function applyOwnerStyling() {
       const ownerGold = state.isOwner && state.adminEnabled;
@@ -1026,7 +1034,7 @@
       document.getElementById('toggleInfHpBtn').textContent = `Infinite HP: ${state.infHp ? 'ON' : 'OFF'}`;
       document.getElementById('toggleInstKillBtn').textContent = `Instant Kill: ${state.instKill ? 'ON' : 'OFF'}`;
       applyOwnerStyling();
-      renderBuildBar();
+      if (state.running && !state.dead) renderBuildBar();
     }
     document.getElementById('toggleAdminPowerBtn').addEventListener('click', () => {
       state.adminEnabled = !state.adminEnabled;
@@ -1116,8 +1124,11 @@
       if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
       const k = e.key.toLowerCase();
       keys[k] = true;
-      if (k >= '1' && k <= '6') {
+      if (k >= '1' && k <= '9') {
         state.selectedBuildIdx = Number(k) - 1;
+        renderBuildBar();
+      } else if (k === '0') {
+        state.selectedBuildIdx = 9;
         renderBuildBar();
       }
       if (k === 'b') placeSelectedStructure();
@@ -1253,11 +1264,12 @@
       return false;
     }
 
-    function drawHexagon(x, y, r, fill, stroke, dashed = false) {
+    // 5-edge pentagonal (football-like) shape
+    function drawPentagon(x, y, r, fill, stroke, dashed = false) {
       ctx.save();
       ctx.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI / 3) * i - Math.PI / 6;
+      for (let i = 0; i < 5; i++) {
+        const ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
         const px = x + Math.cos(ang) * r;
         const py = y + Math.sin(ang) * r;
         if (i === 0) ctx.moveTo(px, py);
@@ -1425,6 +1437,17 @@
       }
       updateHUD();
     };
+    window.__onStructures = structs => {
+      if (!structs) return;
+      const arr = Object.values(structs);
+      for (const st of arr) {
+        if (!st || !st.id) continue;
+        const idx = state.structures.findIndex(x => x.id === st.id);
+        if (idx >= 0) state.structures[idx] = st;
+        else state.structures.push(st);
+      }
+      updateHUD();
+    };
     window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
     window.__onChatMessage = msg => pushChat(msg);
     window.__onFriendData = (friends, reqs) => {
@@ -1502,14 +1525,14 @@
       for (const st of state.structures) {
         if (st.biome !== state.biome) continue;
         const isOpenDoor = st.kind === 'door' && st.open;
-        drawHexagon(
+        drawPentagon(
           st.x, st.y, st.r,
           isOpenDoor ? 'rgba(6, 214, 160, 0.16)' : st.color,
           st.stroke,
           isOpenDoor
         );
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : 'HEX', st.x, st.y + 3);
+        ctx.fillText(st.kind === 'door' ? (st.open ? 'OPEN' : 'DOOR') : '5-WALL', st.x, st.y + 3);
       }
 
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
@@ -1591,6 +1614,7 @@
     onValue(ref(db, "players"), snap => { if (window.__onRemotePlayers) window.__onRemotePlayers(snap.val() || {}); });
     onValue(ref(db, "accounts"), snap => { if (window.__onCloudAccounts) window.__onCloudAccounts(snap.val() || {}); });
     onValue(ref(db, "bannedUsers"), snap => { if (window.__onBannedUsers) window.__onBannedUsers(snap.val() || {}); });
+    onValue(ref(db, "structures"), snap => { if (window.__onStructures) window.__onStructures(snap.val() || {}); });
     onValue(ref(db, "removedEntities"), snap => { if (window.__onRemovedEntities) window.__onRemovedEntities(snap.val() || {}); });
 
     const chatRef = ref(db, "chat");
@@ -1605,6 +1629,10 @@
     };
     window.__accountSync = {
       save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); }
+    };
+    window.__buildSync = {
+      place(st) { return set(ref(db, `structures/${st.id}`), st).catch(() => {}); },
+      toggleDoor(id, open) { return update(ref(db, `structures/${id}`), { open }).catch(() => {}); }
     };
     window.__banSync = {
       ban(username) {
