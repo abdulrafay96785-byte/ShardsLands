@@ -463,7 +463,7 @@
 
     const STRUCT_RADIUS = 36, MAX_WALLS = 50, MAX_DOORS = 6, WORLD_SIZE = 5400, CYCLE_SECONDS = 60, MAX_PLAYERS = 100;
     const JOY_RADIUS = 56, PLAYER_RADIUS = 44, PLAYER_HITBOX_RADIUS = 28, PLAYER_SPRITE_SIZE = 104, FIST_SIZE = Math.round(PLAYER_SPRITE_SIZE / 3);
-    const FIST_SIZE_L = 350, FIST_SIZE_R = FIST_SIZE, PUNCH_INTERVAL = 0.5;
+    const FIST_SIZE_L = 100, FIST_SIZE_R = FIST_SIZE, PUNCH_INTERVAL = 0.5;
     const ACCOUNTS_KEY = 'sharlands_accounts_v8', SESSION_AUTH_KEY = 'sharlands_tab_auth_v3', DELETED_STRUCTS_KEY = 'sharlands_deleted_structs_v1';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu, PENT_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -939,7 +939,7 @@
       if (username && state.isOwner && state.adminEnabled) { const sx = state.viewW / 2 - state.player.x + bx, sy = state.viewH / 2 - state.player.y + by; state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username }); }
     }
 
-    // Left arm 350px drawn directly over the player sprite; right arm 1/3 player size; hit origin unchanged
+    // Left arm 100px drawn directly over the player sprite; right arm 1/3 player size; hit origin unchanged
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '', hpPct = 1) {
       ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / PUNCH_INTERVAL) * Math.PI) : 0;
@@ -956,7 +956,7 @@
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
 
-      // Visual-only 350px hand placed directly over the player (hitbox/hit logic unchanged)
+      // Visual-only 100px hand placed directly over the player (hitbox/hit logic unchanged)
       ctx.save(); ctx.rotate(Math.PI);
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -FIST_SIZE_L / 2, -FIST_SIZE_L / 2, FIST_SIZE_L, FIST_SIZE_L);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE_L * 0.25, 0, Math.PI * 2); ctx.fill(); }
@@ -1178,4 +1178,3 @@
   </script>
 </body>
 </html>
-
