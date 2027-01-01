@@ -442,8 +442,9 @@
     const CYCLE_SECONDS = 60;
     const MAX_PLAYERS = 100;
     const JOY_RADIUS = 56;
-    const PLAYER_RADIUS = 38;
-    const PLAYER_SPRITE_SIZE = 92;
+    const PLAYER_RADIUS = 42;
+    const PLAYER_SPRITE_SIZE = 104;
+    const FIST_SIZE = 96;
     const ACCOUNTS_KEY = 'sharlands_accounts_v8';
     const SESSION_AUTH_KEY = 'sharlands_tab_auth_v3';
     const DELETED_STRUCTS_KEY = 'sharlands_deleted_structs_v1';
@@ -472,11 +473,12 @@
     const miniCanvas = document.getElementById('minimap');
     const miniCtx = miniCanvas.getContext('2d');
 
-    const imgs = { shards: [], trees: [] };
+    const imgs = { shards: [], trees: [], failed: new Set() };
     function loadImg(url, cb) {
       const im = new Image();
-      im.onload = () => im.naturalWidth > 0 && cb(im);
-      im.src = encodeURI(url);
+      im.onload = () => im.naturalWidth > 0 ? cb(im) : imgs.failed.add(url);
+      im.onerror = () => imgs.failed.add(url);
+      im.src = encodeURI(url) + '?v=' + (Date.now() % 100000);
     }
     ['player', 'fistL', 'fistR'].forEach(k => loadImg(ASSET_URLS[k], im => imgs[k] = im));
     ASSET_URLS.shards.forEach((u, i) => loadImg(u, im => imgs.shards[i] = im));
@@ -659,7 +661,6 @@
       renderBackpack();
     }
 
-    // Only block if genuinely overlapping on top of an existing wall (not touching side-by-side)
     function hasOverlap(x, y, r) {
       for (const st of state.structures) {
         const minDist = ((st.r || STRUCT_RADIUS) + r) * 0.68;
@@ -1231,42 +1232,48 @@
       }
     }
 
-    // Flipped hands tucked close to the body
+    // Left hand stays on left, right hand stays on right, larger size aligned with player
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '') {
       ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
-      const lReach = side === -1 ? pNorm * 24 : 0, rReach = side === 1 ? pNorm * 24 : 0;
+      const lReach = side === -1 ? pNorm * 28 : 0, rReach = side === 1 ? pNorm * 28 : 0;
 
       if (imgs.fistL) {
-        ctx.save(); ctx.translate(-32, -16 - lReach); ctx.scale(-1, -1);
-        ctx.drawImage(imgs.fistL, -34, -34, 68, 68); ctx.restore();
-      } else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(-34, -16 - lReach, 20, 0, Math.PI * 2); ctx.fill(); }
+        ctx.drawImage(imgs.fistL, -84, -56 - lReach, FIST_SIZE, FIST_SIZE);
+      } else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(-44, -22 - lReach, 26, 0, Math.PI * 2); ctx.fill(); }
 
       if (imgs.fistR) {
-        ctx.save(); ctx.translate(32, -16 - rReach); ctx.scale(-1, -1);
-        ctx.drawImage(imgs.fistR, -34, -34, 68, 68); ctx.restore();
-      } else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(34, -16 - rReach, 20, 0, Math.PI * 2); ctx.fill(); }
+        ctx.drawImage(imgs.fistR, -12, -56 - rReach, FIST_SIZE, FIST_SIZE);
+      } else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(44, -22 - rReach, 26, 0, Math.PI * 2); ctx.fill(); }
 
-      if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
+      if (imgs.player) {
+        ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
+      } else {
+        ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
 
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        drawHandWall(x + cos * 80, y + sin * 80, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
+        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
       }
-      drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
+      drawTag(x, y - PLAYER_RADIUS - 26, label, ringColor, textColor, username);
     }
 
     function drawEntity(ent, b) {
       const sprite = ent.type === 'shard' ? imgs.shards[state.biome] : ent.type === 'tree' ? imgs.trees[state.biome] : null;
       ctx.save(); ctx.translate(ent.x, ent.y); ctx.rotate(ent.rot || 0);
+      const s = ent.radius * (ent.type === 'tree' ? 2.6 : 2.3) * (1 + (ent.hitPop || 0) * 0.12);
       if (sprite && sprite.naturalWidth > 0) {
-        const s = ent.radius * (ent.type === 'tree' ? 2.6 : 2.3) * (1 + (ent.hitPop || 0) * 0.12);
         ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
       } else {
+        // Fallback textured design if image asset fails to load
+        ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2);
         ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : (ent.type === 'shard' ? b.gem : b.bushColor);
-        ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.fillStyle = '#0c081f'; ctx.font = '900 18px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(ent.type === 'tree' ? '🌲' : (ent.type === 'shard' ? '💎' : '🌿'), 0, 6);
       }
       ctx.restore();
     }
