@@ -41,7 +41,7 @@
       display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 4px 14px rgba(0,0,0,0.35);
     }
     .hud-pill.owner-pill { border-color: #ffd166; color: #ffd166; }
-    .hp-bar-wrap { width: 48px; height: 7px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+    .hp-bar-wrap { width: 52px; height: 7px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
     .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #4cc9f0); }
     .name-input-hud {
       pointer-events: auto; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(0,245,212,0.7);
@@ -157,7 +157,7 @@
     }
 
     .panel {
-      position: fixed; top: 64px; left: 12px; width: min(308px, calc(100vw - 24px)); max-height: 68dvh; overflow-y: auto;
+      position: fixed; top: 118px; left: 12px; width: min(308px, calc(100vw - 24px)); max-height: calc(100dvh - 220px); overflow-y: auto;
       background: rgba(18, 12, 42, 0.97); border: 2px solid rgba(0, 245, 212, 0.6);
       border-radius: 16px; padding: 12px; z-index: 28; display: none; flex-direction: column; gap: 8px;
     }
@@ -222,7 +222,7 @@
         <input type="text" id="hudNickInput" class="name-input-hud" maxlength="16" placeholder="Nickname" />
       </div>
       <div class="hud-pill">
-        <span>❤️ <span id="hp">100</span> <span class="hp-bar-wrap"><span class="hp-bar-fill" id="hpFill"></span></span></span>
+        <span>❤️ <span class="hp-bar-wrap"><span class="hp-bar-fill" id="hpFill"></span></span></span>
       </div>
       <div class="hud-pill">⬟ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100 ⏱️ <span id="syncTimerLabel">60s</span></div>
@@ -476,7 +476,7 @@
       structures: [], deletedStructureIds: loadDeletedStructs(), cd: 0, time: 0, syncTimer: 0,
       viewW: window.innerWidth, viewH: window.innerHeight,
       player: { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, hp: 100, invuln: 0, punch: 0, side: 1, aim: -Math.PI / 2 },
-      entities: [], enemies: [], removedIds: new Set(), customEntities: [], floatTexts: [], chat: [],
+      entities: [], enemies: [], removedIds: new Set(), hpOverrides: {}, customEntities: [], floatTexts: [], chat: [],
       remotePlayers: {}, interpPlayers: {}, localPeers: {}, cloudAccounts: {}, bannedUsers: {}, tagHitboxes: [],
       left:  { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, dx: 0, dy: 0 },
       right: { on: false, id: null, ox: 0, oy: 0, x: 0, y: 0, firing: false }
@@ -660,7 +660,7 @@
       return list;
     }
 
-    function handleBiomeChange(prevBiome, nextBiome, cycleIdx) { state.cycleIndex = cycleIdx; state.biome = nextBiome; state.removedIds.clear(); state.customEntities = []; state.enemies = []; state.entities = generateDeterministicWorld(cycleIdx, nextBiome); document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name; }
+    function handleBiomeChange(prevBiome, nextBiome, cycleIdx) { state.cycleIndex = cycleIdx; state.biome = nextBiome; state.removedIds.clear(); state.hpOverrides = {}; state.customEntities = []; state.enemies = []; state.entities = generateDeterministicWorld(cycleIdx, nextBiome); document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name; }
     function updateSyncedCycle() { const nowSec = Math.floor(Date.now() / 1000), cycleIdx = Math.floor(nowSec / CYCLE_SECONDS); document.getElementById('syncTimerLabel').textContent = `${CYCLE_SECONDS - (nowSec % CYCLE_SECONDS)}s`; if (cycleIdx !== state.cycleIndex) handleBiomeChange(state.biome, cycleIdx % BIOMES.length, cycleIdx); }
     function getMergedPlayers() { const map = {}, cutoff = Date.now() - 8000; for (const [id, rp] of Object.entries(state.localPeers)) if (rp && rp.updatedAt > cutoff && !state.bannedUsers[cleanUsername(rp.username)]) map[id] = rp; for (const [id, rp] of Object.entries(state.remotePlayers)) if (rp && rp.updatedAt > cutoff && !state.bannedUsers[cleanUsername(rp.username)]) map[id] = rp; return map; }
 
@@ -733,7 +733,7 @@
         else if (m.type === 'ban' && m.username) { state.bannedUsers[m.username] = true; if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.'); }
         else if (m.type === 'build' && m.st) { if (!state.deletedStructureIds.has(m.st.id) && !state.structures.some(x => x.id === m.st.id)) state.structures.push(m.st); }
         else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) { const setIds = new Set(m.ids); for (const id of m.ids) state.deletedStructureIds.add(id); saveDeletedStructs(state.deletedStructureIds); state.structures = state.structures.filter(x => !setIds.has(x.id)); updateHUD(); }
-        else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) state.removedIds.add(m.id);
+        else if (m.type === 'hit' && m.cycle === state.cycleIndex) { if (typeof m.hp === 'number') state.hpOverrides[m.id] = m.hp; if (m.removed) state.removedIds.add(m.id); }
         else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) state.customEntities.push(m.ent);
         else if (m.type === 'spawnSlime' && m.cycle === state.cycleIndex) state.enemies.push(m.enemy);
       };
@@ -770,15 +770,15 @@
     document.getElementById('spawnTreeBtn').addEventListener('click', () => adminSpawnEntity('tree'));
     document.getElementById('spawnShardBtn').addEventListener('click', () => adminSpawnEntity('shard'));
     document.getElementById('spawnSlimeBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; const enemy = { id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), x: Math.round(state.player.x + 140), y: Math.round(state.player.y + 80), vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, phase: Math.random() * 6.28 }; state.enemies.push(enemy); if (localChannel) localChannel.postMessage({ type: 'spawnSlime', cycle: state.cycleIndex, enemy }); });
-    document.getElementById('adminResetBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; state.removedIds.clear(); state.customEntities = []; state.entities = generateDeterministicWorld(state.cycleIndex, state.biome); addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffd166'); });
+    document.getElementById('adminResetBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; state.removedIds.clear(); state.hpOverrides = {}; state.customEntities = []; state.entities = generateDeterministicWorld(state.cycleIndex, state.biome); addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffd166'); });
 
     document.getElementById('leaveGameBtn').addEventListener('click', () => { executeExitCleanup(); persistAccountStats(); socialPanel.classList.remove('open'); adminPanel.classList.remove('open'); delete state.localPeers[SESSION_ID]; delete state.interpPlayers[SESSION_ID]; if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } }); if (window.sharlandsDB) { const { db, ref, set } = window.sharlandsDB; set(ref(db, `players/${SESSION_ID}`), null).catch(() => {}); } openPlayMenu(); });
     window.addEventListener('pagehide', executeExitCleanup); window.addEventListener('beforeunload', executeExitCleanup);
 
     function addFloat(x, y, text, color) { state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 }); }
     function updateHUD() {
-      const hpDisp = (state.isOwner && state.adminEnabled && state.infHp) ? '∞' : Math.max(0, Math.round(state.player.hp));
-      document.getElementById('hp').textContent = hpDisp; document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, state.player.hp))}%`;
+      const hpPct = (state.isOwner && state.adminEnabled && state.infHp) ? 100 : Math.max(0, Math.min(100, state.player.hp));
+      document.getElementById('hpFill').style.width = `${hpPct}%`;
       document.getElementById('shards').textContent = state.shards; document.getElementById('wood').textContent = state.wood;
       document.getElementById('apples').textContent = state.apples; document.getElementById('kills').textContent = state.kills;
       const counts = getMyCounts(); document.getElementById('wallCount').textContent = counts.walls; document.getElementById('doorCount').textContent = counts.doors;
@@ -835,8 +835,18 @@
       for (const ent of state.entities.concat(state.customEntities)) {
         if (state.removedIds.has(ent.id)) continue;
         if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 64) {
-          ent.hp -= dmg; ent.hitPop = 1; const removed = ent.hp <= 0;
-          if (removed) { state.removedIds.add(ent.id); if (ent.type === 'tree') state.wood += 5; else if (ent.type === 'shard') { state.shards += 2; state.peakShards = Math.max(state.peakShards, state.shards); } persistAccountStats(); if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, removed: true }); if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id); }
+          ent.hp = Math.max(0, (ent.hp ?? ent.maxHp) - dmg); ent.hitPop = 1;
+          state.hpOverrides[ent.id] = ent.hp;
+          const removed = ent.hp <= 0;
+          if (removed) {
+            state.removedIds.add(ent.id); delete state.hpOverrides[ent.id];
+            if (ent.type === 'tree') state.wood += 5; else if (ent.type === 'shard') { state.shards += 2; state.peakShards = Math.max(state.peakShards, state.shards); }
+            persistAccountStats();
+            if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, hp: 0, removed: true });
+            if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
+          } else if (localChannel) {
+            localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, hp: ent.hp, removed: false });
+          }
           addFloat(ent.x, ent.y - 26, removed ? (ent.type === 'tree' ? '+5🪵' : '+2💎') : `-${dmg}`, '#fff'); updateHUD();
         }
       }
@@ -845,6 +855,17 @@
     }
 
     function isRivalPlayer(rp) { return Boolean(rp && (state.rivals.includes(rp.username) || (rp.team && state.rivals.includes(rp.team)))); }
+
+    function drawHpBarBelow(x, y, w, hp, maxHp, color = '#06d6a0') {
+      if (!Number.isFinite(hp) || !Number.isFinite(maxHp) || maxHp <= 0 || hp >= maxHp) return;
+      const pct = Math.max(0, Math.min(1, hp / maxHp));
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 7, 24, 0.85)';
+      ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, 7, 999); ctx.fill();
+      ctx.fillStyle = pct > 0.35 ? color : '#ff4d6d';
+      ctx.beginPath(); ctx.roundRect(x - w / 2 + 1, y + 1, (w - 2) * pct, 5, 999); ctx.fill();
+      ctx.restore();
+    }
 
     function drawPentagon(x, y, r, fill, stroke, rot = 0, dashed = false, showLabels = false) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -856,26 +877,39 @@
       ctx.restore();
     }
 
-    function drawTag(x, y, text, borderColor, textColor, username = '') {
+    function drawTag(x, y, text, borderColor, textColor, username = '', hpPct = 1) {
       ctx.save(); ctx.font = '900 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
       const w = Math.max(48, ctx.measureText(text).width + 20), bx = x - w / 2, by = y - 13, bh = 24;
       ctx.fillStyle = 'rgba(12, 8, 26, 0.92)'; ctx.strokeStyle = borderColor; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.roundRect(bx, by, w, bh, 999); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5); ctx.restore();
+      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5);
+      // Player HP bar directly above the name tag
+      const bw = Math.max(56, w * 0.92), barX = x - bw / 2, barY = by - 11;
+      ctx.fillStyle = 'rgba(10, 7, 24, 0.9)';
+      ctx.beginPath(); ctx.roundRect(barX, barY, bw, 6, 999); ctx.fill();
+      ctx.fillStyle = hpPct > 0.35 ? borderColor : '#ff4d6d';
+      ctx.beginPath(); ctx.roundRect(barX + 1, barY + 1, (bw - 2) * Math.max(0, Math.min(1, hpPct)), 4, 999); ctx.fill();
+      ctx.restore();
       if (username && state.isOwner && state.adminEnabled) { const sx = state.viewW / 2 - state.player.x + bx, sy = state.viewH / 2 - state.player.y + by; state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username }); }
     }
 
-    // Left arm stays left, right arm stays right, larger size aligned with head
-    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '') {
+    // Swapped left/right arms and flipped 180 degrees as requested
+    function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '', hpPct = 1) {
       ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
       const lReach = side === -1 ? pNorm * 28 : 0, rReach = side === 1 ? pNorm * 28 : 0;
 
-      if (imgs.fistL) ctx.drawImage(imgs.fistL, -84, -54 - lReach, FIST_SIZE, FIST_SIZE);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(-44, -18 - lReach, 26, 0, Math.PI * 2); ctx.fill(); }
+      // Left side gets Right arm.png flipped 180°
+      ctx.save(); ctx.translate(-44, -18 - lReach); ctx.rotate(Math.PI);
+      if (imgs.fistR) ctx.drawImage(imgs.fistR, -FIST_SIZE / 2, -FIST_SIZE / 2, FIST_SIZE, FIST_SIZE);
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
 
-      if (imgs.fistR) ctx.drawImage(imgs.fistR, -8, -54 - rReach, FIST_SIZE, FIST_SIZE);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(44, -18 - rReach, 26, 0, Math.PI * 2); ctx.fill(); }
+      // Right side gets Left arm.png flipped 180°
+      ctx.save(); ctx.translate(44, -18 - rReach); ctx.rotate(Math.PI);
+      if (imgs.fistL) ctx.drawImage(imgs.fistL, -FIST_SIZE / 2, -FIST_SIZE / 2, FIST_SIZE, FIST_SIZE);
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
@@ -885,7 +919,7 @@
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
         drawPentagon(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2, false, true);
       }
-      drawTag(x, y - PLAYER_RADIUS - 26, label, ringColor, textColor, username);
+      drawTag(x, y - PLAYER_RADIUS - 32, label, ringColor, textColor, username, hpPct);
     }
 
     function drawEntity(ent, b) {
@@ -901,6 +935,8 @@
         ctx.fillText(ent.type === 'tree' ? '🌲' : (ent.type === 'shard' ? '💎' : '🌿'), 0, 6);
       }
       ctx.restore();
+      const curHp = state.hpOverrides[ent.id] ?? ent.hp;
+      drawHpBarBelow(ent.x, ent.y + ent.radius * 0.78 + 8, Math.max(54, ent.radius * 1.1), curHp, ent.maxHp || ent.hp, '#06d6a0');
     }
 
     function drawJoystick(ox, oy, x, y, color, label) {
@@ -970,8 +1006,9 @@
         if (keys['w'] || keys['arrowup']) my -= 1; if (keys['s'] || keys['arrowdown']) my += 1; if (keys['a'] || keys['arrowleft']) mx -= 1; if (keys['d'] || keys['arrowright']) mx += 1;
         const mag = Math.hypot(mx, my);
         if (mag > 0.02) {
+          const speed = isHoldingItem() ? 195 : 300;
           const nx = mag > 1 ? mx / mag : mx, ny = mag > 1 ? my / mag : my, prevX = p.x, prevY = p.y;
-          p.x = clampWorld(p.x + nx * 300 * dt, PLAYER_RADIUS); p.y = clampWorld(p.y + ny * 300 * dt, PLAYER_RADIUS);
+          p.x = clampWorld(p.x + nx * speed * dt, PLAYER_RADIUS); p.y = clampWorld(p.y + ny * speed * dt, PLAYER_RADIUS);
           let blocked = false;
           for (const st of state.structures) { if (st.kind === 'door' && canPassDoor(st)) continue; if (Math.hypot(p.x - st.x, p.y - st.y) < PLAYER_RADIUS + st.r - 4) { blocked = true; break; } }
           if (!blocked) for (const ent of state.entities.concat(state.customEntities)) { if (state.removedIds.has(ent.id)) continue; if (Math.hypot(p.x - ent.x, p.y - ent.y) < PLAYER_RADIUS + ent.radius * 0.65) { blocked = true; break; } }
@@ -992,10 +1029,17 @@
       for (let g = 0; g <= WORLD_SIZE; g += 120) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(0,245,212,0.55)'; ctx.lineWidth = 8; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-      for (const st of state.structures) { const teamDoorOpen = st.kind === 'door' && canPassDoor(st); drawPentagon(st.x, st.y, st.r, teamDoorOpen ? 'rgba(6, 214, 160, 0.22)' : st.color, st.stroke, (st.rot || 0) + Math.PI / 2, teamDoorOpen, true); }
+      for (const st of state.structures) {
+        const teamDoorOpen = st.kind === 'door' && canPassDoor(st);
+        drawPentagon(st.x, st.y, st.r, teamDoorOpen ? 'rgba(6, 214, 160, 0.22)' : st.color, st.stroke, (st.rot || 0) + Math.PI / 2, teamDoorOpen, true);
+        drawHpBarBelow(st.x, st.y + st.r + 8, 60, st.hp ?? st.maxHp ?? 100, st.maxHp || 100, '#ffd166');
+      }
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
       for (const e of state.customEntities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
-      for (const en of state.enemies) { ctx.save(); ctx.translate(en.x, en.y); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      for (const en of state.enemies) {
+        ctx.save(); ctx.translate(en.x, en.y); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        drawHpBarBelow(en.x, en.y + en.r + 8, 52, en.hp, en.maxHp || en.hp, '#ff4d6d');
+      }
 
       const merged = getMergedPlayers(), lerpAlpha = Math.min(1, dt * 16);
       for (const [id, rp] of Object.entries(merged)) {
@@ -1007,12 +1051,13 @@
         const ring = rival ? '#ff2a55' : (ownerActive ? '#ffd166' : (sameTeam ? '#06d6a0' : '#c77dff'));
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`, ring, ownerActive ? '#ffd166' : '#ffffff', 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`, ring, ownerActive ? '#ffd166' : '#ffffff', 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.username || '', 1);
       }
       for (const id of Object.keys(state.interpPlayers)) if (!merged[id]) delete state.interpPlayers[id];
 
       const myHeld = getActiveItem(), myOwnerActive = state.isOwner && state.adminEnabled;
-      drawPlayerAvatar(p.x, p.y, p.aim, `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke);
+      const myHpPct = (myOwnerActive && state.infHp) ? 1 : Math.max(0, Math.min(1, p.hp / 100));
+      drawPlayerAvatar(p.x, p.y, p.aim, `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke, '', myHpPct);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
