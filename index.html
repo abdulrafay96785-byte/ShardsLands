@@ -463,7 +463,7 @@
 
     const STRUCT_RADIUS = 36, MAX_WALLS = 50, MAX_DOORS = 6, WORLD_SIZE = 5400, CYCLE_SECONDS = 60, MAX_PLAYERS = 100;
     const JOY_RADIUS = 56, PLAYER_RADIUS = 44, PLAYER_HITBOX_RADIUS = 28, PLAYER_SPRITE_SIZE = 104, FIST_SIZE = Math.round(PLAYER_SPRITE_SIZE / 3);
-    const FIST_SIZE_L = 150, FIST_SIZE_R = FIST_SIZE, PUNCH_INTERVAL = 0.5;
+    const FIST_SIZE_L = 150, FIST_SIZE_R = 150, PUNCH_INTERVAL = 0.5;
     const ACCOUNTS_KEY = 'sharlands_accounts_v8', SESSION_AUTH_KEY = 'sharlands_tab_auth_v3', DELETED_STRUCTS_KEY = 'sharlands_deleted_structs_v1';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu, PENT_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -939,7 +939,7 @@
       if (username && state.isOwner && state.adminEnabled) { const sx = state.viewW / 2 - state.player.x + bx, sy = state.viewH / 2 - state.player.y + by; state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username }); }
     }
 
-    // 150px overlay hand slightly shifted to the side, with both hands animated on punch; hit origin unchanged
+    // Both hands 150px, close to body, keeping existing punch animation; hit origin unchanged
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '', hpPct = 1) {
       ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / PUNCH_INTERVAL) * Math.PI) : 0;
@@ -947,22 +947,22 @@
       const rSwing = (side === 1 ? 1 : -1) * pNorm * 0.22;
       const lReach = side === -1 ? pNorm * 22 : pNorm * 8;
       const lSwing = (side === -1 ? -1 : 1) * pNorm * 0.16;
-      const armOffsetX = PLAYER_SPRITE_SIZE * 0.44;
-      const armOffsetY = -PLAYER_SPRITE_SIZE * 0.06;
+      const armOffsetX = PLAYER_SPRITE_SIZE * 0.18;
+      const armOffsetY = -PLAYER_SPRITE_SIZE * 0.04;
 
-      // Right side gets Left arm.png flipped 180° + animated punch reach/swing
+      // Right side gets Left arm.png flipped 180° + animated punch reach/swing, close to body
       ctx.save(); ctx.translate(armOffsetX, armOffsetY - rReach); ctx.rotate(Math.PI + rSwing);
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -FIST_SIZE_R / 2, -FIST_SIZE_R / 2, FIST_SIZE_R, FIST_SIZE_R);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE_R * 0.42, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE_R * 0.35, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
 
-      // Visual-only 150px hand slightly shifted to the side + animated reach/swing (hitbox/hit logic unchanged)
-      ctx.save(); ctx.translate(-24, -6 - lReach); ctx.rotate(Math.PI + lSwing);
+      // Left side 150px hand close to body + animated reach/swing (hitbox/hit logic unchanged)
+      ctx.save(); ctx.translate(-14, -4 - lReach); ctx.rotate(Math.PI + lSwing);
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -FIST_SIZE_L / 2, -FIST_SIZE_L / 2, FIST_SIZE_L, FIST_SIZE_L);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE_L * 0.25, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE_L * 0.35, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
       ctx.restore();
 
