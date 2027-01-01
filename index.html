@@ -416,7 +416,7 @@
     const FIST_ITEM = { id: 'fist', kind: 'fist', name: 'Fist', icon: '✋', reqLv: 1, wood: 0, shards: 0, hp: 0, color: 'transparent', stroke: 'transparent' };
 
     const STRUCT_RADIUS = 36, MAX_WALLS = 50, MAX_DOORS = 6, WORLD_SIZE = 5400, CYCLE_SECONDS = 60, MAX_PLAYERS = 100;
-    const JOY_RADIUS = 56, PLAYER_RADIUS = 44, PLAYER_SPRITE_SIZE = 104, FIST_SIZE = 92;
+    const JOY_RADIUS = 56, PLAYER_RADIUS = 44, PLAYER_HITBOX_RADIUS = 28, PLAYER_SPRITE_SIZE = 104, FIST_SIZE = Math.round(PLAYER_SPRITE_SIZE / 3);
     const ACCOUNTS_KEY = 'sharlands_accounts_v8', SESSION_AUTH_KEY = 'sharlands_tab_auth_v3', DELETED_STRUCTS_KEY = 'sharlands_deleted_structs_v1';
     const ROYAL_EMOJI_RE = /[\u{1F451}\u{1F478}\u{1FAC5}]/gu, PENT_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -667,7 +667,7 @@
     function syncPlayer() {
       if (!state.running || state.dead) return;
       const held = getActiveItem();
-      const payload = { id: SESSION_ID, username: state.username, nickname: state.nickname, team: state.team, rivals: state.rivals, isOwner: state.isOwner, adminActive: state.isOwner && state.adminEnabled, heldKind: held.kind, heldIcon: held.icon, heldColor: held.color, heldStroke: held.stroke, x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)), y: Math.round(clampWorld(state.player.y, PLAYER_RADIUS)), aim: Number(state.player.aim.toFixed(2)), biome: state.biome, cycle: state.cycleIndex, updatedAt: Date.now() };
+      const payload = { id: SESSION_ID, username: state.username, nickname: state.nickname, team: state.team, rivals: state.rivals, isOwner: state.isOwner, adminActive: state.isOwner && state.adminEnabled, heldKind: held.kind, heldIcon: held.icon, heldColor: held.color, heldStroke: held.stroke, x: Math.round(clampWorld(state.player.x, PLAYER_HITBOX_RADIUS)), y: Math.round(clampWorld(state.player.y, PLAYER_HITBOX_RADIUS)), aim: Number(state.player.aim.toFixed(2)), biome: state.biome, cycle: state.cycleIndex, updatedAt: Date.now() };
       state.localPeers[SESSION_ID] = payload;
       if (localChannel) localChannel.postMessage({ type: 'player', payload });
       if (window.sharlandsDB) { const { db, ref, set, onDisconnect } = window.sharlandsDB; const pRef = ref(db, `players/${SESSION_ID}`); onDisconnect(pRef).remove(); set(pRef, payload).catch(() => {}); }
@@ -893,22 +893,24 @@
       if (username && state.isOwner && state.adminEnabled) { const sx = state.viewW / 2 - state.player.x + bx, sy = state.viewH / 2 - state.player.y + by; state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username }); }
     }
 
-    // Swapped left/right arms and flipped 180 degrees as requested
+    // Swapped left/right arms, flipped 180°, 1/3 player size, slightly below antenna & slightly outside
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '', hpPct = 1) {
       ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
-      const lReach = side === -1 ? pNorm * 28 : 0, rReach = side === 1 ? pNorm * 28 : 0;
+      const lReach = side === -1 ? pNorm * 22 : 0, rReach = side === 1 ? pNorm * 22 : 0;
+      const armOffsetX = PLAYER_SPRITE_SIZE * 0.44;
+      const armOffsetY = -PLAYER_SPRITE_SIZE * 0.06;
 
       // Left side gets Right arm.png flipped 180°
-      ctx.save(); ctx.translate(-44, -18 - lReach); ctx.rotate(Math.PI);
+      ctx.save(); ctx.translate(-armOffsetX, armOffsetY - lReach); ctx.rotate(Math.PI);
       if (imgs.fistR) ctx.drawImage(imgs.fistR, -FIST_SIZE / 2, -FIST_SIZE / 2, FIST_SIZE, FIST_SIZE);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE * 0.42, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
       // Right side gets Left arm.png flipped 180°
-      ctx.save(); ctx.translate(44, -18 - rReach); ctx.rotate(Math.PI);
+      ctx.save(); ctx.translate(armOffsetX, armOffsetY - rReach); ctx.rotate(Math.PI);
       if (imgs.fistL) ctx.drawImage(imgs.fistL, -FIST_SIZE / 2, -FIST_SIZE / 2, FIST_SIZE, FIST_SIZE);
-      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, FIST_SIZE * 0.42, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
@@ -997,6 +999,18 @@
 
     const savedLastUser = getCookie('sl_last_user'); if (savedLastUser && !document.getElementById('loginUsername').value) document.getElementById('loginUsername').value = savedLastUser;
 
+    function isBlockedAt(x, y) {
+      for (const st of state.structures) {
+        if (st.kind === 'door' && canPassDoor(st)) continue;
+        if (Math.hypot(x - st.x, y - st.y) < PLAYER_HITBOX_RADIUS + st.r - 4) return true;
+      }
+      for (const ent of state.entities.concat(state.customEntities)) {
+        if (state.removedIds.has(ent.id)) continue;
+        if (Math.hypot(x - ent.x, y - ent.y) < PLAYER_HITBOX_RADIUS + ent.radius * 0.65) return true;
+      }
+      return false;
+    }
+
     let last = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; state.time += dt; state.tagHitboxes = []; updateSyncedCycle();
@@ -1007,12 +1021,11 @@
         const mag = Math.hypot(mx, my);
         if (mag > 0.02) {
           const speed = isHoldingItem() ? 195 : 300;
-          const nx = mag > 1 ? mx / mag : mx, ny = mag > 1 ? my / mag : my, prevX = p.x, prevY = p.y;
-          p.x = clampWorld(p.x + nx * speed * dt, PLAYER_RADIUS); p.y = clampWorld(p.y + ny * speed * dt, PLAYER_RADIUS);
-          let blocked = false;
-          for (const st of state.structures) { if (st.kind === 'door' && canPassDoor(st)) continue; if (Math.hypot(p.x - st.x, p.y - st.y) < PLAYER_RADIUS + st.r - 4) { blocked = true; break; } }
-          if (!blocked) for (const ent of state.entities.concat(state.customEntities)) { if (state.removedIds.has(ent.id)) continue; if (Math.hypot(p.x - ent.x, p.y - ent.y) < PLAYER_RADIUS + ent.radius * 0.65) { blocked = true; break; } }
-          if (blocked) { p.x = prevX; p.y = prevY; }
+          const nx = mag > 1 ? mx / mag : mx, ny = mag > 1 ? my / mag : my;
+          const nextX = clampWorld(p.x + nx * speed * dt, PLAYER_HITBOX_RADIUS);
+          const nextY = clampWorld(p.y + ny * speed * dt, PLAYER_HITBOX_RADIUS);
+          if (!isBlockedAt(nextX, p.y)) p.x = nextX;
+          if (!isBlockedAt(p.x, nextY)) p.y = nextY;
         }
         if (p.hp <= 0 && !(state.isOwner && state.adminEnabled && state.infHp)) { state.dead = true; executeExitCleanup(); syncGameUI(); }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt); if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
@@ -1044,7 +1057,7 @@
       const merged = getMergedPlayers(), lerpAlpha = Math.min(1, dt * 16);
       for (const [id, rp] of Object.entries(merged)) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
-        const tx = clampWorld(rp.x, PLAYER_RADIUS), ty = clampWorld(rp.y, PLAYER_RADIUS);
+        const tx = clampWorld(rp.x, PLAYER_HITBOX_RADIUS), ty = clampWorld(rp.y, PLAYER_HITBOX_RADIUS);
         if (!state.interpPlayers[id]) state.interpPlayers[id] = { x: tx, y: ty, aim: rp.aim || 0 };
         else { const ip = state.interpPlayers[id]; ip.x += (tx - ip.x) * lerpAlpha; ip.y += (ty - ip.y) * lerpAlpha; ip.aim += ((rp.aim || 0) - ip.aim) * lerpAlpha; }
         const ip = state.interpPlayers[id], rival = isRivalPlayer(rp), sameTeam = state.team && rp.team === state.team, ownerActive = Boolean(rp.isOwner && rp.adminActive);
