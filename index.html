@@ -14,77 +14,84 @@
     canvas#game { position: fixed; inset: 0; display: block; width: 100vw; height: 100dvh; touch-action: none; cursor: crosshair; }
 
     .hud {
-      position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+      position: fixed; top: max(6px, env(safe-area-inset-top)); left: 6px; right: 6px;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 20;
     }
-    .hud-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 135px); }
+    .hud-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; max-width: calc(100vw - 122px); }
     .hud-pill {
-      background: rgba(20, 13, 46, 0.92); border: 2px solid rgba(0, 245, 212, 0.45);
-      border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(20, 13, 46, 0.92); border: 1.5px solid rgba(0, 245, 212, 0.45);
+      border-radius: 10px; padding: clamp(3px, 0.8vw, 6px) clamp(7px, 1.4vw, 10px);
+      font-size: clamp(10px, 2.2vw, 12px); font-weight: 800; display: inline-flex; align-items: center; gap: 5px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
     .hud-pill.owner-pill { border-color: #ffd166; color: #ffd166; box-shadow: 0 0 14px rgba(255, 209, 102, 0.35); }
-    .hp-bar-wrap { width: 58px; height: 8px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
+    .hp-bar-wrap { width: clamp(38px, 8vw, 58px); height: 7px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; }
     .hp-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #4cc9f0); }
     .apple-btn, .hud-btn {
-      pointer-events: auto; cursor: pointer; border-radius: 10px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #fff;
+      pointer-events: auto; cursor: pointer; border-radius: 9px;
+      padding: clamp(4px, 0.9vw, 6px) clamp(7px, 1.4vw, 10px);
+      font-size: clamp(10px, 2.1vw, 11.5px); font-weight: 800; color: #fff;
       border: 1.5px solid rgba(255,255,255,0.34); background: linear-gradient(135deg, rgba(157, 78, 221, 0.85), rgba(0, 187, 249, 0.65));
       box-shadow: 0 3px 12px rgba(157, 78, 221, 0.35);
     }
-    .apple-btn { background: rgba(255,77,109,0.38); border-color: rgba(255,117,143,0.85); border-radius: 999px; padding: 2px 9px; box-shadow: none; }
+    .apple-btn { background: rgba(255,77,109,0.38); border-color: rgba(255,117,143,0.85); border-radius: 999px; padding: 2px 8px; box-shadow: none; }
     .del-all-btn { background: linear-gradient(135deg, #fb5607, #d90429); pointer-events: auto; }
     .leave-btn { background: linear-gradient(135deg, #ff2a55, #c9184a); pointer-events: auto; }
     .admin-btn { background: linear-gradient(135deg, #ffd166, #fb5607); color: #150a24; border-color: #fff3b0; pointer-events: auto; display: none; }
-    .name-input-hud { pointer-events: auto; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(0,245,212,0.7); border-radius: 9px; color: #fff; padding: 3px 8px; font-size: 11.5px; font-weight: 700; width: 108px; outline: none; }
+    .name-input-hud {
+      pointer-events: auto; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(0,245,212,0.7);
+      border-radius: 8px; color: #fff; padding: 2px 7px; font-size: clamp(10px, 2.1vw, 11.5px); font-weight: 700;
+      width: clamp(68px, 16vw, 108px); outline: none;
+    }
     .name-input-hud.owner-nick { color: #ffd166; border-color: #ffd166; }
 
     .shard-meter-wrap {
-      position: fixed; top: max(62px, calc(env(safe-area-inset-top) + 54px)); left: 50%; transform: translateX(-50%);
-      width: min(380px, calc(100vw - 24px)); z-index: 22; pointer-events: none; display: none; flex-direction: column; gap: 4px;
-      background: rgba(16, 11, 36, 0.94); border: 1.5px solid rgba(0, 245, 212, 0.6); border-radius: 12px; padding: 7px 11px;
+      position: fixed; top: max(54px, calc(env(safe-area-inset-top) + 46px)); left: 50%; transform: translateX(-50%);
+      width: min(340px, calc(100vw - 140px)); z-index: 22; pointer-events: none; display: none; flex-direction: column; gap: 3px;
+      background: rgba(16, 11, 36, 0.92); border: 1.5px solid rgba(0, 245, 212, 0.6); border-radius: 10px; padding: 5px 9px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
     .shard-meter-wrap.active { display: flex; }
-    .shard-meter-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 900; color: #00f5d4; }
-    .shard-meter-bar { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .shard-meter-top { display: flex; justify-content: space-between; font-size: clamp(9.5px, 2vw, 11px); font-weight: 900; color: #00f5d4; }
+    .shard-meter-bar { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
     .shard-meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00f5d4, #c77dff, #ffd166); transition: width 0.2s ease; }
 
     .mobile-actions {
-      position: fixed; right: 14px; bottom: max(98px, calc(env(safe-area-inset-bottom) + 90px));
+      position: fixed; right: 12px; bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
       display: none; flex-direction: column; gap: 8px; z-index: 28; pointer-events: auto;
     }
     .mobile-actions.active { display: flex; }
     .action-btn {
-      padding: 12px 16px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.45);
-      font-size: 13px; font-weight: 900; color: #0c081f; cursor: pointer;
+      padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.45);
+      font-size: clamp(11px, 2.5vw, 13px); font-weight: 900; color: #0c081f; cursor: pointer;
       background: linear-gradient(135deg, #00f5d4, #ffd166); box-shadow: 0 8px 22px rgba(0,0,0,0.5);
     }
     .action-btn:active { transform: scale(0.95); }
 
     .bottom-dock {
-      position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
-      display: none; align-items: center; gap: 8px; z-index: 27; pointer-events: auto;
-      max-width: calc(100vw - 16px);
+      position: fixed; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      display: none; align-items: center; gap: 6px; z-index: 27; pointer-events: auto;
+      max-width: calc(100vw - 142px);
     }
     .bottom-dock.active { display: flex; }
     .build-bar {
-      display: flex; gap: 5px; padding: 7px 9px; border-radius: 16px;
+      display: flex; gap: 5px; padding: 6px 7px; border-radius: 14px;
       background: rgba(15, 10, 36, 0.95); border: 2px solid rgba(0, 245, 212, 0.65); box-shadow: 0 10px 28px rgba(0,0,0,0.65);
-      overflow-x: auto; max-width: calc(100vw - 115px);
     }
     .backpack-btn {
-      padding: 10px 14px; border-radius: 16px; border: 2px solid #ffd166;
-      background: linear-gradient(135deg, #3c096c, #7b2cbf); color: #fff; font-size: 12px; font-weight: 900;
+      padding: 9px 11px; border-radius: 14px; border: 2px solid #ffd166;
+      background: linear-gradient(135deg, #3c096c, #7b2cbf); color: #fff;
+      font-size: clamp(10px, 2.2vw, 12px); font-weight: 900;
       cursor: pointer; flex-shrink: 0; box-shadow: 0 8px 22px rgba(0,0,0,0.55);
     }
     .backpack-drawer {
-      position: fixed; left: 50%; bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); transform: translateX(-50%);
-      width: min(440px, calc(100vw - 24px)); max-height: 45dvh; overflow-y: auto;
+      position: fixed; left: 50%; bottom: max(74px, calc(env(safe-area-inset-bottom) + 68px)); transform: translateX(-50%);
+      width: min(420px, calc(100vw - 24px)); max-height: 45dvh; overflow-y: auto;
       background: rgba(18, 12, 42, 0.98); border: 2px solid #ffd166; border-radius: 18px;
       padding: 12px; z-index: 29; display: none; flex-direction: column; gap: 8px; box-shadow: 0 14px 36px rgba(0,0,0,0.75);
     }
     .backpack-drawer.open { display: flex; }
-    .backpack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 7px; }
+    .backpack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 7px; }
     .bp-item {
       padding: 8px; border-radius: 12px; border: 1.5px solid rgba(0,245,212,0.45);
       background: rgba(255,255,255,0.07); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -93,42 +100,56 @@
     .bp-item.active { border-color: #ffd166; background: rgba(255,209,102,0.2); }
 
     .build-slot {
-      min-width: 74px; padding: 6px 7px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.22);
+      min-width: clamp(64px, 16vw, 88px); padding: 6px 6px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10px; font-weight: 800; text-align: center; flex-shrink: 0;
+      font-size: clamp(9.5px, 2vw, 10.5px); font-weight: 800; text-align: center; flex-shrink: 0;
     }
     .build-slot.selected { border-color: #00f5d4; background: rgba(0, 245, 212, 0.22); box-shadow: 0 0 14px rgba(0, 245, 212, 0.35); }
     .build-slot.locked { opacity: 0.48; border-style: dashed; }
     .build-cost { font-size: 9px; color: #ffd166; }
 
-    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    #minimap { width: 112px; height: 112px; border-radius: 14px; background: rgba(14,10,32,0.92); border: 2px solid rgba(0,245,212,0.55); box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+    .right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    #minimap {
+      position: fixed; left: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+      width: clamp(86px, 20vw, 112px); height: clamp(86px, 20vw, 112px);
+      border-radius: 14px; background: rgba(14,10,32,0.92); border: 2px solid rgba(0,245,212,0.55);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45); z-index: 24;
+    }
+
+    .chat-toggle-btn {
+      position: fixed; left: clamp(102px, 23vw, 128px); bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 27; pointer-events: auto; cursor: pointer;
+      padding: 7px 10px; border-radius: 12px; border: 1.5px solid rgba(0,245,212,0.7);
+      background: rgba(15, 10, 36, 0.95); color: #00f5d4; font-size: 11px; font-weight: 900;
+      display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .chat-toggle-btn.active { display: inline-flex; align-items: center; gap: 4px; }
 
     .chat-wrap {
-      position: fixed; left: 12px; bottom: max(92px, calc(env(safe-area-inset-bottom) + 84px));
-      width: min(350px, calc(100vw - 24px)); z-index: 26; pointer-events: none;
-      display: none; flex-direction: column; gap: 6px;
+      position: fixed; left: clamp(102px, 23vw, 128px); bottom: max(46px, calc(env(safe-area-inset-bottom) + 38px));
+      width: min(310px, calc(100vw - 138px)); z-index: 26; pointer-events: none;
+      display: none; flex-direction: column; gap: 5px;
     }
-    .chat-wrap.active { display: flex; }
+    .chat-wrap.active.open { display: flex; }
     .chat-messages {
-      max-height: 135px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
-      padding: 8px 10px; border-radius: 14px; background: rgba(15, 10, 36, 0.88);
+      max-height: 115px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+      padding: 7px 9px; border-radius: 12px; background: rgba(15, 10, 36, 0.9);
       border: 1.5px solid rgba(0, 245, 212, 0.45); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      font-size: 12px; pointer-events: auto;
+      font-size: 11.5px; pointer-events: auto;
     }
-    .chat-line { word-break: break-word; line-height: 1.35; }
-    .chat-form { display: flex; gap: 6px; pointer-events: auto; }
+    .chat-line { word-break: break-word; line-height: 1.3; }
+    .chat-form { display: flex; gap: 5px; pointer-events: auto; }
     .chat-input {
-      flex: 1; padding: 8px 12px; border-radius: 11px; border: 1.8px solid rgba(0,245,212,0.7);
-      background: rgba(14,10,32,0.95); color: #fff; font-size: 12.5px; font-weight: 600; outline: none;
+      flex: 1; padding: 7px 10px; border-radius: 10px; border: 1.5px solid rgba(0,245,212,0.7);
+      background: rgba(14,10,32,0.95); color: #fff; font-size: 12px; font-weight: 600; outline: none;
     }
     .chat-send {
-      padding: 8px 14px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,0.35);
-      background: linear-gradient(135deg, #00f5d4, #9d4edd); color: #0c081f; font-weight: 900; font-size: 12.5px; cursor: pointer;
+      padding: 7px 11px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.35);
+      background: linear-gradient(135deg, #00f5d4, #9d4edd); color: #0c081f; font-weight: 900; font-size: 11.5px; cursor: pointer;
     }
 
     .panel {
-      position: fixed; top: 68px; right: 132px; width: 298px; max-height: 70dvh; overflow-y: auto;
+      position: fixed; top: 64px; right: 12px; width: min(298px, calc(100vw - 24px)); max-height: 68dvh; overflow-y: auto;
       background: rgba(18, 12, 42, 0.97); border: 2px solid rgba(0, 245, 212, 0.6);
       border-radius: 16px; padding: 12px; z-index: 28; display: none; flex-direction: column; gap: 8px;
       box-shadow: 0 14px 36px rgba(0,0,0,0.65);
@@ -158,7 +179,7 @@
     }
     .is-hidden { display: none !important; }
     .title-badge {
-      font-size: clamp(2.3rem, 6.5vw, 3.7rem); font-weight: 900; letter-spacing: 0.5px;
+      font-size: clamp(2.1rem, 6.5vw, 3.7rem); font-weight: 900; letter-spacing: 0.5px;
       background: linear-gradient(135deg, #00f5d4, #ffd166, #e0aaff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       margin: 0; filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.35));
     }
@@ -197,6 +218,20 @@
       font-size: 14px; font-weight: 800; color: #f5e6ff; background: rgba(255,255,255,0.09); cursor: pointer;
     }
     .menu-friends { display: flex; flex-direction: column; gap: 6px; }
+
+    @media (max-width: 600px) {
+      .shard-meter-wrap {
+        top: auto; bottom: max(74px, calc(env(safe-area-inset-bottom) + 66px));
+        left: clamp(102px, 26vw, 128px); right: 12px; transform: none; width: auto;
+      }
+      .bottom-dock {
+        left: 50%; bottom: max(6px, env(safe-area-inset-bottom));
+        transform: translateX(-50%); max-width: calc(100vw - 12px);
+      }
+      #minimap { bottom: max(82px, calc(env(safe-area-inset-bottom) + 74px)); }
+      .chat-toggle-btn { left: 8px; bottom: max(176px, calc(env(safe-area-inset-bottom) + 168px)); }
+      .chat-wrap { left: 8px; bottom: max(214px, calc(env(safe-area-inset-bottom) + 206px)); width: min(280px, calc(100vw - 24px)); }
+    }
   </style>
 </head>
 <body>
@@ -218,21 +253,22 @@
       <div class="hud-pill">⬟ <span id="wallCount">0</span>/50 🚪 <span id="doorCount">0</span>/6</div>
       <div class="hud-pill">👥 <span id="onlineCount">1</span>/100</div>
       <div class="hud-pill">⏱️ <span id="syncTimerLabel">60s</span></div>
-      <button type="button" class="hud-btn" id="socialBtn">🛡️ Team & Friends</button>
+      <button type="button" class="hud-btn" id="socialBtn">🛡️ Team</button>
       <button type="button" class="hud-btn admin-btn" id="adminBtn">👑 Admin</button>
       <button type="button" class="hud-btn del-all-btn" id="deleteAllWallsBtn">🗑️ Delete All</button>
       <button type="button" class="hud-btn leave-btn" id="leaveGameBtn">Leave</button>
     </div>
     <div class="right-stack">
       <div class="hud-pill" id="biomeLabel">Starter Nebula</div>
-      <canvas id="minimap" width="112" height="112"></canvas>
     </div>
   </div>
+
+  <canvas id="minimap" width="112" height="112"></canvas>
 
   <div class="shard-meter-wrap" id="shardMeterWrap">
     <div class="shard-meter-top">
       <span>⚡ Level <span id="playerLevel">1</span></span>
-      <span>Shard Meter: <span id="shardMeterText">0 / 10</span></span>
+      <span>Shards: <span id="shardMeterText">0 / 10</span></span>
     </div>
     <div class="shard-meter-bar"><div class="shard-meter-fill" id="shardMeterFill"></div></div>
   </div>
@@ -248,7 +284,7 @@
 
   <div class="backpack-drawer" id="backpackDrawer">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="color:#ffd166;font-size:13px;">🎒 Backpack (Pick Pentagon for Hand)</strong>
+      <strong style="color:#ffd166;font-size:13px;">🎒 Backpack (Pick 1 Wall for Hand)</strong>
       <button type="button" class="panel-btn warn" id="closeBackpackBtn">✕</button>
     </div>
     <div class="backpack-grid" id="backpackGrid"></div>
@@ -295,7 +331,9 @@
     <button type="button" class="panel-btn warn" id="adminResetBtn">Cloud Reset</button>
   </div>
 
-  <div class="chat-wrap" id="chatWrap">
+  <button type="button" class="chat-toggle-btn" id="chatToggleBtn">💬 Chat</button>
+
+  <div class="chat-wrap open" id="chatWrap">
     <div class="chat-messages" id="chatMessages">
       <div class="chat-line" style="color:#b8b0d8;">💬 Aim where you face and tap Place to drop the pentagon right in front of you.</div>
     </div>
@@ -382,10 +420,7 @@
       shards: ['Meteorite.png', 'Cosmin rock.png', 'Cosmic Shards.png', 'Portal shards.png'],
       trees:  ['Cosmic tree.png', 'Worp Tree.png', 'Star tree.png', 'Dimension tree.png'],
       music:  'music.mp3',
-      sfx: {
-        place: 'place.mp3',
-        punch: 'punch.mp3'
-      }
+      sfx: { place: 'place.mp3', punch: 'punch.mp3' }
     };
 
     const BIOMES = [
@@ -395,18 +430,15 @@
       { name: 'Void Marsh',     floor: '#181226', grid: 'rgba(224,170,255,0.12)', gem: '#e0aaff', treeOuter: '#5a189a', bushColor: '#3a7d5c' }
     ];
 
-    const BUILD_ITEMS = [
-      { id: 'fist',        kind: 'fist', name: 'Fist',        icon: '✋', reqLv: 1, wood: 0,  shards: 0,  hp: 0,   color: 'transparent', stroke: 'transparent' },
+    const WALL_CATALOG = [
       { id: 'wood_wall',   kind: 'wall', name: 'Wood Wall',   icon: '⬠', reqLv: 1, wood: 5,  shards: 0,  hp: 100, color: '#b57b4c', stroke: '#f3d5b5' },
       { id: 'cosmic_wall', kind: 'wall', name: 'Cosmic Wall', icon: '⬠', reqLv: 2, wood: 8,  shards: 3,  hp: 190, color: '#5e60ce', stroke: '#00f5d4' },
       { id: 'solar_wall',  kind: 'wall', name: 'Solar Wall',  icon: '⬠', reqLv: 3, wood: 11, shards: 6,  hp: 290, color: '#f77f00', stroke: '#ffd166' },
       { id: 'void_wall',   kind: 'wall', name: 'Void Wall',   icon: '⬠', reqLv: 4, wood: 14, shards: 10, hp: 400, color: '#7209b7', stroke: '#e0aaff' },
-      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬠', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' },
-      { id: 'wood_door',   kind: 'door', name: 'Wood Door',   icon: '🚪', reqLv: 1, wood: 7,  shards: 1,  hp: 120, color: '#8f5d38', stroke: '#06d6a0' },
-      { id: 'cosmic_door', kind: 'door', name: 'Cosmic Door', icon: '🚪', reqLv: 2, wood: 10, shards: 4,  hp: 220, color: '#3a86ff', stroke: '#00f5d4' },
-      { id: 'solar_door',  kind: 'door', name: 'Solar Door',  icon: '🚪', reqLv: 3, wood: 13, shards: 7,  hp: 320, color: '#fb8500', stroke: '#ffd166' },
-      { id: 'void_door',   kind: 'door', name: 'Void Door',   icon: '🚪', reqLv: 4, wood: 16, shards: 11, hp: 440, color: '#5a189a', stroke: '#e0aaff' }
+      { id: 'aether_wall', kind: 'wall', name: 'Aether Wall', icon: '⬠', reqLv: 5, wood: 18, shards: 15, hp: 550, color: '#0096c7', stroke: '#90e0ef' }
     ];
+    const DOOR_ITEM = { id: 'wood_door', kind: 'door', name: 'Wood Door', icon: '🚪', reqLv: 1, wood: 7, shards: 1, hp: 120, color: '#8f5d38', stroke: '#06d6a0' };
+    const FIST_ITEM = { id: 'fist', kind: 'fist', name: 'Fist', icon: '✋', reqLv: 1, wood: 0, shards: 0, hp: 0, color: 'transparent', stroke: 'transparent' };
 
     const STRUCT_RADIUS = 36;
     const MAX_WALLS = 50;
@@ -456,8 +488,7 @@
     ASSET_URLS.trees.forEach((u, i) => loadImg(u, im => imgs.trees[i] = im));
 
     const bgMusic = new Audio(encodeURI(ASSET_URLS.music));
-    bgMusic.loop = true;
-    bgMusic.volume = 0.25;
+    bgMusic.loop = true; bgMusic.volume = 0.25;
     let musicStarted = false;
     function startMusic() {
       if (musicStarted) return;
@@ -467,8 +498,7 @@
       const src = ASSET_URLS.sfx?.[name];
       if (!src) return;
       const a = new Audio(encodeURI(src));
-      a.volume = 0.45;
-      a.play().catch(() => {});
+      a.volume = 0.45; a.play().catch(() => {});
     }
 
     function sanitizeNick(v, fallback = 'Player', isOwner = false) {
@@ -493,28 +523,18 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-    function loadLocalAccounts() {
-      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (_) { return {}; }
-    }
-    function saveLocalAccounts(accs) {
-      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (_) {}
-    }
+    function loadLocalAccounts() { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (_) { return {}; } }
+    function saveLocalAccounts(accs) { try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (_) {} }
     function loadDeletedStructs() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(DELETED_STRUCTS_KEY) || '[]');
-        return new Set(Array.isArray(arr) ? arr.slice(-500) : []);
-      } catch (_) { return new Set(); }
+      try { const arr = JSON.parse(localStorage.getItem(DELETED_STRUCTS_KEY) || '[]'); return new Set(Array.isArray(arr) ? arr.slice(-500) : []); } catch (_) { return new Set(); }
     }
-    function saveDeletedStructs(setObj) {
-      try { localStorage.setItem(DELETED_STRUCTS_KEY, JSON.stringify(Array.from(setObj).slice(-500))); } catch (_) {}
-    }
+    function saveDeletedStructs(setObj) { try { localStorage.setItem(DELETED_STRUCTS_KEY, JSON.stringify(Array.from(setObj).slice(-500))); } catch (_) {} }
 
     const SESSION_ID = 's_' + Math.random().toString(36).slice(2, 8);
     const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('shardslands_room_v9') : null;
 
     const state = {
-      loggedIn: false,
-      running: false, dead: false,
+      loggedIn: false, running: false, dead: false,
       username: '', passHash: '', nickname: 'Player',
       team: getCookie('sl_team') || '',
       rivals: JSON.parse(getCookie('sl_rivals') || '[]'),
@@ -524,7 +544,8 @@
       settings: { minimap: true, chat: true, joysticks: true },
       biome: 0, cycleIndex: -1,
       shards: 0, peakShards: 0, wood: 0, apples: 2, kills: 0,
-      selectedBuildIdx: 0,
+      activeSlot: 'food', // 'food' | 'wall' | 'door'
+      equippedWallId: 'wood_wall',
       backpack: { wood_wall: 5, cosmic_wall: 2, solar_wall: 1, void_wall: 0, aether_wall: 0 },
       structures: [],
       deletedStructureIds: loadDeletedStructs(),
@@ -545,6 +566,7 @@
     const nickPill = document.getElementById('nickPill');
     const menuNickname = document.getElementById('menuNickname');
     const menuBiomeSelect = document.getElementById('menuBiomeSelect');
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
     const chatWrap = document.getElementById('chatWrap');
     const shardMeterWrap = document.getElementById('shardMeterWrap');
     const bottomDock = document.getElementById('bottomDock');
@@ -553,9 +575,16 @@
     const mobileActions = document.getElementById('mobileActions');
     const placeBtn = document.getElementById('placeBtn');
 
+    function getEquippedWall() {
+      return WALL_CATALOG.find(w => w.id === state.equippedWallId) || WALL_CATALOG[0];
+    }
+    function getActiveItem() {
+      if (state.activeSlot === 'wall') return getEquippedWall();
+      if (state.activeSlot === 'door') return DOOR_ITEM;
+      return FIST_ITEM;
+    }
     function isHoldingItem() {
-      const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
-      return item.kind !== 'fist';
+      return state.activeSlot === 'wall' || state.activeSlot === 'door';
     }
 
     function canPassDoor(st) {
@@ -590,19 +619,19 @@
     function renderBackpack() {
       document.getElementById('bagCount').textContent = totalBackpackWalls();
       const grid = document.getElementById('backpackGrid');
-      const wallItems = BUILD_ITEMS.filter(it => it.kind === 'wall');
-      grid.innerHTML = wallItems.map(it => {
-        const idx = BUILD_ITEMS.findIndex(x => x.id === it.id);
+      grid.innerHTML = WALL_CATALOG.map(it => {
         const cnt = state.backpack[it.id] || 0;
-        const active = state.selectedBuildIdx === idx;
-        return `<button type="button" class="bp-item ${active ? 'active' : ''}" data-bp-idx="${idx}">
+        const active = state.equippedWallId === it.id;
+        return `<button type="button" class="bp-item ${active ? 'active' : ''}" data-wall-id="${it.id}">
           <span>${it.icon} ${it.name}</span>
-          <span style="color:#ffd166;">In Bag: ${cnt}</span>
+          <span style="color:#ffd166;">In Bag: ${cnt} ${active ? '• Hand' : ''}</span>
         </button>`;
       }).join('');
-      grid.querySelectorAll('[data-bp-idx]').forEach(btn => {
+      grid.querySelectorAll('[data-wall-id]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.selectedBuildIdx = Number(btn.dataset.bpIdx) || 1;
+          // Swap equipped wall: old wall leaves hand, new wall from backpack takes slot 2
+          state.equippedWallId = btn.dataset.wallId;
+          state.activeSlot = 'wall';
           backpackDrawer.classList.remove('open');
           renderBuildBar();
           syncPlayer();
@@ -613,20 +642,33 @@
     function renderBuildBar() {
       const { level } = getLevelInfo();
       const ownerBypass = state.isOwner && state.adminEnabled;
-      buildBar.innerHTML = BUILD_ITEMS.map((item, idx) => {
-        const unlocked = ownerBypass || level >= item.reqLv;
-        const selected = idx === state.selectedBuildIdx;
-        const keyNum = idx === 9 ? '0' : String(idx + 1);
-        const bagCnt = state.backpack[item.id] || 0;
-        const costText = item.kind === 'fist' ? 'Punch' : (bagCnt > 0 ? `🎒${bagCnt}` : (unlocked ? `${item.wood}🪵 ${item.shards}💎` : `🔒 Lv.${item.reqLv}`));
-        return `<button type="button" class="build-slot ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" data-bidx="${idx}">
-          <span>${keyNum}. ${item.icon} ${item.name}</span>
-          <span class="build-cost">${costText}</span>
-        </button>`;
-      }).join('');
-      buildBar.querySelectorAll('[data-bidx]').forEach(btn => {
+      const wall = getEquippedWall();
+      const wallBag = state.backpack[wall.id] || 0;
+      const wallUnlocked = ownerBypass || level >= wall.reqLv;
+      const doorUnlocked = ownerBypass || level >= DOOR_ITEM.reqLv;
+
+      const slots = [
+        { key: '1', slot: 'food', icon: '🍎', name: 'Food', active: state.activeSlot === 'food', locked: false, sub: `x${state.apples}` },
+        { key: '2', slot: 'wall', icon: wall.icon, name: wall.name, active: state.activeSlot === 'wall', locked: !wallUnlocked && wallBag === 0, sub: wallBag > 0 ? `🎒${wallBag}` : `${wall.wood}🪵 ${wall.shards}💎` },
+        { key: '3', slot: 'door', icon: DOOR_ITEM.icon, name: 'Door', active: state.activeSlot === 'door', locked: !doorUnlocked, sub: `${DOOR_ITEM.wood}🪵 ${DOOR_ITEM.shards}💎` }
+      ];
+
+      buildBar.innerHTML = slots.map(s => `
+        <button type="button" class="build-slot ${s.active ? 'selected' : ''} ${s.locked ? 'locked' : ''}" data-slot="${s.slot}">
+          <span>${s.key}. ${s.icon} ${s.name}</span>
+          <span class="build-cost">${s.sub}</span>
+        </button>
+      `).join('');
+
+      buildBar.querySelectorAll('[data-slot]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.selectedBuildIdx = Number(btn.dataset.bidx) || 0;
+          const slot = btn.dataset.slot;
+          if (slot === 'food') {
+            state.activeSlot = 'food';
+            eatApple();
+          } else {
+            state.activeSlot = slot;
+          }
           renderBuildBar();
           syncPlayer();
         });
@@ -647,16 +689,12 @@
       saveDeletedStructs(state.deletedStructureIds);
       const setIds = new Set(ids);
       state.structures = state.structures.filter(s => !setIds.has(s.id));
-      if (window.__buildSync) {
-        for (const id of ids) window.__buildSync.remove(id);
-      }
+      if (window.__buildSync) for (const id of ids) window.__buildSync.remove(id);
       if (localChannel) localChannel.postMessage({ type: 'cleanupStructures', ids });
       updateHUD();
     }
 
-    function removeStructureById(id) {
-      markDeletedStructures([id]);
-    }
+    function removeStructureById(id) { markDeletedStructures([id]); }
 
     function deleteAllMyWalls() {
       const ownerBypass = state.isOwner && state.adminEnabled;
@@ -669,7 +707,7 @@
 
     function placeStructureAt(targetX, targetY) {
       if (!state.running || state.dead) return;
-      const item = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
+      const item = getActiveItem();
       if (item.kind === 'fist') return;
       const { level } = getLevelInfo();
       const ownerBypass = state.isOwner && state.adminEnabled;
@@ -735,9 +773,8 @@
     function placeStructureInFront() {
       if (!state.running || state.dead) return;
       if (!isHoldingItem()) {
-        state.selectedBuildIdx = 1;
-        renderBuildBar();
-        syncPlayer();
+        state.activeSlot = 'wall';
+        renderBuildBar(); syncPlayer();
       }
       const frontX = state.player.x + Math.cos(state.player.aim) * 82;
       const frontY = state.player.y + Math.sin(state.player.aim) * 82;
@@ -751,22 +788,14 @@
       if (removedIds.length) markDeletedStructures(removedIds);
     }
 
-    document.getElementById('deleteAllWallsBtn').addEventListener('click', () => {
-      startMusic();
-      deleteAllMyWalls();
-    });
-
-    placeBtn.addEventListener('pointerdown', e => {
-      e.stopPropagation();
-      startMusic();
-      placeStructureInFront();
-    });
-
-    document.getElementById('backpackBtn').addEventListener('click', () => {
-      backpackDrawer.classList.toggle('open');
-      renderBackpack();
-    });
+    document.getElementById('deleteAllWallsBtn').addEventListener('click', () => { startMusic(); deleteAllMyWalls(); });
+    placeBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startMusic(); placeStructureInFront(); });
+    document.getElementById('backpackBtn').addEventListener('click', () => { backpackDrawer.classList.toggle('open'); renderBackpack(); });
     document.getElementById('closeBackpackBtn').addEventListener('click', () => backpackDrawer.classList.remove('open'));
+    chatToggleBtn.addEventListener('click', () => {
+      chatWrap.classList.toggle('open');
+      chatToggleBtn.textContent = chatWrap.classList.contains('open') ? '💬 Hide' : '💬 Chat';
+    });
 
     function applyOwnerStyling() {
       const ownerGold = state.isOwner && state.adminEnabled;
@@ -776,10 +805,13 @@
 
     function syncGameUI() {
       const show = Boolean(state.running && !state.dead);
-      chatWrap.classList.toggle('active', Boolean(show && state.settings.chat));
+      const chatAllowed = Boolean(show && state.settings.chat);
+      chatToggleBtn.classList.toggle('active', chatAllowed);
+      chatWrap.classList.toggle('active', chatAllowed);
       shardMeterWrap.classList.toggle('active', show);
       bottomDock.classList.toggle('active', show);
       mobileActions.classList.toggle('active', show);
+      miniCanvas.style.display = (show && state.settings.minimap) ? 'block' : 'none';
       if (!show) backpackDrawer.classList.remove('open');
       if (show) renderBuildBar();
     }
@@ -792,48 +824,31 @@
 
     function forceKickBanned(reason = 'Account banned by Owner.') {
       executeExitCleanup();
-      state.loggedIn = false;
-      state.running = false;
+      state.loggedIn = false; state.running = false;
       try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
-      delete state.localPeers[SESSION_ID];
-      delete state.interpPlayers[SESSION_ID];
+      delete state.localPeers[SESSION_ID]; delete state.interpPlayers[SESSION_ID];
       if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } });
-      if (window.sharlandsDB) {
-        const { db, ref, set } = window.sharlandsDB;
-        set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
-      }
+      if (window.sharlandsDB) { const { db, ref, set } = window.sharlandsDB; set(ref(db, `players/${SESSION_ID}`), null).catch(() => {}); }
       document.getElementById('loginError').textContent = reason;
       showOverlay(loginOverlay);
     }
 
     function banUserAccount(rawTarget) {
       const target = cleanUsername(rawTarget);
-      if (!state.isOwner || !state.adminEnabled) return;
-      if (!target || target === 'owner') return;
+      if (!state.isOwner || !state.adminEnabled || !target || target === 'owner') return;
       state.bannedUsers[target] = true;
       const localAccs = loadLocalAccounts();
-      if (localAccs[target]) {
-        localAccs[target].banned = true;
-        saveLocalAccounts(localAccs);
-      }
+      if (localAccs[target]) { localAccs[target].banned = true; saveLocalAccounts(localAccs); }
       for (const [sid, rp] of Object.entries(state.remotePlayers)) {
         if (rp && cleanUsername(rp.username) === target) {
-          delete state.remotePlayers[sid];
-          delete state.interpPlayers[sid];
-          if (window.sharlandsDB) {
-            const { db, ref, set } = window.sharlandsDB;
-            set(ref(db, `players/${sid}`), null).catch(() => {});
-          }
+          delete state.remotePlayers[sid]; delete state.interpPlayers[sid];
+          if (window.sharlandsDB) { const { db, ref, set } = window.sharlandsDB; set(ref(db, `players/${sid}`), null).catch(() => {}); }
         }
       }
       if (window.__banSync) window.__banSync.ban(target);
       if (localChannel) localChannel.postMessage({ type: 'ban', username: target });
       addFloat(state.player.x, state.player.y - 60, `Banned @${target}`, '#ff2a55');
-      pushChat({
-        id: 'sys_ban_' + Date.now() + '_' + target,
-        nick: '👑 Owner', team: '', isOwner: true,
-        text: `Banned account @${target}`, at: Date.now()
-      });
+      pushChat({ id: 'sys_ban_' + Date.now() + '_' + target, nick: '👑 Owner', team: '', isOwner: true, text: `Banned account @${target}`, at: Date.now() });
       updateHUD();
     }
 
@@ -847,32 +862,15 @@
       });
     });
 
-    document.getElementById('optMinimap').addEventListener('change', e => {
-      state.settings.minimap = e.target.checked;
-      miniCanvas.style.display = e.target.checked ? 'block' : 'none';
-    });
-    document.getElementById('optChat').addEventListener('change', e => {
-      state.settings.chat = e.target.checked;
-      syncGameUI();
-    });
-    document.getElementById('optJoysticks').addEventListener('change', e => {
-      state.settings.joysticks = e.target.checked;
-    });
+    document.getElementById('optMinimap').addEventListener('change', e => { state.settings.minimap = e.target.checked; syncGameUI(); });
+    document.getElementById('optChat').addEventListener('change', e => { state.settings.chat = e.target.checked; syncGameUI(); });
+    document.getElementById('optJoysticks').addEventListener('change', e => { state.settings.joysticks = e.target.checked; });
 
-    document.getElementById('goLoginBtn').addEventListener('click', () => {
-      document.getElementById('loginError').textContent = '';
-      showOverlay(loginOverlay);
-    });
-    document.getElementById('openRegisterFromLoginBtn').addEventListener('click', () => {
-      document.getElementById('regError').textContent = '';
-      document.getElementById('regOk').textContent = '';
-      showOverlay(registerOverlay);
-    });
+    document.getElementById('goLoginBtn').addEventListener('click', () => { document.getElementById('loginError').textContent = ''; showOverlay(loginOverlay); });
+    document.getElementById('openRegisterFromLoginBtn').addEventListener('click', () => { document.getElementById('regError').textContent = ''; document.getElementById('regOk').textContent = ''; showOverlay(registerOverlay); });
     document.getElementById('backToRegisterBtn').addEventListener('click', () => showOverlay(registerOverlay));
     document.getElementById('closeRegisterBtn').addEventListener('click', () => {
-      state.loggedIn = true;
-      state.username = 'guest_' + SESSION_ID.slice(-4);
-      state.isOwner = false;
+      state.loggedIn = true; state.username = 'guest_' + SESSION_ID.slice(-4); state.isOwner = false;
       state.nickname = sanitizeNick(document.getElementById('regNickname').value, 'Guest', false);
       try { sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: state.username, isOwner: false })); } catch (_) {}
       openPlayMenu();
@@ -881,19 +879,15 @@
     document.getElementById('menuSwitchAccountBtn').addEventListener('click', () => {
       executeExitCleanup();
       try { sessionStorage.removeItem(SESSION_AUTH_KEY); } catch (_) {}
-      state.loggedIn = false;
-      state.running = false;
+      state.loggedIn = false; state.running = false;
       document.getElementById('loginError').textContent = '';
       showOverlay(loginOverlay);
     });
 
     hudNickInput.addEventListener('change', () => {
       state.nickname = sanitizeNick(hudNickInput.value, state.nickname, state.isOwner);
-      hudNickInput.value = state.nickname;
-      menuNickname.value = state.nickname;
-      applyOwnerStyling();
-      persistAccountStats();
-      syncPlayer();
+      hudNickInput.value = state.nickname; menuNickname.value = state.nickname;
+      applyOwnerStyling(); persistAccountStats(); syncPlayer();
     });
 
     function persistAccountStats() {
@@ -920,8 +914,7 @@
     function updateRightAnchor() {
       const mx = Math.min(110, Math.max(82, state.viewW * 0.12));
       const my = Math.min(125, Math.max(92, state.viewH * 0.18));
-      state.right.ox = state.viewW - mx;
-      state.right.oy = state.viewH - my;
+      state.right.ox = state.viewW - mx; state.right.oy = state.viewH - my;
       if (!state.right.on) { state.right.x = state.right.ox; state.right.y = state.right.oy; }
     }
 
@@ -953,11 +946,8 @@
     }
 
     function handleBiomeChange(prevBiome, nextBiome, cycleIdx) {
-      state.cycleIndex = cycleIdx;
-      state.biome = nextBiome;
-      state.removedIds.clear();
-      state.customEntities = [];
-      state.enemies = [];
+      state.cycleIndex = cycleIdx; state.biome = nextBiome;
+      state.removedIds.clear(); state.customEntities = []; state.enemies = [];
       state.entities = generateDeterministicWorld(cycleIdx, nextBiome);
       document.getElementById('biomeLabel').textContent = BIOMES[nextBiome].name;
     }
@@ -968,10 +958,7 @@
       const remaining = CYCLE_SECONDS - (nowSec % CYCLE_SECONDS);
       const biomeIdx = cycleIdx % BIOMES.length;
       document.getElementById('syncTimerLabel').textContent = `${remaining}s`;
-
-      if (cycleIdx !== state.cycleIndex) {
-        handleBiomeChange(state.biome, biomeIdx, cycleIdx);
-      }
+      if (cycleIdx !== state.cycleIndex) handleBiomeChange(state.biome, biomeIdx, cycleIdx);
     }
 
     function getMergedPlayers() {
@@ -988,26 +975,16 @@
 
     function syncPlayer() {
       if (!state.running || state.dead) return;
-      const held = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
+      const held = getActiveItem();
       const payload = {
-        id: SESSION_ID,
-        username: state.username,
-        nickname: state.nickname,
-        team: state.team,
-        rivals: state.rivals,
-        isOwner: state.isOwner,
+        id: SESSION_ID, username: state.username, nickname: state.nickname,
+        team: state.team, rivals: state.rivals, isOwner: state.isOwner,
         adminActive: state.isOwner && state.adminEnabled,
-        heldIdx: state.selectedBuildIdx,
-        heldKind: held.kind,
-        heldIcon: held.icon,
-        heldColor: held.color,
-        heldStroke: held.stroke,
+        heldKind: held.kind, heldIcon: held.icon, heldColor: held.color, heldStroke: held.stroke,
         x: Math.round(clampWorld(state.player.x, PLAYER_RADIUS)),
         y: Math.round(clampWorld(state.player.y, PLAYER_RADIUS)),
         aim: Number(state.player.aim.toFixed(2)),
-        biome: state.biome,
-        cycle: state.cycleIndex,
-        updatedAt: Date.now()
+        biome: state.biome, cycle: state.cycleIndex, updatedAt: Date.now()
       };
       state.localPeers[SESSION_ID] = payload;
       if (localChannel) localChannel.postMessage({ type: 'player', payload });
@@ -1024,11 +1001,9 @@
       const summary = document.getElementById('menuAccountSummary');
       summary.textContent = `Account: ${state.username}${state.isOwner ? ' (👑 Owner)' : ''}`;
       summary.style.color = state.isOwner ? '#ffd166' : '#00f5d4';
-      menuNickname.value = state.nickname;
-      menuBiomeSelect.value = String(state.biome);
+      menuNickname.value = state.nickname; menuBiomeSelect.value = String(state.biome);
       if (window.__friendSync && !state.username.startsWith('guest_')) window.__friendSync.subscribe(state.username);
-      renderMenuFriends();
-      showOverlay(playMenuOverlay);
+      renderMenuFriends(); showOverlay(playMenuOverlay);
     }
 
     function renderMenuFriends() {
@@ -1048,24 +1023,14 @@
 
       const box = document.getElementById('menuFriendsList');
       const peers = Object.values(getMergedPlayers());
-      if (!state.friends.length) {
-        box.innerHTML = '<div style="font-size:11.5px;opacity:.7;">No friends added yet.</div>';
-        return;
-      }
+      if (!state.friends.length) { box.innerHTML = '<div style="font-size:11.5px;opacity:.7;">No friends added yet.</div>'; return; }
       box.innerHTML = state.friends.map(fn => {
         const online = peers.find(p => p.username === fn);
         const biomeName = online ? BIOMES[online.biome]?.name || 'Nebula' : 'Offline';
-        return `<div class="list-item">
-          <span>💚 ${escapeHtml(fn)} (${escapeHtml(biomeName)})</span>
-          <button type="button" class="panel-btn ok" data-join-biome="${online ? online.biome : 0}" ${online ? '' : 'disabled'}>Join</button>
-        </div>`;
+        return `<div class="list-item"><span>💚 ${escapeHtml(fn)} (${escapeHtml(biomeName)})</span><button type="button" class="panel-btn ok" data-join-biome="${online ? online.biome : 0}" ${online ? '' : 'disabled'}>Join</button></div>`;
       }).join('');
       box.querySelectorAll('[data-join-biome]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetBiome = Number(btn.dataset.joinBiome) || 0;
-          menuBiomeSelect.value = String(targetBiome);
-          startWorldInBiome(targetBiome);
-        });
+        btn.addEventListener('click', () => { const targetBiome = Number(btn.dataset.joinBiome) || 0; menuBiomeSelect.value = String(targetBiome); startWorldInBiome(targetBiome); });
       });
     }
 
@@ -1079,30 +1044,17 @@
     document.getElementById('menuPlayBtn').addEventListener('click', () => {
       startMusic();
       state.nickname = sanitizeNick(menuNickname.value, state.nickname, state.isOwner);
-      const chosenBiome = Number(menuBiomeSelect.value) || 0;
-      startWorldInBiome(chosenBiome);
+      startWorldInBiome(Number(menuBiomeSelect.value) || 0);
     });
 
     function startWorldInBiome(chosenBiome) {
       if (!state.loggedIn) { showOverlay(loginOverlay); return; }
-      if (!state.isOwner && state.bannedUsers[state.username]) {
-        forceKickBanned('This account is banned by Owner.');
-        return;
-      }
-      if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) {
-        alert('Server Full (100/100).');
-        return;
-      }
-      const nextBiome = chosenBiome % BIOMES.length;
-      handleBiomeChange(state.biome, nextBiome, state.cycleIndex);
-      hudNickInput.value = state.nickname;
-      applyOwnerStyling();
-      persistAccountStats();
-
-      const adminBtn = document.getElementById('adminBtn');
-      adminBtn.style.display = state.isOwner ? 'inline-flex' : 'none';
+      if (!state.isOwner && state.bannedUsers[state.username]) { forceKickBanned('This account is banned by Owner.'); return; }
+      if (Object.keys(getMergedPlayers()).length >= MAX_PLAYERS) { alert('Server Full (100/100).'); return; }
+      handleBiomeChange(state.biome, chosenBiome % BIOMES.length, state.cycleIndex);
+      hudNickInput.value = state.nickname; applyOwnerStyling(); persistAccountStats();
+      document.getElementById('adminBtn').style.display = state.isOwner ? 'inline-flex' : 'none';
       refreshAdminButtons();
-
       state.running = true; state.dead = false; state.player.hp = 100;
       [registerOverlay, loginOverlay, playMenuOverlay].forEach(el => el.classList.add('is-hidden'));
       syncGameUI();
@@ -1111,84 +1063,52 @@
     }
 
     function pushChat(msg) {
-      if (!msg || !msg.text) return;
-      if (state.chat.some(m => m.id === msg.id)) return;
-      state.chat.push(msg);
-      if (state.chat.length > 40) state.chat.shift();
-      const box = document.getElementById('chatMessages');
-      if (!box) return;
-      const div = document.createElement('div');
-      div.className = 'chat-line';
+      if (!msg || !msg.text || state.chat.some(m => m.id === msg.id)) return;
+      state.chat.push(msg); if (state.chat.length > 40) state.chat.shift();
+      const box = document.getElementById('chatMessages'); if (!box) return;
+      const div = document.createElement('div'); div.className = 'chat-line';
       const teamTag = msg.team ? `[${msg.team}] ` : '';
       const nickColor = msg.isOwner ? '#ffd166' : '#00f5d4';
       div.innerHTML = `<span style="color:${nickColor};font-weight:900;">${teamTag}${escapeHtml(msg.nick)}:</span> ${escapeHtml(msg.text)}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
     }
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
+    document.getElementById('chatForm').addEventListener('submit', e => {
       e.preventDefault();
       const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text || !state.running) return;
+      const text = inp.value.trim(); if (!text || !state.running) return;
       inp.value = '';
-
       const banMatch = text.match(/^\/ban(?:=|\s+)([a-z0-9_]+)$/i);
       if (banMatch) {
-        if (!state.isOwner || !state.adminEnabled) {
-          pushChat({ id: 'sys_' + Date.now(), nick: 'System', team: '', isOwner: false, text: 'Only Owner can use /ban.', at: Date.now() });
-          return;
-        }
-        banUserAccount(banMatch[1]);
-        return;
+        if (!state.isOwner || !state.adminEnabled) { pushChat({ id: 'sys_' + Date.now(), nick: 'System', team: '', isOwner: false, text: 'Only Owner can use /ban.', at: Date.now() }); return; }
+        banUserAccount(banMatch[1]); return;
       }
-
-      const msg = {
-        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        nick: state.nickname, team: state.team, isOwner: state.isOwner && state.adminEnabled,
-        text, at: Date.now()
-      };
+      const msg = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), nick: state.nickname, team: state.team, isOwner: state.isOwner && state.adminEnabled, text, at: Date.now() };
       pushChat(msg);
       if (localChannel) localChannel.postMessage({ type: 'chat', msg });
       if (window.__chatSync) window.__chatSync.send(msg);
     });
 
     if (localChannel) {
-      localChannel.onmessage = (ev) => {
-        const m = ev.data;
-        if (!m) return;
+      localChannel.onmessage = ev => {
+        const m = ev.data; if (!m) return;
         if (m.type === 'player' && m.payload && m.payload.id !== SESSION_ID) {
-          if (m.payload.updatedAt === 0) {
-            delete state.localPeers[m.payload.id];
-            delete state.interpPlayers[m.payload.id];
-          } else {
-            state.localPeers[m.payload.id] = m.payload;
-          }
+          if (m.payload.updatedAt === 0) { delete state.localPeers[m.payload.id]; delete state.interpPlayers[m.payload.id]; }
+          else state.localPeers[m.payload.id] = m.payload;
           updateHUD();
-        } else if (m.type === 'chat') {
-          pushChat(m.msg);
-        } else if (m.type === 'ban' && m.username) {
-          state.bannedUsers[m.username] = true;
-          if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.');
-        } else if (m.type === 'build' && m.st) {
-          if (state.deletedStructureIds.has(m.st.id)) return;
-          if (!state.structures.some(x => x.id === m.st.id)) state.structures.push(m.st);
-        } else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) {
+        } else if (m.type === 'chat') pushChat(m.msg);
+        else if (m.type === 'ban' && m.username) { state.bannedUsers[m.username] = true; if (!state.isOwner && state.username === m.username) forceKickBanned('Account banned by Owner.'); }
+        else if (m.type === 'build' && m.st) { if (!state.deletedStructureIds.has(m.st.id) && !state.structures.some(x => x.id === m.st.id)) state.structures.push(m.st); }
+        else if (m.type === 'cleanupStructures' && Array.isArray(m.ids)) {
           const setIds = new Set(m.ids);
           for (const id of m.ids) state.deletedStructureIds.add(id);
           saveDeletedStructs(state.deletedStructureIds);
           state.structures = state.structures.filter(x => !setIds.has(x.id));
           updateHUD();
-        } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) {
-          state.removedIds.add(m.id);
-        } else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) {
-          state.customEntities.push(m.ent);
-        } else if (m.type === 'spawnSlime' && m.cycle === state.cycleIndex) {
-          state.enemies.push(m.enemy);
-        }
+        } else if (m.type === 'hit' && m.cycle === state.cycleIndex && m.removed) state.removedIds.add(m.id);
+        else if (m.type === 'spawnEntity' && m.cycle === state.cycleIndex) state.customEntities.push(m.ent);
+        else if (m.type === 'spawnSlime' && m.cycle === state.cycleIndex) state.enemies.push(m.enemy);
       };
     }
 
@@ -1198,54 +1118,19 @@
     document.getElementById('closeSocialBtn').addEventListener('click', () => socialPanel.classList.remove('open'));
     document.getElementById('adminBtn').addEventListener('click', () => { socialPanel.classList.remove('open'); adminPanel.classList.toggle('open'); });
     document.getElementById('closeAdminBtn').addEventListener('click', () => adminPanel.classList.remove('open'));
-
-    document.getElementById('banAccountBtn').addEventListener('click', () => {
-      const inp = document.getElementById('banUsernameInput');
-      banUserAccount(inp.value);
-      inp.value = '';
-    });
-
-    document.getElementById('joinTeamBtn').addEventListener('click', () => {
-      const t = sanitizeNick(document.getElementById('teamInput').value, '', state.isOwner);
-      if (!t) return;
-      state.team = t; setCookie('sl_team', t); syncPlayer(); renderSocial();
-    });
-    document.getElementById('leaveTeamBtn').addEventListener('click', () => {
-      state.team = ''; setCookie('sl_team', ''); syncPlayer(); renderSocial();
-    });
-    document.getElementById('addRivalBtn').addEventListener('click', () => {
-      const r = cleanUsername(document.getElementById('rivalInput').value) || sanitizeNick(document.getElementById('rivalInput').value, '', state.isOwner);
-      if (!r) return;
-      if (!state.rivals.includes(r)) state.rivals.push(r);
-      setCookie('sl_rivals', JSON.stringify(state.rivals));
-      document.getElementById('rivalInput').value = '';
-      syncPlayer(); renderSocial();
-    });
-    document.getElementById('sendFriendBtn').addEventListener('click', () => {
-      const target = cleanUsername(document.getElementById('friendInput').value);
-      if (!target || target === state.username || state.username.startsWith('guest_')) return;
-      document.getElementById('friendInput').value = '';
-      if (window.__friendSync) window.__friendSync.sendRequest(target, state.username);
-    });
+    document.getElementById('banAccountBtn').addEventListener('click', () => { const inp = document.getElementById('banUsernameInput'); banUserAccount(inp.value); inp.value = ''; });
+    document.getElementById('joinTeamBtn').addEventListener('click', () => { const t = sanitizeNick(document.getElementById('teamInput').value, '', state.isOwner); if (!t) return; state.team = t; setCookie('sl_team', t); syncPlayer(); renderSocial(); });
+    document.getElementById('leaveTeamBtn').addEventListener('click', () => { state.team = ''; setCookie('sl_team', ''); syncPlayer(); renderSocial(); });
+    document.getElementById('addRivalBtn').addEventListener('click', () => { const r = cleanUsername(document.getElementById('rivalInput').value) || sanitizeNick(document.getElementById('rivalInput').value, '', state.isOwner); if (!r) return; if (!state.rivals.includes(r)) state.rivals.push(r); setCookie('sl_rivals', JSON.stringify(state.rivals)); document.getElementById('rivalInput').value = ''; syncPlayer(); renderSocial(); });
+    document.getElementById('sendFriendBtn').addEventListener('click', () => { const target = cleanUsername(document.getElementById('friendInput').value); if (!target || target === state.username || state.username.startsWith('guest_')) return; document.getElementById('friendInput').value = ''; if (window.__friendSync) window.__friendSync.sendRequest(target, state.username); });
 
     function renderSocial() {
       const rBox = document.getElementById('rivalList');
       rBox.innerHTML = state.rivals.map(r => `<div class="list-item"><span>⚔️ ${escapeHtml(r)}</span><button class="panel-btn warn" data-rmr="${escapeHtml(r)}">✕</button></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No rivals</div>';
-      rBox.querySelectorAll('[data-rmr]').forEach(btn => btn.addEventListener('click', () => {
-        state.rivals = state.rivals.filter(x => x !== btn.dataset.rmr);
-        setCookie('sl_rivals', JSON.stringify(state.rivals)); syncPlayer(); renderSocial();
-      }));
-
+      rBox.querySelectorAll('[data-rmr]').forEach(btn => btn.addEventListener('click', () => { state.rivals = state.rivals.filter(x => x !== btn.dataset.rmr); setCookie('sl_rivals', JSON.stringify(state.rivals)); syncPlayer(); renderSocial(); }));
       const reqBox = document.getElementById('friendReqList');
-      reqBox.innerHTML = state.friendRequests.map(from => `<div class="list-item"><span>${escapeHtml(from)}</span><button class="panel-btn ok" data-acc="${escapeHtml(from)}">Accept</button></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No requests</div>';
-      reqBox.querySelectorAll('[data-acc]').forEach(btn => btn.addEventListener('click', () => {
-        const from = btn.dataset.acc;
-        if (!state.friends.includes(from)) state.friends.push(from);
-        state.friendRequests = state.friendRequests.filter(x => x !== from);
-        if (window.__friendSync) window.__friendSync.accept(state.username, from, state.friends, state.friendRequests);
-        renderSocial(); renderMenuFriends();
-      }));
-
+      reqBox.innerHTML = state.friendRequests.map(from => `<div class="list-item"><span>${escapeHtml(from)}</span><button type="button" class="panel-btn ok" data-acc="${escapeHtml(from)}">Accept</button></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No requests</div>';
+      reqBox.querySelectorAll('[data-acc]').forEach(btn => btn.addEventListener('click', () => { const from = btn.dataset.acc; if (!state.friends.includes(from)) state.friends.push(from); state.friendRequests = state.friendRequests.filter(x => x !== from); if (window.__friendSync) window.__friendSync.accept(state.username, from, state.friends, state.friendRequests); renderSocial(); renderMenuFriends(); }));
       const fBox = document.getElementById('friendsList');
       fBox.innerHTML = state.friends.map(f => `<div class="list-item"><span>💚 ${escapeHtml(f)}</span></div>`).join('') || '<div style="font-size:11px;opacity:.6;">No friends yet</div>';
     }
@@ -1259,29 +1144,12 @@
       applyOwnerStyling();
       if (state.running && !state.dead) renderBuildBar();
     }
-    document.getElementById('toggleAdminPowerBtn').addEventListener('click', () => {
-      state.adminEnabled = !state.adminEnabled;
-      setCookie('sl_admin', state.adminEnabled ? 'on' : 'off');
-      if (!state.adminEnabled) { state.infHp = false; state.instKill = false; }
-      refreshAdminButtons(); syncPlayer();
-    });
-    document.getElementById('toggleInfHpBtn').addEventListener('click', () => {
-      if (!state.isOwner || !state.adminEnabled) return;
-      state.infHp = !state.infHp; if (state.infHp) state.player.hp = 100; refreshAdminButtons(); updateHUD();
-    });
-    document.getElementById('toggleInstKillBtn').addEventListener('click', () => {
-      if (!state.isOwner || !state.adminEnabled) return;
-      state.instKill = !state.instKill; refreshAdminButtons();
-    });
+    document.getElementById('toggleAdminPowerBtn').addEventListener('click', () => { state.adminEnabled = !state.adminEnabled; setCookie('sl_admin', state.adminEnabled ? 'on' : 'off'); if (!state.adminEnabled) { state.infHp = false; state.instKill = false; } refreshAdminButtons(); syncPlayer(); });
+    document.getElementById('toggleInfHpBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; state.infHp = !state.infHp; if (state.infHp) state.player.hp = 100; refreshAdminButtons(); updateHUD(); });
+    document.getElementById('toggleInstKillBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; state.instKill = !state.instKill; refreshAdminButtons(); });
     function adminSpawnEntity(type) {
       if (!state.isOwner || !state.adminEnabled) return;
-      const ent = {
-        id: 'adm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        type, x: Math.round(state.player.x + Math.cos(state.player.aim) * 110),
-        y: Math.round(state.player.y + Math.sin(state.player.aim) * 110),
-        hp: type === 'tree' ? 45 : 60, maxHp: type === 'tree' ? 45 : 60,
-        radius: type === 'tree' ? 76 : 36, rot: 0
-      };
+      const ent = { id: 'adm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), type, x: Math.round(state.player.x + Math.cos(state.player.aim) * 110), y: Math.round(state.player.y + Math.sin(state.player.aim) * 110), hp: type === 'tree' ? 45 : 60, maxHp: type === 'tree' ? 45 : 60, radius: type === 'tree' ? 76 : 36, rot: 0 };
       state.customEntities.push(ent);
       if (localChannel) localChannel.postMessage({ type: 'spawnEntity', cycle: state.cycleIndex, ent });
     }
@@ -1289,45 +1157,25 @@
     document.getElementById('spawnShardBtn').addEventListener('click', () => adminSpawnEntity('shard'));
     document.getElementById('spawnSlimeBtn').addEventListener('click', () => {
       if (!state.isOwner || !state.adminEnabled) return;
-      const enemy = {
-        id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        x: Math.round(state.player.x + 140), y: Math.round(state.player.y + 80),
-        vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, phase: Math.random() * 6.28
-      };
+      const enemy = { id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), x: Math.round(state.player.x + 140), y: Math.round(state.player.y + 80), vx: 0, vy: 0, r: 24, hp: 45, maxHp: 45, phase: Math.random() * 6.28 };
       state.enemies.push(enemy);
       if (localChannel) localChannel.postMessage({ type: 'spawnSlime', cycle: state.cycleIndex, enemy });
     });
-    document.getElementById('adminResetBtn').addEventListener('click', () => {
-      if (!state.isOwner || !state.adminEnabled) return;
-      state.removedIds.clear(); state.customEntities = [];
-      state.entities = generateDeterministicWorld(state.cycleIndex, state.biome);
-      addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffd166');
-    });
+    document.getElementById('adminResetBtn').addEventListener('click', () => { if (!state.isOwner || !state.adminEnabled) return; state.removedIds.clear(); state.customEntities = []; state.entities = generateDeterministicWorld(state.cycleIndex, state.biome); addFloat(state.player.x, state.player.y - 60, 'Owner World Reset!', '#ffd166'); });
 
     document.getElementById('leaveGameBtn').addEventListener('click', () => {
-      executeExitCleanup();
-      persistAccountStats();
+      executeExitCleanup(); persistAccountStats();
       socialPanel.classList.remove('open'); adminPanel.classList.remove('open');
-      delete state.localPeers[SESSION_ID];
-      delete state.interpPlayers[SESSION_ID];
+      delete state.localPeers[SESSION_ID]; delete state.interpPlayers[SESSION_ID];
       if (localChannel) localChannel.postMessage({ type: 'player', payload: { id: SESSION_ID, updatedAt: 0 } });
-      if (window.sharlandsDB) {
-        const { db, ref, set } = window.sharlandsDB;
-        set(ref(db, `players/${SESSION_ID}`), null).catch(() => {});
-      }
+      if (window.sharlandsDB) { const { db, ref, set } = window.sharlandsDB; set(ref(db, `players/${SESSION_ID}`), null).catch(() => {}); }
       openPlayMenu();
     });
 
-    window.addEventListener('pagehide', () => {
-      executeExitCleanup();
-    });
-    window.addEventListener('beforeunload', () => {
-      executeExitCleanup();
-    });
+    window.addEventListener('pagehide', executeExitCleanup);
+    window.addEventListener('beforeunload', executeExitCleanup);
 
-    function addFloat(x, y, text, color) {
-      state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
-    }
+    function addFloat(x, y, text, color) { state.floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 }); }
 
     function updateHUD() {
       const hpDisp = (state.isOwner && state.adminEnabled && state.infHp) ? '∞' : Math.max(0, Math.round(state.player.hp));
@@ -1341,7 +1189,6 @@
       document.getElementById('wallCount').textContent = counts.walls;
       document.getElementById('doorCount').textContent = counts.doors;
       document.getElementById('onlineCount').textContent = Math.max(1, Object.keys(getMergedPlayers()).length);
-
       const lv = getLevelInfo();
       document.getElementById('playerLevel').textContent = lv.level;
       document.getElementById('shardMeterText').textContent = `${lv.intoLevel} / ${lv.need}`;
@@ -1354,15 +1201,10 @@
     window.addEventListener('keydown', e => {
       if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
       startMusic();
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (k >= '1' && k <= '9') {
-        state.selectedBuildIdx = Number(k) - 1;
-        renderBuildBar(); syncPlayer();
-      } else if (k === '0') {
-        state.selectedBuildIdx = 9;
-        renderBuildBar(); syncPlayer();
-      }
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (k === '1') { state.activeSlot = 'food'; eatApple(); renderBuildBar(); syncPlayer(); }
+      else if (k === '2') { state.activeSlot = 'wall'; renderBuildBar(); syncPlayer(); }
+      else if (k === '3') { state.activeSlot = 'door'; renderBuildBar(); syncPlayer(); }
       if (k === 'b') placeStructureInFront();
       if (e.key === ' ' && state.running && !state.dead && !isHoldingItem() && state.cd <= 0) { performPunch(); state.cd = 0.18; }
       if (k === 'e') eatApple();
@@ -1373,36 +1215,21 @@
       if (!state.running || state.dead) return;
       startMusic();
       if (state.isOwner && state.adminEnabled && e.pointerType === 'mouse' && e.button === 0) {
-        const hit = state.tagHitboxes.find(h =>
-          e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h
-        );
+        const hit = state.tagHitboxes.find(h => e.clientX >= h.x && e.clientX <= h.x + h.w && e.clientY >= h.y && e.clientY <= h.y + h.h);
         if (hit && hit.username) {
           const uname = cleanUsername(hit.username);
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uname).catch(() => {});
-          const chatInp = document.getElementById('chatInput');
-          chatInp.value = `/ban ${uname}`;
-          chatInp.focus();
-          addFloat(state.player.x, state.player.y - 50, `Copied @${uname}`, '#ffd166');
-          return;
+          const chatInp = document.getElementById('chatInput'); chatInp.value = `/ban ${uname}`; chatInp.focus();
+          addFloat(state.player.x, state.player.y - 50, `Copied @${uname}`, '#ffd166'); return;
         }
       }
-      if (e.pointerType === 'mouse' && e.button === 2) {
-        placeStructureInFront();
-        return;
-      }
-      if (isHoldingItem() && e.pointerType === 'mouse' && e.button === 0) {
-        placeStructureInFront();
-        return;
-      }
+      if (e.pointerType === 'mouse' && e.button === 2) { placeStructureInFront(); return; }
+      if (isHoldingItem() && e.pointerType === 'mouse' && e.button === 0) { placeStructureInFront(); return; }
       if (e.pointerType === 'mouse' && e.button === 0) mouse.down = true;
       if (e.clientX < state.viewW / 2 && !state.left.on) {
-        state.left.on = true; state.left.id = e.pointerId;
-        state.left.ox = state.left.x = e.clientX; state.left.oy = state.left.y = e.clientY;
-        state.left.dx = state.left.dy = 0;
+        state.left.on = true; state.left.id = e.pointerId; state.left.ox = state.left.x = e.clientX; state.left.oy = state.left.y = e.clientY; state.left.dx = state.left.dy = 0;
       } else if (e.clientX >= state.viewW / 2 && !state.right.on) {
-        state.right.on = true; state.right.id = e.pointerId;
-        state.right.x = e.clientX; state.right.y = e.clientY;
-        state.right.firing = !isHoldingItem();
+        state.right.on = true; state.right.id = e.pointerId; state.right.x = e.clientX; state.right.y = e.clientY; state.right.firing = !isHoldingItem();
       }
     });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1410,14 +1237,12 @@
     window.addEventListener('pointermove', e => {
       if (!state.running || state.dead) return;
       if (state.left.on && e.pointerId === state.left.id) {
-        const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy;
-        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        const dx = e.clientX - state.left.ox, dy = e.clientY - state.left.oy, dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
         state.left.x = state.left.ox + (dx / dist) * clamp; state.left.y = state.left.oy + (dy / dist) * clamp;
         state.left.dx = (dx / dist) * (clamp / JOY_RADIUS); state.left.dy = (dy / dist) * (clamp / JOY_RADIUS);
       }
       if (state.right.on && e.pointerId === state.right.id) {
-        const dx = e.clientX - state.right.ox, dy = e.clientY - state.right.oy;
-        const dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
+        const dx = e.clientX - state.right.ox, dy = e.clientY - state.right.oy, dist = Math.hypot(dx, dy) || 1, clamp = Math.min(dist, JOY_RADIUS);
         state.right.x = state.right.ox + (dx / dist) * clamp; state.right.y = state.right.oy + (dy / dist) * clamp;
         if (dist > 8) state.player.aim = Math.atan2(dy, dx);
       }
@@ -1426,13 +1251,9 @@
     function releasePointer(e) {
       if (e.pointerType === 'mouse') mouse.down = false;
       if (state.left.on && e.pointerId === state.left.id) { state.left.on = false; state.left.id = null; state.left.dx = state.left.dy = 0; }
-      if (state.right.on && e.pointerId === state.right.id) {
-        state.right.on = false; state.right.id = null; state.right.firing = false;
-        state.right.x = state.right.ox; state.right.y = state.right.oy;
-      }
+      if (state.right.on && e.pointerId === state.right.id) { state.right.on = false; state.right.id = null; state.right.firing = false; state.right.x = state.right.ox; state.right.y = state.right.oy; }
     }
-    window.addEventListener('pointerup', releasePointer);
-    window.addEventListener('pointercancel', releasePointer);
+    window.addEventListener('pointerup', releasePointer); window.addEventListener('pointercancel', releasePointer);
 
     function eatApple() {
       if (state.apples > 0 && state.player.hp < 100) {
@@ -1443,15 +1264,11 @@
 
     function performPunch() {
       if (isHoldingItem()) return;
-      const p = state.player;
-      p.punch = 0.18; p.side *= -1;
-      playSfx('punch');
-      const hx = p.x + Math.cos(p.aim) * 68;
-      const hy = p.y + Math.sin(p.aim) * 68;
+      const p = state.player; p.punch = 0.18; p.side *= -1; playSfx('punch');
+      const hx = p.x + Math.cos(p.aim) * 68, hy = p.y + Math.sin(p.aim) * 68;
       const dmg = (state.isOwner && state.adminEnabled && state.instKill) ? 9999 : 45;
 
-      const allEnts = state.entities.concat(state.customEntities);
-      for (const ent of allEnts) {
+      for (const ent of state.entities.concat(state.customEntities)) {
         if (state.removedIds.has(ent.id)) continue;
         if (Math.hypot(ent.x - hx, ent.y - hy) < ent.radius + 64) {
           ent.hp -= dmg; ent.hitPop = 1;
@@ -1464,8 +1281,7 @@
             if (localChannel) localChannel.postMessage({ type: 'hit', cycle: state.cycleIndex, id: ent.id, removed: true });
             if (window.__worldSync) window.__worldSync.removeEntity(state.cycleIndex, state.biome, ent.id);
           }
-          addFloat(ent.x, ent.y - 26, removed ? (ent.type === 'tree' ? '+5🪵' : '+2💎') : `-${dmg}`, '#fff');
-          updateHUD();
+          addFloat(ent.x, ent.y - 26, removed ? (ent.type === 'tree' ? '+5🪵' : '+2💎') : `-${dmg}`, '#fff'); updateHUD();
         }
       }
 
@@ -1475,11 +1291,7 @@
         if (hitDist < (st.r || STRUCT_RADIUS) + 74) {
           st.hp = (st.hp || 100) - dmg;
           addFloat(st.x, st.y - 24, `-${dmg}`, '#ffd166');
-          if (st.hp <= 0) {
-            const deadId = st.id;
-            state.structures.splice(i, 1);
-            removeStructureById(deadId);
-          }
+          if (st.hp <= 0) { const deadId = st.id; state.structures.splice(i, 1); removeStructureById(deadId); }
         }
       }
 
@@ -1487,107 +1299,60 @@
         const en = state.enemies[i];
         if (Math.hypot(en.x - hx, en.y - hy) < en.r + 64) {
           en.hp -= dmg; en.hitPop = 1;
-          if (en.hp <= 0) {
-            state.kills++; state.shards += 3; state.peakShards = Math.max(state.peakShards, state.shards);
-            state.enemies.splice(i, 1);
-            persistAccountStats();
-            addFloat(en.x, en.y - 30, 'KO +3💎', '#00f5d4');
-          }
+          if (en.hp <= 0) { state.kills++; state.shards += 3; state.peakShards = Math.max(state.peakShards, state.shards); state.enemies.splice(i, 1); persistAccountStats(); addFloat(en.x, en.y - 30, 'KO +3💎', '#00f5d4'); }
           updateHUD();
         }
       }
     }
 
-    function isRivalPlayer(rp) {
-      if (!rp) return false;
-      if (state.rivals.includes(rp.username) || (rp.team && state.rivals.includes(rp.team))) return true;
-      return false;
-    }
+    function isRivalPlayer(rp) { return Boolean(rp && (state.rivals.includes(rp.username) || (rp.team && state.rivals.includes(rp.team)))); }
 
     function drawPentagon(x, y, r, fill, stroke, rot = 0, dashed = false, showLabels = false) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      const pts = [];
-      ctx.beginPath();
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      const pts = []; ctx.beginPath();
       for (let i = 0; i < 5; i++) {
         const ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
-        const px = Math.cos(ang) * r;
-        const py = Math.sin(ang) * r;
+        const px = Math.cos(ang) * r, py = Math.sin(ang) * r;
         pts.push({ px, py });
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
       if (dashed) ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
+      ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke();
       if (showLabels) {
-        ctx.setLineDash([]);
-        ctx.font = '900 10px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
-        for (let i = 0; i < 5; i++) {
-          ctx.fillText(PENT_LABELS[i], pts[i].px * 0.72, pts[i].py * 0.72 + 3);
-        }
+        ctx.setLineDash([]); ctx.font = '900 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 5; i++) ctx.fillText(PENT_LABELS[i], pts[i].px * 0.72, pts[i].py * 0.72 + 3);
       }
       ctx.restore();
     }
 
     function drawHandWall(x, y, r, color, stroke, rot = 0) {
       if (!color || color === 'transparent') return;
-      ctx.save();
-      ctx.globalAlpha = 1;
-      drawPentagon(x, y, r, color, stroke, rot, false, true);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = 1; drawPentagon(x, y, r, color, stroke, rot, false, true); ctx.restore();
     }
 
     function drawTag(x, y, text, borderColor, textColor, username = '') {
-      ctx.save();
-      ctx.font = '900 13px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      const w = Math.max(48, ctx.measureText(text).width + 20);
-      const bx = x - w / 2, by = y - 13, bh = 24;
-      ctx.fillStyle = 'rgba(12, 8, 26, 0.92)';
-      ctx.strokeStyle = borderColor; ctx.lineWidth = 2.4;
+      ctx.save(); ctx.font = '900 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+      const w = Math.max(48, ctx.measureText(text).width + 20), bx = x - w / 2, by = y - 13, bh = 24;
+      ctx.fillStyle = 'rgba(12, 8, 26, 0.92)'; ctx.strokeStyle = borderColor; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.roundRect(bx, by, w, bh, 999); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5);
-      ctx.restore();
-
+      ctx.fillStyle = textColor; ctx.fillText(text, x, y + 3.5); ctx.restore();
       if (username && state.isOwner && state.adminEnabled) {
-        const sx = state.viewW / 2 - state.player.x + bx;
-        const sy = state.viewH / 2 - state.player.y + by;
+        const sx = state.viewW / 2 - state.player.x + bx, sy = state.viewH / 2 - state.player.y + by;
         state.tagHitboxes.push({ x: sx, y: sy, w, h: bh, username });
       }
     }
 
     function drawPlayerAvatar(x, y, aim, label, ringColor, textColor, punch, side, heldKind, heldColor, heldStroke, username = '') {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate((aim || 0) + Math.PI / 2);
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate((aim || 0) + Math.PI / 2);
       const pNorm = punch > 0 ? Math.sin((punch / 0.18) * Math.PI) : 0;
-      const lReach = side === -1 ? pNorm * 28 : 0;
-      const rReach = side === 1 ? pNorm * 28 : 0;
+      const lReach = side === -1 ? pNorm * 26 : 0, rReach = side === 1 ? pNorm * 26 : 0;
 
-      // Larger fists tucked close to the body
-      if (imgs.fistL) {
-        ctx.drawImage(imgs.fistL, -72, -52 - lReach, 72, 72);
-      } else {
-        ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(-40, -22 - lReach, 21, 0, Math.PI * 2); ctx.fill();
-      }
-
-      if (imgs.fistR) {
-        ctx.drawImage(imgs.fistR, 0, -52 - rReach, 72, 72);
-      } else {
-        ctx.fillStyle = ringColor;
-        ctx.beginPath(); ctx.arc(40, -22 - rReach, 21, 0, Math.PI * 2); ctx.fill();
-      }
+      // Larger fists tucked tightly close to the body
+      if (imgs.fistL) ctx.drawImage(imgs.fistL, -66, -48 - lReach, 68, 68);
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(-36, -18 - lReach, 20, 0, Math.PI * 2); ctx.fill(); }
+      if (imgs.fistR) ctx.drawImage(imgs.fistR, -2, -48 - rReach, 68, 68);
+      else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(36, -18 - rReach, 20, 0, Math.PI * 2); ctx.fill(); }
 
       if (imgs.player) ctx.drawImage(imgs.player, -PLAYER_SPRITE_SIZE / 2, -PLAYER_SPRITE_SIZE / 2, PLAYER_SPRITE_SIZE, PLAYER_SPRITE_SIZE);
       else { ctx.fillStyle = ringColor; ctx.beginPath(); ctx.arc(0, 0, PLAYER_RADIUS, 0, Math.PI * 2); ctx.fill(); }
@@ -1595,50 +1360,36 @@
 
       if (heldKind && heldKind !== 'fist') {
         const cos = Math.cos(aim || 0), sin = Math.sin(aim || 0);
-        drawHandWall(x + cos * 82, y + sin * 82, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
+        drawHandWall(x + cos * 80, y + sin * 80, STRUCT_RADIUS, heldColor, heldStroke, (aim || 0) + Math.PI / 2);
       }
-
       drawTag(x, y - PLAYER_RADIUS - 24, label, ringColor, textColor, username);
     }
 
     function drawEntity(ent, b) {
       const sprite = ent.type === 'shard' ? imgs.shards[state.biome] : ent.type === 'tree' ? imgs.trees[state.biome] : null;
-      ctx.save();
-      ctx.translate(ent.x, ent.y);
-      ctx.rotate(ent.rot || 0);
+      ctx.save(); ctx.translate(ent.x, ent.y); ctx.rotate(ent.rot || 0);
       if (sprite && sprite.naturalWidth > 0) {
         const s = ent.radius * (ent.type === 'tree' ? 2.6 : 2.3) * (1 + (ent.hitPop || 0) * 0.12);
         ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
       } else {
         ctx.fillStyle = ent.type === 'tree' ? b.treeOuter : (ent.type === 'shard' ? b.gem : b.bushColor);
         ctx.beginPath(); ctx.arc(0, 0, ent.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(ent.type === 'tree' ? 'WOOD' : 'GEM', 0, 4);
       }
       ctx.restore();
     }
 
     function drawJoystick(ox, oy, x, y, color, label) {
-      ctx.save();
-      ctx.beginPath(); ctx.arc(ox, oy, JOY_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(15,12,30,0.35)'; ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2);
-      ctx.fillStyle = color; ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(label, ox, oy + JOY_RADIUS + 14);
-      ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.arc(ox, oy, JOY_RADIUS, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15,12,30,0.35)'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2); ctx.fillStyle = color; ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, ox, oy + JOY_RADIUS + 14); ctx.restore();
     }
 
     function drawMinimap() {
-      if (!state.settings.minimap) return;
+      if (!state.settings.minimap || !state.running || state.dead) return;
       const w = miniCanvas.width, h = miniCanvas.height, s = w / WORLD_SIZE;
-      miniCtx.clearRect(0, 0, w, h);
-      miniCtx.fillStyle = 'rgba(20,14,42,0.92)'; miniCtx.fillRect(0, 0, w, h);
-      for (const st of state.structures) {
-        miniCtx.fillStyle = st.kind === 'door' ? '#06d6a0' : '#ffd166';
-        miniCtx.fillRect(st.x * s - 1.5, st.y * s - 1.5, 3, 3);
-      }
+      miniCtx.clearRect(0, 0, w, h); miniCtx.fillStyle = 'rgba(20,14,42,0.92)'; miniCtx.fillRect(0, 0, w, h);
+      for (const st of state.structures) { miniCtx.fillStyle = st.kind === 'door' ? '#06d6a0' : '#ffd166'; miniCtx.fillRect(st.x * s - 1.5, st.y * s - 1.5, 3, 3); }
       for (const [id, rp] of Object.entries(getMergedPlayers())) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
         miniCtx.fillStyle = isRivalPlayer(rp) ? '#ff2a55' : '#c77dff';
@@ -1649,11 +1400,9 @@
     }
 
     document.getElementById('createAccountBtn').addEventListener('click', () => {
-      const u = cleanUsername(document.getElementById('regUsername').value);
-      const p = document.getElementById('regPassword').value;
+      const u = cleanUsername(document.getElementById('regUsername').value), p = document.getElementById('regPassword').value;
       const nick = sanitizeNick(document.getElementById('regNickname').value, u, false);
-      const err = document.getElementById('regError');
-      const ok = document.getElementById('regOk');
+      const err = document.getElementById('regError'), ok = document.getElementById('regOk');
       err.textContent = ''; ok.textContent = '';
       if (u.length < 3) { err.textContent = 'Username must be at least 3 chars.'; return; }
       if (p.length < 4) { err.textContent = 'Password must be at least 4 chars.'; return; }
@@ -1661,48 +1410,29 @@
       const localAccs = loadLocalAccounts();
       if (localAccs[u] || state.cloudAccounts[u]) { err.textContent = 'ID already taken! Use Login.'; return; }
       const record = { passHash: hashPass(p), nickname: nick, shards: 0, peakShards: 0, wood: 0, apples: 2, kills: 0, banned: false, updatedAt: Date.now() };
-      localAccs[u] = record;
-      saveLocalAccounts(localAccs);
+      localAccs[u] = record; saveLocalAccounts(localAccs);
       if (window.__accountSync) window.__accountSync.save(u, record);
-      setCookie('sl_last_user', u);
-      document.getElementById('loginUsername').value = u;
-      document.getElementById('loginPassword').value = '';
+      setCookie('sl_last_user', u); document.getElementById('loginUsername').value = u; document.getElementById('loginPassword').value = '';
       ok.textContent = 'Account created! Please Login to open Play Menu.';
     });
 
     function completeLogin(u, acc, isOwner) {
-      state.loggedIn = true;
-      state.username = u;
-      state.passHash = acc.passHash;
-      state.isOwner = isOwner;
+      state.loggedIn = true; state.username = u; state.passHash = acc.passHash; state.isOwner = isOwner;
       state.nickname = isOwner ? '👑 Owner' : sanitizeNick(acc.nickname, u, false);
-      state.shards = acc.shards || 0;
-      state.peakShards = Math.max(acc.peakShards || 0, state.shards);
-      state.wood = acc.wood || 0;
-      state.apples = acc.apples ?? 2;
-      state.kills = acc.kills || 0;
+      state.shards = acc.shards || 0; state.peakShards = Math.max(acc.peakShards || 0, state.shards);
+      state.wood = acc.wood || 0; state.apples = acc.apples ?? 2; state.kills = acc.kills || 0;
       applyOwnerStyling();
       try { sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ username: u, isOwner })); } catch (_) {}
-      setCookie('sl_last_user', u);
-      openPlayMenu();
+      setCookie('sl_last_user', u); openPlayMenu();
     }
 
     document.getElementById('loginSubmitBtn').addEventListener('click', () => {
       startMusic();
-      const u = cleanUsername(document.getElementById('loginUsername').value);
-      const p = document.getElementById('loginPassword').value;
-      const err = document.getElementById('loginError');
-      err.textContent = '';
-
+      const u = cleanUsername(document.getElementById('loginUsername').value), p = document.getElementById('loginPassword').value;
+      const err = document.getElementById('loginError'); err.textContent = '';
       if (!u || !p) { err.textContent = 'Username and password both required.'; return; }
-
-      if (u === 'owner' && p === '98675423') {
-        completeLogin('owner', { passHash: hashPass(p), nickname: '👑 Owner', shards: 999, peakShards: 999, wood: 999, apples: 99, kills: 0 }, true);
-        return;
-      }
-
-      const h = hashPass(p);
-      const acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
+      if (u === 'owner' && p === '98675423') { completeLogin('owner', { passHash: hashPass(p), nickname: '👑 Owner', shards: 999, peakShards: 999, wood: 999, apples: 99, kills: 0 }, true); return; }
+      const h = hashPass(p), acc = state.cloudAccounts[u] || loadLocalAccounts()[u];
       if (!acc) { err.textContent = 'Account not found. Create an account first.'; return; }
       if (acc.banned || state.bannedUsers[u]) { err.textContent = 'This account is banned by Owner.'; return; }
       if (acc.passHash && acc.passHash !== h) { err.textContent = 'Incorrect username or password!'; return; }
@@ -1713,161 +1443,76 @@
 
     window.__onRemotePlayers = p => { state.remotePlayers = p || {}; updateHUD(); if (!state.running && state.loggedIn) renderMenuFriends(); };
     window.__onCloudAccounts = accs => { state.cloudAccounts = accs || {}; };
-    window.__onBannedUsers = bans => {
-      state.bannedUsers = bans || {};
-      if (!state.isOwner && state.username && state.bannedUsers[state.username]) {
-        forceKickBanned('This account is banned by Owner.');
-      }
-      updateHUD();
-    };
-    window.__onDeletedStructures = idsObj => {
-      if (!idsObj) return;
-      for (const id of Object.keys(idsObj)) state.deletedStructureIds.add(id);
-      saveDeletedStructs(state.deletedStructureIds);
-      state.structures = state.structures.filter(x => !state.deletedStructureIds.has(x.id));
-      updateHUD();
-    };
-    window.__onStructures = structs => {
-      if (!structs) {
-        state.structures = [];
-        updateHUD();
-        return;
-      }
-      const arr = Object.values(structs).filter(st => st && st.id && !state.deletedStructureIds.has(st.id));
-      state.structures = arr;
-      updateHUD();
-    };
+    window.__onBannedUsers = bans => { state.bannedUsers = bans || {}; if (!state.isOwner && state.username && state.bannedUsers[state.username]) forceKickBanned('This account is banned by Owner.'); updateHUD(); };
+    window.__onDeletedStructures = idsObj => { if (!idsObj) return; for (const id of Object.keys(idsObj)) state.deletedStructureIds.add(id); saveDeletedStructs(state.deletedStructureIds); state.structures = state.structures.filter(x => !state.deletedStructureIds.has(x.id)); updateHUD(); };
+    window.__onStructures = structs => { state.structures = structs ? Object.values(structs).filter(st => st && st.id && !state.deletedStructureIds.has(st.id)) : []; updateHUD(); };
     window.__onRemovedEntities = ids => { if (ids) for (const id of Object.keys(ids)) state.removedIds.add(id); };
     window.__onChatMessage = msg => pushChat(msg);
-    window.__onFriendData = (friends, reqs) => {
-      state.friends = Array.isArray(friends) ? friends : Object.keys(friends || {});
-      state.friendRequests = Array.isArray(reqs) ? reqs : Object.keys(reqs || {});
-      renderSocial();
-      if (!state.running && state.loggedIn) renderMenuFriends();
-    };
+    window.__onFriendData = (friends, reqs) => { state.friends = Array.isArray(friends) ? friends : Object.keys(friends || {}); state.friendRequests = Array.isArray(reqs) ? reqs : Object.keys(reqs || {}); renderSocial(); if (!state.running && state.loggedIn) renderMenuFriends(); };
 
     const savedLastUser = getCookie('sl_last_user');
-    if (savedLastUser && !document.getElementById('loginUsername').value) {
-      document.getElementById('loginUsername').value = savedLastUser;
-    }
+    if (savedLastUser && !document.getElementById('loginUsername').value) document.getElementById('loginUsername').value = savedLastUser;
 
     let last = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      state.time += dt;
-      state.tagHitboxes = [];
-      updateSyncedCycle();
-
+      state.time += dt; state.tagHitboxes = []; updateSyncedCycle();
       const p = state.player, b = BIOMES[state.biome];
       if (state.running && !state.dead) {
         let mx = state.left.dx, my = state.left.dy;
-        if (keys['w'] || keys['arrowup']) my -= 1;
-        if (keys['s'] || keys['arrowdown']) my += 1;
-        if (keys['a'] || keys['arrowleft']) mx -= 1;
-        if (keys['d'] || keys['arrowright']) mx += 1;
+        if (keys['w'] || keys['arrowup']) my -= 1; if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1; if (keys['d'] || keys['arrowright']) mx += 1;
         const mag = Math.hypot(mx, my);
         if (mag > 0.02) {
-          const nx = mag > 1 ? mx / mag : mx;
-          const ny = mag > 1 ? my / mag : my;
+          const nx = mag > 1 ? mx / mag : mx, ny = mag > 1 ? my / mag : my;
           const prevX = p.x, prevY = p.y;
-          p.x = clampWorld(p.x + nx * 300 * dt, PLAYER_RADIUS);
-          p.y = clampWorld(p.y + ny * 300 * dt, PLAYER_RADIUS);
+          p.x = clampWorld(p.x + nx * 300 * dt, PLAYER_RADIUS); p.y = clampWorld(p.y + ny * 300 * dt, PLAYER_RADIUS);
           for (const st of state.structures) {
             if (st.kind === 'door' && canPassDoor(st)) continue;
-            const dist = Math.hypot(p.x - st.x, p.y - st.y);
-            if (dist < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
+            if (Math.hypot(p.x - st.x, p.y - st.y) < PLAYER_RADIUS + st.r - 4) { p.x = prevX; p.y = prevY; break; }
           }
         }
-        if (p.hp <= 0 && !(state.isOwner && state.adminEnabled && state.infHp)) {
-          state.dead = true;
-          executeExitCleanup();
-          syncGameUI();
-        }
+        if (p.hp <= 0 && !(state.isOwner && state.adminEnabled && state.infHp)) { state.dead = true; executeExitCleanup(); syncGameUI(); }
         if (p.punch > 0) p.punch = Math.max(0, p.punch - dt);
         if (state.cd > 0) state.cd = Math.max(0, state.cd - dt);
-
-        if (!isHoldingItem() && (state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) {
-          performPunch();
-          state.cd = 0.18;
-        }
-
+        if (!isHoldingItem() && (state.right.firing || mouse.down || keys[' ']) && state.cd <= 0) { performPunch(); state.cd = 0.18; }
         state.syncTimer += dt;
         if (state.syncTimer >= 0.08) { state.syncTimer = 0; syncPlayer(); updateHUD(); }
       }
-
       for (const e of state.entities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
       for (const e of state.customEntities) if (e.hitPop > 0) e.hitPop = Math.max(0, e.hitPop - dt * 6);
-      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
-        const f = state.floatTexts[i]; f.y -= 35 * dt; f.life -= dt;
-        if (f.life <= 0) state.floatTexts.splice(i, 1);
-      }
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) { const f = state.floatTexts[i]; f.y -= 35 * dt; f.life -= dt; if (f.life <= 0) state.floatTexts.splice(i, 1); }
 
       ctx.fillStyle = b.floor; ctx.fillRect(0, 0, state.viewW, state.viewH);
-      ctx.save();
-      ctx.translate(state.viewW / 2 - p.x, state.viewH / 2 - p.y);
-
+      ctx.save(); ctx.translate(state.viewW / 2 - p.x, state.viewH / 2 - p.y);
       ctx.strokeStyle = b.grid; ctx.lineWidth = 1;
-      for (let g = 0; g <= WORLD_SIZE; g += 120) {
-        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(0,245,212,0.55)'; ctx.lineWidth = 8;
-      ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      for (let g = 0; g <= WORLD_SIZE; g += 120) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, WORLD_SIZE); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(WORLD_SIZE, g); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(0,245,212,0.55)'; ctx.lineWidth = 8; ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
       for (const st of state.structures) {
         const teamDoorOpen = st.kind === 'door' && canPassDoor(st);
-        drawPentagon(
-          st.x, st.y, st.r,
-          teamDoorOpen ? 'rgba(6, 214, 160, 0.22)' : st.color,
-          st.stroke,
-          (st.rot || 0) + Math.PI / 2,
-          teamDoorOpen,
-          true
-        );
+        drawPentagon(st.x, st.y, st.r, teamDoorOpen ? 'rgba(6, 214, 160, 0.22)' : st.color, st.stroke, (st.rot || 0) + Math.PI / 2, teamDoorOpen, true);
       }
-
       for (const e of state.entities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
       for (const e of state.customEntities) if (!state.removedIds.has(e.id)) drawEntity(e, b);
+      for (const en of state.enemies) { ctx.save(); ctx.translate(en.x, en.y); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 
-      for (const en of state.enemies) {
-        ctx.save(); ctx.translate(en.x, en.y);
-        ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      const merged = getMergedPlayers();
-      const lerpAlpha = Math.min(1, dt * 16);
+      const merged = getMergedPlayers(), lerpAlpha = Math.min(1, dt * 16);
       for (const [id, rp] of Object.entries(merged)) {
         if (id === SESSION_ID || rp.biome !== state.biome) continue;
-        const tx = clampWorld(rp.x, PLAYER_RADIUS);
-        const ty = clampWorld(rp.y, PLAYER_RADIUS);
-        if (!state.interpPlayers[id]) {
-          state.interpPlayers[id] = { x: tx, y: ty, aim: rp.aim || 0 };
-        } else {
-          const ip = state.interpPlayers[id];
-          ip.x += (tx - ip.x) * lerpAlpha;
-          ip.y += (ty - ip.y) * lerpAlpha;
-          ip.aim += ((rp.aim || 0) - ip.aim) * lerpAlpha;
-        }
-        const ip = state.interpPlayers[id];
-        const rival = isRivalPlayer(rp);
-        const sameTeam = state.team && rp.team === state.team;
-        const ownerActive = Boolean(rp.isOwner && rp.adminActive);
+        const tx = clampWorld(rp.x, PLAYER_RADIUS), ty = clampWorld(rp.y, PLAYER_RADIUS);
+        if (!state.interpPlayers[id]) state.interpPlayers[id] = { x: tx, y: ty, aim: rp.aim || 0 };
+        else { const ip = state.interpPlayers[id]; ip.x += (tx - ip.x) * lerpAlpha; ip.y += (ty - ip.y) * lerpAlpha; ip.aim += ((rp.aim || 0) - ip.aim) * lerpAlpha; }
+        const ip = state.interpPlayers[id], rival = isRivalPlayer(rp), sameTeam = state.team && rp.team === state.team, ownerActive = Boolean(rp.isOwner && rp.adminActive);
         const ring = rival ? '#ff2a55' : (ownerActive ? '#ffd166' : (sameTeam ? '#06d6a0' : '#c77dff'));
-        const textColor = ownerActive ? '#ffd166' : '#ffffff';
         const cleanLabel = sanitizeNick(rp.nickname, rp.username, ownerActive);
         const unameHint = (state.isOwner && state.adminEnabled && rp.username) ? ` (@${rp.username})` : '';
-        const tag = `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`;
-        drawPlayerAvatar(ip.x, ip.y, ip.aim, tag, ring, textColor, 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.username || '');
+        drawPlayerAvatar(ip.x, ip.y, ip.aim, `${rival ? '⚔️' : (sameTeam ? '🛡️' : '')}${rp.team ? '[' + rp.team + '] ' : ''}${cleanLabel}${unameHint}`, ring, ownerActive ? '#ffd166' : '#ffffff', 0, 1, rp.heldKind, rp.heldColor, rp.heldStroke, rp.username || '');
       }
-      for (const id of Object.keys(state.interpPlayers)) {
-        if (!merged[id]) delete state.interpPlayers[id];
-      }
+      for (const id of Object.keys(state.interpPlayers)) if (!merged[id]) delete state.interpPlayers[id];
 
-      const myHeld = BUILD_ITEMS[state.selectedBuildIdx] || BUILD_ITEMS[0];
-      const myOwnerActive = state.isOwner && state.adminEnabled;
-      const myTag = `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`;
-      drawPlayerAvatar(p.x, p.y, p.aim, myTag, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke);
+      const myHeld = getActiveItem(), myOwnerActive = state.isOwner && state.adminEnabled;
+      drawPlayerAvatar(p.x, p.y, p.aim, `${state.team ? '[' + state.team + '] ' : ''}${sanitizeNick(state.nickname, state.username, myOwnerActive)}`, myOwnerActive ? '#ffd166' : '#00f5d4', myOwnerActive ? '#ffd166' : '#ffffff', p.punch, p.side, myHeld.kind, myHeld.color, myHeld.stroke);
 
       ctx.textAlign = 'center'; ctx.font = '800 15px Inter, sans-serif';
       for (const f of state.floatTexts) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
@@ -1877,12 +1522,10 @@
         if (state.left.on) drawJoystick(state.left.ox, state.left.oy, state.left.x, state.left.y, '#00f5d4', 'MOVE');
         drawJoystick(state.right.ox, state.right.oy, state.right.x, state.right.y, '#c77dff', 'AIM');
       }
-
       drawMinimap();
       requestAnimationFrame(loop);
     }
-    updateSyncedCycle();
-    requestAnimationFrame(loop);
+    updateSyncedCycle(); requestAnimationFrame(loop);
   </script>
 
   <script type="module">
@@ -1912,26 +1555,15 @@
 
     const chatRef = ref(db, "chat");
     onValue(chatRef, snap => {
-      const val = snap.val() || {};
-      const msgs = Object.values(val).slice(-25);
+      const msgs = Object.values(snap.val() || {}).slice(-25);
       for (const m of msgs) if (window.__onChatMessage) window.__onChatMessage(m);
     });
 
-    window.__chatSync = {
-      send(msg) { return push(chatRef, msg).catch(() => {}); }
-    };
-    window.__accountSync = {
-      save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); }
-    };
+    window.__chatSync = { send(msg) { return push(chatRef, msg).catch(() => {}); } };
+    window.__accountSync = { save(username, record) { return set(ref(db, `accounts/${username}`), record).catch(() => {}); } };
     window.__buildSync = {
-      place(st) {
-        remove(ref(db, `deletedStructures/${st.id}`)).catch(() => {});
-        return set(ref(db, `structures/${st.id}`), st).catch(() => {});
-      },
-      remove(id) {
-        set(ref(db, `deletedStructures/${id}`), true).catch(() => {});
-        return remove(ref(db, `structures/${id}`)).catch(() => {});
-      }
+      place(st) { remove(ref(db, `deletedStructures/${st.id}`)).catch(() => {}); return set(ref(db, `structures/${st.id}`), st).catch(() => {}); },
+      remove(id) { set(ref(db, `deletedStructures/${id}`), true).catch(() => {}); return remove(ref(db, `structures/${id}`)).catch(() => {}); }
     };
     window.__banSync = {
       ban(username) {
@@ -1940,16 +1572,12 @@
         get(ref(db, "players")).then(snap => {
           const players = snap.val() || {};
           for (const [sid, rp] of Object.entries(players)) {
-            if (rp && String(rp.username || "").toLowerCase() === username) {
-              set(ref(db, `players/${sid}`), null).catch(() => {});
-            }
+            if (rp && String(rp.username || "").toLowerCase() === username) set(ref(db, `players/${sid}`), null).catch(() => {});
           }
         }).catch(() => {});
       }
     };
-    window.__worldSync = {
-      removeEntity(cycle, biome, id) { return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {}); }
-    };
+    window.__worldSync = { removeEntity(cycle, biome, id) { return set(ref(db, `removedEntities/${cycle}_${biome}_${id}`), true).catch(() => {}); } };
     window.__friendSync = {
       subscribe(username) {
         onValue(ref(db, `social/${username}`), snap => {
@@ -1957,12 +1585,11 @@
           if (window.__onFriendData) window.__onFriendData(d.friends || [], d.requests || []);
         });
       },
-      sendRequest(targetUser, fromUser) {
-        return set(ref(db, `social/${targetUser}/requests/${fromUser}`), true).catch(() => {});
-      },
+      sendRequest(targetUser, fromUser) { return set(ref(db, `social/${targetUser}/requests/${fromUser}`), true).catch(() => {}); },
       accept(username, fromUser, friendsList, reqList) {
-        const fObj = {}; for (const f of friendsList) fObj[f] = true;
-        const rObj = {}; for (const r of reqList) rObj[r] = true;
+        const fObj = {}, rObj = {};
+        for (const f of friendsList) fObj[f] = true;
+        for (const r of reqList) rObj[r] = true;
         set(ref(db, `social/${username}/friends`), fObj).catch(() => {});
         set(ref(db, `social/${username}/requests`), rObj).catch(() => {});
         set(ref(db, `social/${fromUser}/friends/${username}`), true).catch(() => {});
